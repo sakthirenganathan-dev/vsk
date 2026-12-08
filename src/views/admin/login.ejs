@@ -1,0 +1,57 @@
+<%- include('../partials/admin-head') %>
+
+<main class="vks-admin-login-wrap">
+  <div class="vks-card p-4 p-md-5 w-100" style="max-width: 440px;">
+    <div class="text-center mb-4">
+      <div class="vks-brand-mark mx-auto mb-3" style="width:56px;height:56px;font-size:1.35rem;" aria-hidden="true">VKS</div>
+      <h1 class="h3 fw-bold mb-1">Admin Sign In</h1>
+      <p class="small text-muted mb-0">VKS Catering Operations &bull; Coimbatore</p>
+    </div>
+
+    <% if (error) { %>
+      <div class="alert alert-danger small" role="alert"><%= error %></div>
+    <% } %>
+
+    <form method="POST" action="/admin/login" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="next" value="<%= nextUrl || '/admin' %>">
+
+      <div class="mb-3">
+        <label for="adminEmail" class="form-label fw-semibold small">Email Address</label>
+        <input
+          type="email"
+          class="form-control vks-tap-input"
+          id="adminEmail"
+          name="email"
+          value="<%= email || '' %>"
+          required
+          autocomplete="username"
+          placeholder="admin@vkscatering.in"
+        >
+      </div>
+
+      <div class="mb-4">
+        <label for="adminPassword" class="form-label fw-semibold small">Password</label>
+        <input
+          type="password"
+          class="form-control vks-tap-input"
+          id="adminPassword"
+          name="password"
+          required
+          autocomplete="current-password"
+          placeholder="Enter password"
+        >
+      </div>
+
+      <button type="submit" class="btn btn-vks-primary w-100">Sign In</button>
+    </form>
+
+    <div class="text-center mt-4">
+      <a href="/" class="small text-decoration-none text-muted">&larr; Back to Public Website</a>
+    </div>
+  </div>
+</main>
+
+<script src="/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
+</body>
+</html>

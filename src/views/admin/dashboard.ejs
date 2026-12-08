@@ -1,0 +1,128 @@
+<%- include('../partials/admin-head') %>
+<%- include('../partials/admin-shell-start') %>
+
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Dashboard</h1>
+    <p class="small text-muted mb-0">Overview of VKS Catering enquiries, upcoming events, and confirmed revenue.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/admin/enquiries" class="btn btn-vks-primary">Manage Enquiries</a>
+    <a href="/admin/bookings" class="btn btn-vks-outline">Bookings</a>
+  </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-sm-6 col-xl">
+    <div class="vks-kpi-card">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="small text-muted fw-semibold">Total Enquiries</span>
+        <span class="vks-kpi-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-chat-left-text" aria-hidden="true"></i></span>
+      </div>
+      <div class="h3 fw-bold mb-0 font-display"><%= stats.totalEnquiries %></div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl">
+    <div class="vks-kpi-card">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="small text-muted fw-semibold">New Enquiries</span>
+        <span class="vks-kpi-icon bg-warning bg-opacity-25 text-dark"><i class="bi bi-bell" aria-hidden="true"></i></span>
+      </div>
+      <div class="h3 fw-bold mb-0 font-display text-danger"><%= stats.newEnquiries %></div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl">
+    <div class="vks-kpi-card">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="small text-muted fw-semibold">Upcoming Events</span>
+        <span class="vks-kpi-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-calendar-event" aria-hidden="true"></i></span>
+      </div>
+      <div class="h3 fw-bold mb-0 font-display"><%= stats.upcomingEvents %></div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl">
+    <div class="vks-kpi-card">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="small text-muted fw-semibold">Total Bookings</span>
+        <span class="vks-kpi-icon bg-success bg-opacity-10 text-success"><i class="bi bi-calendar-check" aria-hidden="true"></i></span>
+      </div>
+      <div class="h3 fw-bold mb-0 font-display"><%= stats.totalBookings %></div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-12 col-xl">
+    <div class="vks-kpi-card bg-dark text-white">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="small text-light opacity-75 fw-semibold d-inline-flex align-items-center gap-1">
+          Total Revenue
+          <button
+            type="button"
+            class="btn btn-link p-0 text-warning text-decoration-none"
+            style="min-width:24px;min-height:24px;"
+            data-bs-toggle="tooltip"
+            data-bs-placement="top"
+            title="Sum of total_amount for bookings with status confirmed or completed (excludes cancelled)"
+            aria-label="Total revenue definition: sum of confirmed and completed bookings, excluding cancelled"
+          >
+            <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+          </button>
+        </span>
+        <span class="vks-kpi-icon bg-warning text-dark"><i class="bi bi-currency-rupee" aria-hidden="true"></i></span>
+      </div>
+      <div class="h3 fw-bold mb-1 font-display vks-gold-text" id="dashboardTotalRevenue"><%= formatInr(stats.totalRevenue) %></div>
+      <div class="text-light opacity-75" style="font-size:0.7rem;">Confirmed &amp; completed (excl. cancelled)</div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Enquiries -->
+<div class="vks-card p-3 p-md-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 fw-bold mb-0">Recent Enquiries (Latest 8)</h2>
+    <a href="/admin/enquiries" class="small fw-semibold text-decoration-none text-danger">View All &rarr;</a>
+  </div>
+
+  <% if (recentEnquiries && recentEnquiries.length > 0) { %>
+    <div class="vks-admin-table-wrap">
+      <table class="table table-hover align-middle mb-0 vks-mobile-cards">
+        <thead class="table-light">
+          <tr>
+            <th>Customer</th>
+            <th>Event Type</th>
+            <th>Event Date</th>
+            <th>Guests</th>
+            <th>Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% recentEnquiries.forEach((enq) => { %>
+            <tr>
+              <td data-label="Customer">
+                <div class="fw-semibold"><%= enq.customer_name %></div>
+                <small class="text-muted"><%= enq.customer_phone %></small>
+              </td>
+              <td data-label="Event Type"><%= enq.event_type %></td>
+              <td data-label="Event Date"><%= enq.event_date || 'TBD' %></td>
+              <td data-label="Guests"><%= enq.guests %></td>
+              <td data-label="Status">
+                <span class="vks-status-badge vks-status-<%= enq.status %>"><%= enq.status %></span>
+              </td>
+              <td data-label="Action" class="text-md-end">
+                <a href="/admin/enquiries/<%= enq.id %>" class="btn btn-sm btn-vks-outline">View</a>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <p class="small text-muted mb-0">No enquiries recorded yet.</p>
+  <% } %>
+</div>
+
+<%- include('../partials/admin-shell-end') %>

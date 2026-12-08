@@ -14,6 +14,7 @@ const { loadSiteContext } = require('./src/middleware/settings');
 const { notFoundHandler, errorHandler } = require('./src/middleware/errorHandler');
 const publicRoutes = require('./src/routes/publicRoutes');
 const enquiryRoutes = require('./src/routes/enquiryRoutes');
+const adminRoutes = require('./src/routes/adminRoutes');
 
 validateConfig();
 
@@ -71,11 +72,12 @@ app.use(
     store: sessionStore,
     resave: false,
     saveUninitialized: false,
+    rolling: true,
     cookie: {
       httpOnly: true,
       sameSite: 'lax',
       secure: config.isProd,
-      maxAge: 24 * 60 * 60 * 1000
+      maxAge: 60 * 60 * 1000
     }
   })
 );
@@ -87,8 +89,9 @@ app.use(attachCsrfToken);
 // Load DB site settings & social links for all views
 app.use(loadSiteContext);
 
-// Public and API routes
+// Public, API, and Admin routes
 app.use('/api', enquiryRoutes);
+app.use('/admin', adminRoutes);
 app.use('/', publicRoutes);
 
 // 404 and global error handlers

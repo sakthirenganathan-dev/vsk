@@ -99,8 +99,22 @@ function buildWhatsAppUrl(whatsappNumber, parts = {}, maxUrlLength = 1800) {
   return url;
 }
 
+/**
+ * Normalize customer phone into international WhatsApp digits (defaults 10-digit Indian mobile to 91XXXXXXXXXX).
+ * @param {string} raw
+ * @returns {string}
+ */
+function formatCustomerWhatsAppNumber(raw) {
+  const digits = normalizeWhatsAppNumber(raw);
+  if (/^[6-9]\d{9}$/.test(digits)) {
+    return `91${digits}`;
+  }
+  return digits;
+}
+
 module.exports = {
   normalizeWhatsAppNumber,
   isValidWhatsAppNumber,
+  formatCustomerWhatsAppNumber,
   buildWhatsAppUrl
 };

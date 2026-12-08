@@ -1,0 +1,11 @@
+<%- include('../partials/admin-head') %>
+<%- include('../partials/admin-shell-start') %>
+
+<div class="vks-card p-5 text-center mx-auto" style="max-width: 540px;">
+  <div class="display-5 fw-bold text-danger font-display mb-2">404</div>
+  <h1 class="h4 fw-bold mb-2">Record Not Found</h1>
+  <p class="small text-muted mb-4"><%= message || 'The requested admin record could not be found.' %></p>
+  <a href="/admin" class="btn btn-vks-primary">Return to Dashboard</a>
+</div>
+
+<%- include('../partials/admin-shell-end') %>

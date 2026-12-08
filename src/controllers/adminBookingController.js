@@ -1,0 +1,147 @@
+'use strict';
+
+const { body, validationResult } = require('express-validator');
+const bookingModel = require('../models/bookingModel');
+const { formatInr } = require('./adminDashboardController');
+
+const ALLOWED_BOOKING_STATUSES = ['confirmed', 'completed', 'cancelled'];
+
+async function listBookings(req, res) {
+  const filters = {
+    page: Math.max(1, parseInt(req.query.page, 10) || 1),
+    q: typeof req.query.q === 'string' ? req.query.q.trim() : '',
+    status: ALLOWED_BOOKING_STATUSES.includes(req.query.status) ? req.query.status : 'all',
+    dateFrom: /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date_from || '')) ? req.query.date_from : '',
+    dateTo: /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date_to || '')) ? req.query.date_to : ''
+  };
+
+  const result = await bookingModel.listBookings({
+    page: filters.page,
+    limit: 20,
+    q: filters.q,
+    status: filters.status,
+    dateFrom: filters.dateFrom,
+    dateTo: filters.dateTo
+  });
+
+  res.render('admin/bookings', {
+    pageTitle: 'Bookings — VKS Catering Admin',
+    bookings: result.rows,
+    sums: result.sums,
+    pagination: {
+      page: result.page,
+      totalPages: result.totalPages,
+      total: result.total,
+      limit: result.limit
+    },
+    filters,
+    statuses: ALLOWED_BOOKING_STATUSES,
+    formatInr
+  });
+}
+
+async function viewBooking(req, res) {
+  const id = parseInt(req.params.id, 10);
+  if (!id || id < 1) {
+    return res.status(404).render('admin/not-found', {
+      pageTitle: 'Booking Not Found — VKS Catering Admin',
+      message: 'Invalid booking ID.'
+    });
+  }
+
+  const booking = await bookingModel.getBookingById(id);
+  if (!booking) {
+    return res.status(404).render('admin/not-found', {
+      pageTitle: 'Booking Not Found — VKS Catering Admin',
+      message: `Booking #${id} was not found.`
+    });
+  }
+
+  let savedNotice = null;
+  if (req.query.created === '1') savedNotice = 'Booking created and enquiry marked as confirmed.';
+  else if (req.query.saved === '1') savedNotice = 'Booking details updated and balance recomputed.';
+  else if (req.query.duplicate === '1') savedNotice = 'This enquiry was already converted into this booking.';
+
+  res.render('admin/booking-detail', {
+    pageTitle: `Booking #${booking.id} — VKS Catering Admin`,
+    booking,
+    statuses: ALLOWED_BOOKING_STATUSES,
+    formatInr,
+    savedNotice,
+    errorNotice: req.query.error || null
+  });
+}
+
+const validateBookingUpdate = [
+  body('event_date')
+    .trim()
+    .isISO8601({ strict: true })
+    .withMessage('Please enter a valid event date (YYYY-MM-DD).'),
+  body('location')
+    .trim()
+    .isLength({ min: 2, max: 180 })
+    .withMessage('Location must be between 2 and 180 characters.'),
+  body('guests')
+    .isInt({ min: 1, max: 10000 })
+    .withMessage('Guests must be between 1 and 10,000.')
+    .toInt(),
+  body('total_amount')
+    .isFloat({ gt: 0, max: 100000000 })
+    .withMessage('Total amount must be greater than ₹0.')
+    .toFloat(),
+  body('advance_amount')
+    .optional({ values: 'falsy' })
+    .isFloat({ min: 0, max: 100000000 })
+    .withMessage('Advance amount must be ₹0 or greater.')
+    .toFloat()
+    .custom((adv, { req }) => {
+      const total = Number(req.body.total_amount);
+      if (!Number.isNaN(total) && Number(adv) > total) {
+        throw new Error('Advance amount cannot exceed total amount.');
+      }
+      return true;
+    }),
+  body('status')
+    .trim()
+    .isIn(ALLOWED_BOOKING_STATUSES)
+    .withMessage('Invalid booking status.')
+];
+
+async function updateBooking(req, res) {
+  const id = parseInt(req.params.id, 10);
+  if (!id || id < 1) return res.redirect('/admin/bookings');
+
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    const msg = encodeURIComponent(errors.array({ onlyFirstError: true })[0].msg);
+    return res.redirect(`/admin/bookings/${id}?error=${msg}`);
+  }
+
+  const totalAmount = Number(req.body.total_amount);
+  const advanceAmount = req.body.advance_amount === '' || req.body.advance_amount === undefined
+    ? 0
+    : Number(req.body.advance_amount);
+
+  if (advanceAmount < 0 || advanceAmount > totalAmount) {
+    return res.redirect(`/admin/bookings/${id}?error=${encodeURIComponent('Advance must be between 0 and total amount.')}`);
+  }
+
+  await bookingModel.updateBookingById(id, {
+    eventDate: String(req.body.event_date).trim(),
+    location: String(req.body.location).trim(),
+    guests: Number(req.body.guests),
+    totalAmount,
+    advanceAmount,
+    status: String(req.body.status).trim()
+  });
+
+  return res.redirect(`/admin/bookings/${id}?saved=1`);
+}
+
+module.exports = {
+  listBookings,
+  viewBooking,
+  validateBookingUpdate,
+  updateBooking,
+  ALLOWED_BOOKING_STATUSES
+};

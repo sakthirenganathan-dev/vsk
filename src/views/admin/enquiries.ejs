@@ -1,0 +1,133 @@
+<%- include('../partials/admin-head') %>
+<%- include('../partials/admin-shell-start') %>
+
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Enquiries</h1>
+    <p class="small text-muted mb-0"><%= pagination.total %> total enquiries matching filters.</p>
+  </div>
+</div>
+
+<!-- Filters Form -->
+<form method="GET" action="/admin/enquiries" class="vks-card p-3 mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-12 col-md-4 col-lg-3">
+      <label for="enqSearch" class="form-label small fw-semibold mb-1">Search</label>
+      <input type="search" class="form-control vks-tap-input" id="enqSearch" name="q" value="<%= filters.q %>" placeholder="Name, phone, location...">
+    </div>
+
+    <div class="col-6 col-md-4 col-lg-2">
+      <label for="enqStatusFilter" class="form-label small fw-semibold mb-1">Status</label>
+      <select class="form-select vks-tap-input" id="enqStatusFilter" name="status">
+        <option value="all" <%= filters.status === 'all' ? 'selected' : '' %>>All Statuses</option>
+        <% statuses.forEach((st) => { %>
+          <option value="<%= st %>" <%= filters.status === st ? 'selected' : '' %>><%= st %></option>
+        <% }); %>
+      </select>
+    </div>
+
+    <div class="col-6 col-md-4 col-lg-2">
+      <label for="enqSourceFilter" class="form-label small fw-semibold mb-1">Source</label>
+      <select class="form-select vks-tap-input" id="enqSourceFilter" name="source">
+        <option value="all" <%= filters.source === 'all' ? 'selected' : '' %>>All Sources</option>
+        <% sources.forEach((src) => { %>
+          <option value="<%= src %>" <%= filters.source === src ? 'selected' : '' %>><%= src %></option>
+        <% }); %>
+      </select>
+    </div>
+
+    <div class="col-6 col-md-3 col-lg-2">
+      <label for="enqDateFrom" class="form-label small fw-semibold mb-1">Event From</label>
+      <input type="date" class="form-control vks-tap-input" id="enqDateFrom" name="date_from" value="<%= filters.dateFrom %>">
+    </div>
+
+    <div class="col-6 col-md-3 col-lg-2">
+      <label for="enqDateTo" class="form-label small fw-semibold mb-1">Event To</label>
+      <input type="date" class="form-control vks-tap-input" id="enqDateTo" name="date_to" value="<%= filters.dateTo %>">
+    </div>
+
+    <div class="col-12 col-md-3 col-lg-2">
+      <label for="enqSort" class="form-label small fw-semibold mb-1">Sort By</label>
+      <select class="form-select vks-tap-input" id="enqSort" name="sort">
+        <option value="created_desc" <%= filters.sort === 'created_desc' ? 'selected' : '' %>>Newest First</option>
+        <option value="created_asc" <%= filters.sort === 'created_asc' ? 'selected' : '' %>>Oldest First</option>
+        <option value="event_asc" <%= filters.sort === 'event_asc' ? 'selected' : '' %>>Event Date (Soonest)</option>
+        <option value="event_desc" <%= filters.sort === 'event_desc' ? 'selected' : '' %>>Event Date (Latest)</option>
+      </select>
+    </div>
+
+    <div class="col-12 col-md-3 col-lg-auto d-flex gap-2">
+      <button type="submit" class="btn btn-vks-primary">Apply</button>
+      <a href="/admin/enquiries" class="btn btn-outline-secondary d-inline-flex align-items-center" style="min-height:44px;">Reset</a>
+    </div>
+  </div>
+</form>
+
+<!-- Enquiries Table -->
+<div class="vks-card p-3 p-md-4">
+  <% if (enquiries && enquiries.length > 0) { %>
+    <div class="vks-admin-table-wrap">
+      <table class="table table-hover align-middle mb-0 vks-mobile-cards">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Customer</th>
+            <th>Event &amp; Location</th>
+            <th>Event Date</th>
+            <th>Guests</th>
+            <th>Est. Total</th>
+            <th>Source</th>
+            <th>Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% enquiries.forEach((enq) => { %>
+            <tr>
+              <td data-label="ID" class="fw-semibold">#<%= enq.id %></td>
+              <td data-label="Customer">
+                <div class="fw-semibold"><%= enq.customer_name %></div>
+                <small class="text-muted"><%= enq.customer_phone %></small>
+              </td>
+              <td data-label="Event">
+                <div><%= enq.event_type %></div>
+                <small class="text-muted"><%= enq.location %></small>
+              </td>
+              <td data-label="Event Date"><%= enq.event_date || 'TBD' %></td>
+              <td data-label="Guests"><%= enq.guests %></td>
+              <td data-label="Est. Total">
+                <% if (Number(enq.estimated_total) <= 0 || enq.source === 'quote') { %>
+                  <span class="text-muted small">Not estimated</span>
+                <% } else { %>
+                  <span class="fw-semibold"><%= formatInr(enq.estimated_total) %></span>
+                <% } %>
+              </td>
+              <td data-label="Source"><span class="badge bg-light text-dark border text-capitalize"><%= enq.source %></span></td>
+              <td data-label="Status"><span class="vks-status-badge vks-status-<%= enq.status %>"><%= enq.status %></span></td>
+              <td data-label="Action" class="text-md-end">
+                <a href="/admin/enquiries/<%= enq.id %>" class="btn btn-sm btn-vks-outline">View</a>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+
+    <% if (pagination.totalPages > 1) { %>
+      <nav aria-label="Enquiries pagination" class="mt-4">
+        <ul class="pagination justify-content-center flex-wrap mb-0 gap-1">
+          <% for (let p = 1; p <= pagination.totalPages; p++) { %>
+            <% const qs = new URLSearchParams({ q: filters.q, status: filters.status, source: filters.source, date_from: filters.dateFrom, date_to: filters.dateTo, sort: filters.sort, page: String(p) }).toString(); %>
+            <li class="page-item <%= p === pagination.page ? 'active' : '' %>">
+              <a class="page-link d-inline-flex align-items-center justify-content-center" style="min-width:44px;min-height:44px;" href="/admin/enquiries?<%= qs %>"><%= p %></a>
+            </li>
+          <% } %>
+        </ul>
+      </nav>
+    <% } %>
+  <% } else { %>
+    <p class="small text-muted mb-0">No enquiries match the selected filters.</p>
+  <% } %>
+</div>
+
+<%- include('../partials/admin-shell-end') %>

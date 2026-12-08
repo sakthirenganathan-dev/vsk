@@ -1,0 +1,48 @@
+<div class="vks-admin-shell">
+  <!-- Desktop Dark Charcoal Sidebar -->
+  <aside class="vks-admin-sidebar d-none d-lg-flex">
+    <%- include('./admin-sidebar-nav') %>
+  </aside>
+
+  <!-- Mobile Drawer Offcanvas -->
+  <div class="offcanvas offcanvas-start vks-admin-sidebar-mobile d-lg-none" tabindex="-1" id="adminMobileDrawer" aria-labelledby="adminDrawerLabel">
+    <div class="offcanvas-header border-bottom border-secondary">
+      <h2 class="offcanvas-title h6 fw-bold vks-gold-text mb-0" id="adminDrawerLabel">VKS Admin Menu</h2>
+      <button type="button" class="btn-close btn-close-white" style="min-width:44px;min-height:44px;" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body p-0 d-flex flex-column">
+      <%- include('./admin-sidebar-nav') %>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div class="vks-admin-main">
+    <header class="vks-admin-topbar d-flex align-items-center justify-content-between gap-2 sticky-top">
+      <div class="d-flex align-items-center gap-2">
+        <button
+          type="button"
+          class="btn btn-outline-dark d-lg-none"
+          style="min-width:44px;min-height:44px;"
+          data-bs-toggle="offcanvas"
+          data-bs-target="#adminMobileDrawer"
+          aria-controls="adminMobileDrawer"
+          aria-label="Open admin menu"
+        >
+          <i class="bi bi-list fs-5" aria-hidden="true"></i>
+        </button>
+        <div>
+          <span class="fw-semibold small d-block lh-1"><%= currentAdmin ? currentAdmin.name : 'Admin' %></span>
+          <small class="text-muted text-capitalize" style="font-size:0.72rem;"><%= currentAdmin ? currentAdmin.role : '' %></small>
+        </div>
+      </div>
+
+      <form method="POST" action="/admin/logout" class="m-0">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1" style="min-height:44px;">
+          <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+          <span>Logout</span>
+        </button>
+      </form>
+    </header>
+
+    <main class="p-3 p-md-4 flex-grow-1">

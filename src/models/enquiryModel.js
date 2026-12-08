@@ -1,6 +1,6 @@
 'use strict';
 
-const { withTransaction } = require('../config/db');
+const { query, withTransaction } = require('../config/db');
 
 class EnquiryValidationError extends Error {
   constructor(message, fieldErrors = {}) {
@@ -208,8 +208,233 @@ async function createQuoteEnquiryTransaction(payload) {
   });
 }
 
+async function getDashboardStats(todayIst) {
+  const [enqRows, bookRows] = await Promise.all([
+    query(
+      `SELECT COUNT(*) AS totalEnquiries,
+              SUM(CASE WHEN status = 'new' THEN 1 ELSE 0 END) AS newEnquiries
+       FROM enquiries`
+    ),
+    query(
+      `SELECT COUNT(*) AS totalBookings,
+              SUM(CASE WHEN status = 'confirmed' AND event_date >= ? THEN 1 ELSE 0 END) AS upcomingEvents,
+              COALESCE(SUM(CASE WHEN status IN ('confirmed', 'completed') THEN total_amount ELSE 0 END), 0) AS totalRevenue
+       FROM bookings`,
+      [todayIst]
+    )
+  ]);
+
+  const e = enqRows[0] || {};
+  const b = bookRows[0] || {};
+  return {
+    totalEnquiries: Number(e.totalEnquiries || 0),
+    newEnquiries: Number(e.newEnquiries || 0),
+    upcomingEvents: Number(b.upcomingEvents || 0),
+    totalBookings: Number(b.totalBookings || 0),
+    totalRevenue: Number(b.totalRevenue || 0)
+  };
+}
+
+async function getRecentEnquiries(limit = 8) {
+  const safeLimit = Math.max(1, Math.min(Number(limit) || 8, 50));
+  return query(
+    `SELECT e.id, e.event_type, e.event_date, e.guests, e.estimated_total, e.status, e.source, e.created_at,
+            c.name AS customer_name, c.phone AS customer_phone
+     FROM enquiries e
+     INNER JOIN customers c ON c.id = e.customer_id
+     ORDER BY e.created_at DESC, e.id DESC
+     LIMIT ${safeLimit}`
+  );
+}
+
+async function listEnquiries({
+  page = 1,
+  limit = 20,
+  q = '',
+  status = 'all',
+  source = 'all',
+  dateFrom = '',
+  dateTo = '',
+  sort = 'created_desc'
+}) {
+  const safePage = Math.max(1, Number(page) || 1);
+  const safeLimit = Math.max(1, Math.min(Number(limit) || 20, 100));
+  const offset = (safePage - 1) * safeLimit;
+
+  const where = [];
+  const params = [];
+
+  if (status && status !== 'all') {
+    where.push('e.status = ?');
+    params.push(status);
+  }
+  if (source && source !== 'all') {
+    where.push('e.source = ?');
+    params.push(source);
+  }
+  if (dateFrom) {
+    where.push('e.event_date >= ?');
+    params.push(dateFrom);
+  }
+  if (dateTo) {
+    where.push('e.event_date <= ?');
+    params.push(dateTo);
+  }
+  if (q && q.trim()) {
+    const like = `%${q.trim()}%`;
+    where.push('(c.name LIKE ? OR c.phone LIKE ? OR e.location LIKE ?)');
+    params.push(like, like, like);
+  }
+
+  const whereSql = where.length > 0 ? `WHERE ${where.join(' AND ')}` : '';
+
+  const SORT_MAP = {
+    created_desc: 'e.created_at DESC, e.id DESC',
+    created_asc: 'e.created_at ASC, e.id ASC',
+    event_asc: 'e.event_date ASC, e.id DESC',
+    event_desc: 'e.event_date DESC, e.id DESC'
+  };
+  const orderSql = SORT_MAP[sort] || SORT_MAP.created_desc;
+
+  const countRows = await query(
+    `SELECT COUNT(*) AS totalCount
+     FROM enquiries e
+     INNER JOIN customers c ON c.id = e.customer_id
+     ${whereSql}`,
+    params
+  );
+  const total = Number((countRows[0] && countRows[0].totalCount) || 0);
+  const totalPages = Math.max(1, Math.ceil(total / safeLimit));
+
+  const rows = await query(
+    `SELECT e.id, e.event_type, e.event_date, e.location, e.guests, e.estimated_total, e.status, e.source, e.created_at,
+            c.name AS customer_name, c.phone AS customer_phone
+     FROM enquiries e
+     INNER JOIN customers c ON c.id = e.customer_id
+     ${whereSql}
+     ORDER BY ${orderSql}
+     LIMIT ${safeLimit} OFFSET ${offset}`,
+    params
+  );
+
+  return {
+    rows,
+    total,
+    page: safePage,
+    limit: safeLimit,
+    totalPages
+  };
+}
+
+async function getEnquiryById(id) {
+  const rows = await query(
+    `SELECT e.id, e.customer_id, e.event_type, e.event_date, e.location, e.guests,
+            e.message, e.notes, e.estimated_total, e.status, e.source, e.created_at,
+            c.name AS customer_name, c.phone AS customer_phone, c.email AS customer_email
+     FROM enquiries e
+     INNER JOIN customers c ON c.id = e.customer_id
+     WHERE e.id = ?
+     LIMIT 1`,
+    [Number(id)]
+  );
+  const enquiry = rows[0] || null;
+  if (!enquiry) return null;
+
+  const [items, bookings] = await Promise.all([
+    query(
+      `SELECT id, menu_item_id, item_name, quantity, unit_price
+       FROM enquiry_items
+       WHERE enquiry_id = ?
+       ORDER BY id ASC`,
+      [enquiry.id]
+    ),
+    query(
+      'SELECT id, status, total_amount, advance_amount, balance_amount, event_date FROM bookings WHERE enquiry_id = ? LIMIT 1',
+      [enquiry.id]
+    )
+  ]);
+
+  return {
+    enquiry,
+    items,
+    existingBooking: bookings[0] || null
+  };
+}
+
+async function updateEnquiryStatusAndNotes(id, { status, notes }) {
+  const result = await query(
+    'UPDATE enquiries SET status = ?, notes = ? WHERE id = ?',
+    [status, notes || null, Number(id)]
+  );
+  return result.affectedRows > 0;
+}
+
+class DuplicateBookingError extends Error {
+  constructor(bookingId) {
+    super('A booking already exists for this enquiry.');
+    this.name = 'DuplicateBookingError';
+    this.existingBookingId = bookingId;
+  }
+}
+
+async function convertEnquiryToBooking(enquiryId, { eventDate, location, guests, totalAmount, advanceAmount }) {
+  return withTransaction(async (conn) => {
+    const [enqRows] = await conn.execute(
+      'SELECT id, customer_id FROM enquiries WHERE id = ? FOR UPDATE',
+      [Number(enquiryId)]
+    );
+    if (enqRows.length === 0) {
+      return null;
+    }
+    const enquiry = enqRows[0];
+
+    const [existingRows] = await conn.execute(
+      'SELECT id FROM bookings WHERE enquiry_id = ? LIMIT 1 FOR UPDATE',
+      [enquiry.id]
+    );
+    if (existingRows.length > 0) {
+      throw new DuplicateBookingError(existingRows[0].id);
+    }
+
+    const cleanTotal = Math.round(Number(totalAmount) * 100) / 100;
+    const cleanAdvance = Math.round(Number(advanceAmount) * 100) / 100;
+    const balanceAmount = Math.round((cleanTotal - cleanAdvance) * 100) / 100;
+
+    const [bookRes] = await conn.execute(
+      `INSERT INTO bookings
+        (enquiry_id, customer_id, event_date, location, guests, total_amount, advance_amount, balance_amount, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        enquiry.id,
+        enquiry.customer_id,
+        eventDate,
+        location,
+        Number(guests),
+        cleanTotal,
+        cleanAdvance,
+        balanceAmount,
+        'confirmed'
+      ]
+    );
+
+    await conn.execute('UPDATE enquiries SET status = ? WHERE id = ?', ['confirmed', enquiry.id]);
+
+    return {
+      bookingId: bookRes.insertId,
+      balanceAmount
+    };
+  });
+}
+
 module.exports = {
   createMenuEnquiryTransaction,
   createQuoteEnquiryTransaction,
-  EnquiryValidationError
+  getDashboardStats,
+  getRecentEnquiries,
+  listEnquiries,
+  getEnquiryById,
+  updateEnquiryStatusAndNotes,
+  convertEnquiryToBooking,
+  EnquiryValidationError,
+  DuplicateBookingError
 };

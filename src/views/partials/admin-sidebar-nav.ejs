@@ -1,0 +1,83 @@
+<div class="p-3 border-bottom border-secondary d-flex align-items-center gap-2">
+  <span class="vks-brand-mark" aria-hidden="true">VKS</span>
+  <div>
+    <div class="fw-bold font-display vks-gold-text lh-1">VKS Admin</div>
+    <small class="text-light opacity-75" style="font-size:0.72rem;">Coimbatore Operations</small>
+  </div>
+</div>
+
+<nav class="p-3 flex-grow-1 vks-admin-nav" aria-label="Admin Navigation">
+  <ul class="nav flex-column gap-1">
+    <li class="nav-item">
+      <a class="nav-link <%= adminPath === '/' ? 'active' : '' %>" href="/admin">
+        <span><i class="bi bi-speedometer2 me-2" aria-hidden="true"></i>Dashboard</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link <%= adminPath.startsWith('/enquiries') ? 'active' : '' %>" href="/admin/enquiries">
+        <span><i class="bi bi-chat-left-text me-2" aria-hidden="true"></i>Enquiries</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link <%= adminPath.startsWith('/bookings') ? 'active' : '' %>" href="/admin/bookings">
+        <span><i class="bi bi-calendar-check me-2" aria-hidden="true"></i>Bookings</span>
+      </a>
+    </li>
+
+    <li class="mt-3 mb-1 px-2 text-uppercase small text-secondary fw-semibold" style="font-size:0.7rem;">Catalog &amp; Site (Phase 4)</li>
+    <li class="nav-item">
+      <span class="nav-link disabled" aria-disabled="true">
+        <span><i class="bi bi-journal-richtext me-2" aria-hidden="true"></i>Menu Items</span>
+        <span class="badge bg-secondary" style="font-size:0.65rem;">Coming soon</span>
+      </span>
+    </li>
+    <li class="nav-item">
+      <span class="nav-link disabled" aria-disabled="true">
+        <span><i class="bi bi-tags me-2" aria-hidden="true"></i>Categories</span>
+        <span class="badge bg-secondary" style="font-size:0.65rem;">Coming soon</span>
+      </span>
+    </li>
+    <li class="nav-item">
+      <span class="nav-link disabled" aria-disabled="true">
+        <span><i class="bi bi-box-seam me-2" aria-hidden="true"></i>Packages</span>
+        <span class="badge bg-secondary" style="font-size:0.65rem;">Coming soon</span>
+      </span>
+    </li>
+    <li class="nav-item">
+      <span class="nav-link disabled" aria-disabled="true">
+        <span><i class="bi bi-images me-2" aria-hidden="true"></i>Gallery</span>
+        <span class="badge bg-secondary" style="font-size:0.65rem;">Coming soon</span>
+      </span>
+    </li>
+    <li class="nav-item">
+      <span class="nav-link disabled" aria-disabled="true">
+        <span><i class="bi bi-star me-2" aria-hidden="true"></i>Reviews</span>
+        <span class="badge bg-secondary" style="font-size:0.65rem;">Coming soon</span>
+      </span>
+    </li>
+    <li class="nav-item">
+      <span class="nav-link disabled" aria-disabled="true">
+        <span><i class="bi bi-question-circle me-2" aria-hidden="true"></i>FAQs</span>
+        <span class="badge bg-secondary" style="font-size:0.65rem;">Coming soon</span>
+      </span>
+    </li>
+    <li class="nav-item">
+      <span class="nav-link disabled" aria-disabled="true">
+        <span><i class="bi bi-gear me-2" aria-hidden="true"></i>Settings</span>
+        <span class="badge bg-secondary" style="font-size:0.65rem;">Coming soon</span>
+      </span>
+    </li>
+
+    <li class="mt-3 mb-1 px-2 text-uppercase small text-secondary fw-semibold" style="font-size:0.7rem;">Account</li>
+    <li class="nav-item">
+      <a class="nav-link <%= adminPath === '/change-password' ? 'active' : '' %>" href="/admin/change-password">
+        <span><i class="bi bi-key me-2" aria-hidden="true"></i>Change Password</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" href="/" target="_blank" rel="noopener noreferrer">
+        <span><i class="bi bi-box-arrow-up-right me-2" aria-hidden="true"></i>Public Website</span>
+      </a>
+    </li>
+  </ul>
+</nav>

@@ -26,15 +26,16 @@ const enquiryLimiter = rateLimit({
 
 const adminLoginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 10,
+  max: 5,
   skipSuccessfulRequests: true,
   standardHeaders: true,
   legacyHeaders: false,
   handler: (req, res) => {
     return res.status(429).render('admin/login', {
-      pageTitle: 'Admin Login',
+      pageTitle: 'Admin Login — VKS Catering',
       error: 'Too many failed login attempts. Please try again after 15 minutes.',
-      email: (req.body && req.body.email) || ''
+      email: (req.body && req.body.email) || '',
+      nextUrl: (req.body && req.body.next) || ''
     });
   }
 });

@@ -1,0 +1,217 @@
+<%- include('../partials/admin-head') %>
+<%- include('../partials/admin-shell-start') %>
+
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+  <div>
+    <div class="small text-muted"><a href="/admin/enquiries" class="text-decoration-none text-danger">&larr; Back to Enquiries</a></div>
+    <h1 class="h3 fw-bold mb-0">Enquiry #<%= enquiry.id %></h1>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+    <span class="vks-status-badge vks-status-<%= enquiry.status %>"><%= enquiry.status %></span>
+    <a href="<%= replyWaUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn-vks-whatsapp">
+      <i class="bi bi-whatsapp" aria-hidden="true"></i> Reply on WhatsApp
+    </a>
+  </div>
+</div>
+
+<% if (savedNotice) { %>
+  <div class="alert alert-success small" role="status"><%= savedNotice %></div>
+<% } %>
+<% if (errorNotice) { %>
+  <div class="alert alert-danger small" role="alert"><%= errorNotice %></div>
+<% } %>
+
+<div class="row g-4">
+  <!-- Left Column: Customer, Event, Selected Dishes -->
+  <div class="col-12 col-lg-7">
+    <div class="vks-card p-4 mb-4">
+      <h2 class="h5 fw-bold mb-3">Customer &amp; Event Details</h2>
+      <div class="row g-3 small">
+        <div class="col-12 col-sm-6">
+          <div class="text-muted">Customer Name</div>
+          <div class="fw-semibold fs-6"><%= enquiry.customer_name %></div>
+        </div>
+        <div class="col-12 col-sm-6">
+          <div class="text-muted">Phone</div>
+          <div class="fw-semibold fs-6"><%= enquiry.customer_phone %></div>
+        </div>
+        <% if (enquiry.customer_email) { %>
+          <div class="col-12 col-sm-6">
+            <div class="text-muted">Email</div>
+            <div class="fw-semibold"><%= enquiry.customer_email %></div>
+          </div>
+        <% } %>
+        <div class="col-12 col-sm-6">
+          <div class="text-muted">Event Type</div>
+          <div class="fw-semibold"><%= enquiry.event_type %></div>
+        </div>
+        <div class="col-12 col-sm-6">
+          <div class="text-muted">Event Date</div>
+          <div class="fw-semibold"><%= enquiry.event_date || 'Not specified' %></div>
+        </div>
+        <div class="col-12 col-sm-6">
+          <div class="text-muted">Estimated Guests</div>
+          <div class="fw-semibold"><%= enquiry.guests %></div>
+        </div>
+        <div class="col-12 col-sm-6">
+          <div class="text-muted">Location / Venue</div>
+          <div class="fw-semibold"><%= enquiry.location %></div>
+        </div>
+        <div class="col-12 col-sm-6">
+          <div class="text-muted">Source &amp; Received</div>
+          <div class="fw-semibold text-capitalize">
+            <%= enquiry.source %> &bull;
+            <%= new Date(enquiry.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) %>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="text-muted">Estimated Total</div>
+          <% if (Number(enquiry.estimated_total) <= 0 || enquiry.source === 'quote') { %>
+            <div class="fw-semibold text-muted">Not estimated</div>
+          <% } else { %>
+            <div class="h5 fw-bold text-danger mb-0">
+              <%= formatInr(enquiry.estimated_total) %>
+              <small class="text-muted fw-normal fs-6">(approximate, excludes GST &amp; transport)</small>
+            </div>
+          <% } %>
+        </div>
+        <div class="col-12">
+          <div class="text-muted">Customer Message / Notes</div>
+          <div class="p-3 bg-light rounded border mt-1"><%= enquiry.message || 'No customer message provided.' %></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Selected Dishes -->
+    <div class="vks-card p-4">
+      <h2 class="h5 fw-bold mb-3">Selected Dishes</h2>
+      <% if (items && items.length > 0) { %>
+        <div class="vks-admin-table-wrap">
+          <table class="table table-sm align-middle mb-0 vks-mobile-cards">
+            <thead class="table-light">
+              <tr>
+                <th>Dish</th>
+                <th class="text-end">Qty</th>
+                <th class="text-end">Unit Price</th>
+                <th class="text-end">Line Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% items.forEach((item) => { %>
+                <tr>
+                  <td data-label="Dish" class="fw-semibold"><%= item.item_name %></td>
+                  <td data-label="Qty" class="text-md-end"><%= item.quantity %></td>
+                  <td data-label="Unit Price" class="text-md-end"><%= formatInr(item.unit_price) %></td>
+                  <td data-label="Line Total" class="text-md-end fw-semibold"><%= formatInr(Number(item.quantity) * Number(item.unit_price)) %></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <p class="small text-muted mb-0">No individual dishes selected (quote or package enquiry).</p>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Right Column: Status/Notes + Convert to Booking -->
+  <div class="col-12 col-lg-5">
+    <div class="vks-card p-4 mb-4">
+      <h2 class="h5 fw-bold mb-3">Update Status &amp; Internal Notes</h2>
+      <form method="POST" action="/admin/enquiries/<%= enquiry.id %>/status">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <div class="mb-3">
+          <label for="enqStatusSelect" class="form-label small fw-semibold">Status</label>
+          <select class="form-select vks-tap-input text-capitalize" id="enqStatusSelect" name="status" required>
+            <% statuses.forEach((st) => { %>
+              <option value="<%= st %>" <%= enquiry.status === st ? 'selected' : '' %>><%= st %></option>
+            <% }); %>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label for="enqInternalNotes" class="form-label small fw-semibold">Internal Notes</label>
+          <textarea class="form-control" id="enqInternalNotes" name="notes" rows="4" maxlength="2000" placeholder="Follow-up calls, tasting date, transport details..."><%= enquiry.notes || '' %></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-vks-primary w-100">Save Status &amp; Notes</button>
+      </form>
+    </div>
+
+    <div class="vks-card p-4">
+      <h2 class="h5 fw-bold mb-3">Convert to Booking</h2>
+
+      <% if (existingBooking) { %>
+        <div class="alert alert-success small mb-3">
+          This enquiry has already been converted to <strong>Booking #<%= existingBooking.id %></strong>
+          (Status: <span class="text-capitalize fw-semibold"><%= existingBooking.status %></span>).
+        </div>
+        <a href="/admin/bookings/<%= existingBooking.id %>" class="btn btn-vks-outline w-100">
+          View Existing Booking #<%= existingBooking.id %>
+        </a>
+      <% } else { %>
+        <form method="POST" action="/admin/enquiries/<%= enquiry.id %>/convert">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+          <div class="mb-3">
+            <label for="convEventDate" class="form-label small fw-semibold">Event Date <span class="text-danger">*</span></label>
+            <input type="date" class="form-control vks-tap-input" id="convEventDate" name="event_date" value="<%= enquiry.event_date || '' %>" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="convLocation" class="form-label small fw-semibold">Venue / Location <span class="text-danger">*</span></label>
+            <input type="text" class="form-control vks-tap-input" id="convLocation" name="location" value="<%= enquiry.location %>" required maxlength="180">
+          </div>
+
+          <div class="mb-3">
+            <label for="convGuests" class="form-label small fw-semibold">Guests <span class="text-danger">*</span></label>
+            <input type="number" class="form-control vks-tap-input" id="convGuests" name="guests" value="<%= enquiry.guests %>" min="1" max="10000" required>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-12 col-sm-6">
+              <label for="bookingTotalInput" class="form-label small fw-semibold">Total Amount (₹) <span class="text-danger">*</span></label>
+              <input
+                type="number"
+                step="0.01"
+                min="1"
+                class="form-control vks-tap-input"
+                id="bookingTotalInput"
+                name="total_amount"
+                value="<%= Number(enquiry.estimated_total) > 0 ? Number(enquiry.estimated_total) : '' %>"
+                placeholder="Enter agreed total"
+                required
+              >
+            </div>
+            <div class="col-12 col-sm-6">
+              <label for="bookingAdvanceInput" class="form-label small fw-semibold">Advance Paid (₹)</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                class="form-control vks-tap-input"
+                id="bookingAdvanceInput"
+                name="advance_amount"
+                value="0"
+              >
+            </div>
+          </div>
+
+          <div class="bg-light rounded p-2 px-3 mb-3 d-flex justify-content-between align-items-center small">
+            <span class="text-muted">Calculated Balance:</span>
+            <strong id="bookingBalancePreview" class="text-danger">₹0</strong>
+          </div>
+
+          <button type="submit" class="btn btn-vks-gold w-100">
+            <i class="bi bi-calendar-check me-1" aria-hidden="true"></i>
+            Confirm &amp; Create Booking
+          </button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/admin-shell-end') %>
