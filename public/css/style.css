@@ -382,7 +382,8 @@ h1, h2, h3, h4, h5, .font-display {
   padding-bottom: 24px;
 }
 
-.vks-footer h5 {
+.vks-footer h5,
+.vks-footer h2 {
   color: var(--vks-gold);
   font-size: 1.05rem;
   margin-bottom: 16px;
@@ -605,4 +606,8 @@ h1, h2, h3, h4, h5, .font-display {
 
 .vks-star-rating {
   color: #B87400;
+}
+
+.vks-maroon-text {
+  color: var(--vks-maroon);
 }

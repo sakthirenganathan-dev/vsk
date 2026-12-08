@@ -27,4 +27,117 @@ document.addEventListener('DOMContentLoaded', () => {
     advanceInput.addEventListener('input', updateBalance);
     updateBalance();
   }
+
+  // Live image file preview on Menu & Package forms
+  const fileInput = document.getElementById('imageFileInput');
+  const previewImg = document.getElementById('imagePreviewImg');
+  if (fileInput && previewImg) {
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      const objectUrl = URL.createObjectURL(file);
+      previewImg.src = objectUrl;
+      previewImg.onload = () => URL.revokeObjectURL(objectUrl);
+    });
+  }
+
+  // Accessible confirmation modal for delete/archive forms
+  const confirmModalEl = document.getElementById('adminConfirmModal');
+  const confirmMsgEl = document.getElementById('adminConfirmMessage');
+  const confirmProceedBtn = document.getElementById('adminConfirmProceedBtn');
+  let pendingForm = null;
+
+  if (confirmModalEl && window.bootstrap) {
+    const bsConfirmModal = window.bootstrap.Modal.getOrCreateInstance(confirmModalEl);
+
+    document.querySelectorAll('form[data-confirm]').forEach((form) => {
+      form.addEventListener('submit', (e) => {
+        if (form.dataset.confirmed === '1') return;
+        e.preventDefault();
+        pendingForm = form;
+        confirmMsgEl.textContent = form.dataset.confirm || 'Are you sure you want to proceed?';
+        bsConfirmModal.show();
+      });
+    });
+
+    confirmProceedBtn.addEventListener('click', () => {
+      if (!pendingForm) return;
+      pendingForm.dataset.confirmed = '1';
+      bsConfirmModal.hide();
+      pendingForm.submit();
+    });
+  }
+
+  // Live preview for Social Media & Site Settings
+  const settingsForm = document.getElementById('settingsForm');
+  if (settingsForm) {
+    const mapText = [
+      ['setSiteTitle', 'prevSiteTitle'],
+      ['setTagline', 'prevTagline'],
+      ['setAddress', 'prevAddress'],
+      ['setPhone', 'prevPhone'],
+      ['setEmail', 'prevEmail'],
+      ['setHours', 'prevHours']
+    ];
+    mapText.forEach(([inputId, targetId]) => {
+      const inp = document.getElementById(inputId);
+      const tgt = document.getElementById(targetId);
+      if (inp && tgt) {
+        inp.addEventListener('input', () => {
+          tgt.textContent = inp.value.trim() || '—';
+        });
+      }
+    });
+
+    const waInput = document.getElementById('setWa');
+    const waLink = document.getElementById('prevWaLink');
+    const waText = document.getElementById('prevWaText');
+    if (waInput && waLink && waText) {
+      waInput.addEventListener('input', () => {
+        const val = waInput.value.trim();
+        const digits = val.replace(/\D/g, '');
+        waLink.href = digits ? `https://wa.me/${digits}` : '#';
+        waText.textContent = val ? `wa.me/${val}` : 'wa.me/—';
+      });
+    }
+
+    [
+      ['setInstagram', 'prevIgLink'],
+      ['setFacebook', 'prevFbLink'],
+      ['setYoutube', 'prevYtLink'],
+      ['setGoogleMap', 'prevMapLink']
+    ].forEach(([inputId, linkId]) => {
+      const inp = document.getElementById(inputId);
+      const lnk = document.getElementById(linkId);
+      if (inp && lnk) {
+        inp.addEventListener('input', () => {
+          const val = inp.value.trim();
+          lnk.href = val || '#';
+          lnk.classList.toggle('opacity-25', !val);
+        });
+      }
+    });
+
+    const mapInput = document.getElementById('setMapEmbed');
+    const mapFrame = document.getElementById('prevMapFrame');
+    const mapWarn = document.getElementById('prevMapWarn');
+    if (mapInput && mapFrame && mapWarn) {
+      mapInput.addEventListener('input', () => {
+        let candidate = mapInput.value.trim();
+        const iframeMatch = candidate.match(/<iframe\b[^>]*\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)')/i);
+        if (iframeMatch) {
+          candidate = (iframeMatch[1] || iframeMatch[2] || '').replace(/&amp;/g, '&').trim();
+        }
+        try {
+          const u = new URL(candidate);
+          if (u.protocol === 'https:' && u.hostname.toLowerCase() === 'www.google.com' && u.pathname.startsWith('/maps/embed')) {
+            mapFrame.src = u.toString();
+            mapWarn.classList.add('d-none');
+            return;
+          }
+        } catch (_) {}
+        mapWarn.classList.remove('d-none');
+      });
+    }
+  }
 });

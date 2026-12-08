@@ -12,6 +12,50 @@ async function getActiveGalleryImages() {
   );
 }
 
+async function listAdminGalleryImages() {
+  return query(
+    `SELECT id, image, caption, category, sort_order, status
+     FROM gallery_images
+     ORDER BY sort_order ASC, id DESC`
+  );
+}
+
+async function getGalleryImageById(id) {
+  const rows = await query(
+    'SELECT id, image, caption, category, sort_order, status FROM gallery_images WHERE id = ? LIMIT 1',
+    [Number(id)]
+  );
+  return rows[0] || null;
+}
+
+async function createGalleryImage({ image, caption, category, sortOrder, status }) {
+  const res = await query(
+    'INSERT INTO gallery_images (image, caption, category, sort_order, status) VALUES (?, ?, ?, ?, ?)',
+    [image, caption || null, category, Number(sortOrder) || 0, status]
+  );
+  return res.insertId;
+}
+
+async function updateGalleryImage(id, { image, caption, category, sortOrder, status }) {
+  const res = await query(
+    'UPDATE gallery_images SET image = ?, caption = ?, category = ?, sort_order = ?, status = ? WHERE id = ?',
+    [image, caption || null, category, Number(sortOrder) || 0, status, Number(id)]
+  );
+  return res.affectedRows > 0;
+}
+
+async function deleteGalleryImage(id) {
+  const existing = await getGalleryImageById(id);
+  if (!existing) return null;
+  await query('DELETE FROM gallery_images WHERE id = ?', [Number(id)]);
+  return { deleted: true, oldImage: existing.image };
+}
+
 module.exports = {
-  getActiveGalleryImages
+  getActiveGalleryImages,
+  listAdminGalleryImages,
+  getGalleryImageById,
+  createGalleryImage,
+  updateGalleryImage,
+  deleteGalleryImage
 };

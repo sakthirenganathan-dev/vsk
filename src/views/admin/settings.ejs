@@ -1,0 +1,136 @@
+<%- include('../partials/admin-head') %>
+<%- include('../partials/admin-shell-start') %>
+
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Social Media &amp; Site Settings</h1>
+    <p class="small text-muted mb-0">Updates apply immediately to the public header, footer, Contact page, WhatsApp buttons, and JSON-LD.</p>
+  </div>
+</div>
+
+<% if (formError) { %>
+  <div class="alert alert-danger small" role="alert"><%= formError %></div>
+<% } %>
+
+<div class="row g-4 align-items-start">
+  <!-- Settings Form -->
+  <div class="col-12 col-lg-7">
+    <form method="POST" action="/admin/settings" class="vks-card p-4" id="settingsForm" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+      <h2 class="h5 fw-bold mb-3">Business Details</h2>
+      <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6">
+          <label for="setSiteTitle" class="form-label small fw-semibold">Site Title <span class="text-danger">*</span></label>
+          <input type="text" class="form-control vks-tap-input" id="setSiteTitle" name="site_title" value="<%= formValues.site_title %>" required maxlength="80">
+        </div>
+        <div class="col-12 col-sm-6">
+          <label for="setTagline" class="form-label small fw-semibold">Tagline <span class="text-danger">*</span></label>
+          <input type="text" class="form-control vks-tap-input" id="setTagline" name="tagline" value="<%= formValues.tagline %>" required maxlength="140">
+        </div>
+        <div class="col-12 col-sm-6">
+          <label for="setPhone" class="form-label small fw-semibold">Display Phone <span class="text-danger">*</span></label>
+          <input type="text" class="form-control vks-tap-input" id="setPhone" name="phone" value="<%= formValues.phone %>" required maxlength="30">
+        </div>
+        <div class="col-12 col-sm-6">
+          <label for="setEmail" class="form-label small fw-semibold">Contact Email <span class="text-danger">*</span></label>
+          <input type="email" class="form-control vks-tap-input" id="setEmail" name="email" value="<%= formValues.email %>" required maxlength="190">
+        </div>
+        <div class="col-12">
+          <label for="setAddress" class="form-label small fw-semibold">Business Address <span class="text-danger">*</span></label>
+          <input type="text" class="form-control vks-tap-input" id="setAddress" name="address" value="<%= formValues.address %>" required maxlength="300">
+        </div>
+        <div class="col-12 col-sm-6">
+          <label for="setHours" class="form-label small fw-semibold">Opening Hours <span class="text-danger">*</span></label>
+          <input type="text" class="form-control vks-tap-input" id="setHours" name="hours" value="<%= formValues.hours %>" required maxlength="120">
+        </div>
+        <div class="col-12 col-sm-6">
+          <label for="setWa" class="form-label small fw-semibold">WhatsApp Number (digits only) <span class="text-danger">*</span></label>
+          <input type="text" class="form-control vks-tap-input" id="setWa" name="whatsapp_number" value="<%= formValues.whatsapp_number %>" required pattern="[1-9][0-9]{9,14}" placeholder="919842255511">
+          <div class="form-text">International format without + or spaces (e.g. 919842255511).</div>
+        </div>
+      </div>
+
+      <h2 class="h5 fw-bold mb-3">Social Links &amp; Google Map</h2>
+      <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6">
+          <label for="setInstagram" class="form-label small fw-semibold">Instagram (HTTPS URL)</label>
+          <input type="url" class="form-control vks-tap-input" id="setInstagram" name="instagram" value="<%= formValues.instagram %>" placeholder="https://instagram.com/vkscateringcbe">
+        </div>
+        <div class="col-12 col-sm-6">
+          <label for="setFacebook" class="form-label small fw-semibold">Facebook (HTTPS URL)</label>
+          <input type="url" class="form-control vks-tap-input" id="setFacebook" name="facebook" value="<%= formValues.facebook %>" placeholder="https://facebook.com/vkscateringcbe">
+        </div>
+        <div class="col-12 col-sm-6">
+          <label for="setYoutube" class="form-label small fw-semibold">YouTube (HTTPS URL)</label>
+          <input type="url" class="form-control vks-tap-input" id="setYoutube" name="youtube" value="<%= formValues.youtube %>" placeholder="https://youtube.com/@vkscateringcbe">
+        </div>
+        <div class="col-12 col-sm-6">
+          <label for="setGoogleMap" class="form-label small fw-semibold">Google Maps Link (HTTPS URL)</label>
+          <input type="url" class="form-control vks-tap-input" id="setGoogleMap" name="google_map" value="<%= formValues.google_map %>" placeholder="https://maps.google.com/?q=...">
+        </div>
+        <div class="col-12">
+          <label for="setMapEmbed" class="form-label small fw-semibold">Google Map Embed (URL or pasted &lt;iframe&gt;) <span class="text-danger">*</span></label>
+          <textarea class="form-control" id="setMapEmbed" name="map_embed" rows="3" required><%= formValues.map_embed %></textarea>
+          <div class="form-text">Only https://www.google.com/maps/embed URLs are accepted; pasted &lt;iframe&gt; tags have their src extracted automatically.</div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-vks-primary w-100">Save Settings &amp; Social Links</button>
+    </form>
+  </div>
+
+  <!-- Live Preview Card -->
+  <div class="col-12 col-lg-5">
+    <div class="vks-card p-4 bg-dark text-white">
+      <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary">
+        <span class="small fw-bold vks-gold-text text-uppercase">Live Preview</span>
+        <span class="badge bg-secondary">Updates as you type</span>
+      </div>
+
+      <h3 class="h5 fw-bold text-white mb-1" id="prevSiteTitle"><%= formValues.site_title %></h3>
+      <p class="small vks-gold-text mb-3" id="prevTagline"><%= formValues.tagline %></p>
+
+      <ul class="list-unstyled small mb-3">
+        <li class="mb-2"><i class="bi bi-geo-alt-fill vks-gold-text me-2"></i><span id="prevAddress"><%= formValues.address %></span></li>
+        <li class="mb-2"><i class="bi bi-telephone-fill vks-gold-text me-2"></i><span id="prevPhone"><%= formValues.phone %></span></li>
+        <li class="mb-2"><i class="bi bi-envelope-fill vks-gold-text me-2"></i><span id="prevEmail"><%= formValues.email %></span></li>
+        <li><i class="bi bi-clock-fill vks-gold-text me-2"></i><span id="prevHours"><%= formValues.hours %></span></li>
+      </ul>
+
+      <div class="mb-3">
+        <a
+          id="prevWaLink"
+          href="https://wa.me/<%= formValues.whatsapp_number %>"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-vks-whatsapp w-100 mb-2"
+        >
+          <i class="bi bi-whatsapp" aria-hidden="true"></i>
+          <span id="prevWaText">wa.me/<%= formValues.whatsapp_number %></span>
+        </a>
+        <div class="d-flex gap-2 justify-content-center">
+          <a id="prevIgLink" href="<%= formValues.instagram || '#' %>" target="_blank" rel="noopener noreferrer" class="vks-social-btn <%= formValues.instagram ? '' : 'opacity-25' %>" aria-label="Instagram preview"><i class="bi bi-instagram"></i></a>
+          <a id="prevFbLink" href="<%= formValues.facebook || '#' %>" target="_blank" rel="noopener noreferrer" class="vks-social-btn <%= formValues.facebook ? '' : 'opacity-25' %>" aria-label="Facebook preview"><i class="bi bi-facebook"></i></a>
+          <a id="prevYtLink" href="<%= formValues.youtube || '#' %>" target="_blank" rel="noopener noreferrer" class="vks-social-btn <%= formValues.youtube ? '' : 'opacity-25' %>" aria-label="YouTube preview"><i class="bi bi-youtube"></i></a>
+          <a id="prevMapLink" href="<%= formValues.google_map || '#' %>" target="_blank" rel="noopener noreferrer" class="vks-social-btn <%= formValues.google_map ? '' : 'opacity-25' %>" aria-label="Map link preview"><i class="bi bi-map"></i></a>
+        </div>
+      </div>
+
+      <div class="rounded overflow-hidden border border-secondary bg-black">
+        <iframe
+          id="prevMapFrame"
+          title="Google Maps Embed Preview"
+          src="<%= formValues.map_embed %>"
+          style="width:100%;height:200px;border:0;"
+          loading="lazy"
+        ></iframe>
+      </div>
+      <div class="small text-warning mt-2 d-none" id="prevMapWarn">
+        Map preview paused: only https://www.google.com/maps/embed URLs are allowed.
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/admin-shell-end') %>

@@ -3,20 +3,35 @@
 const mysql = require('mysql2/promise');
 const { config } = require('./env');
 
-const pool = mysql.createPool({
-  host: config.db.host,
-  port: config.db.port,
-  user: config.db.user,
-  password: config.db.password,
-  database: config.db.database,
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0,
-  charset: 'utf8mb4',
-  timezone: '+05:30',
-  dateStrings: ['DATE'],
-  allowPublicKeyRetrieval: true
-});
+function buildDbOptions(base = {}) {
+  const opts = {
+    host: config.db.host,
+    port: config.db.port,
+    user: config.db.user,
+    password: config.db.password,
+    database: config.db.database,
+    charset: 'utf8mb4',
+    timezone: '+05:30',
+    dateStrings: ['DATE'],
+    ...base
+  };
+
+  if (config.db.ssl) {
+    opts.ssl = { rejectUnauthorized: config.db.sslRejectUnauthorized };
+  }
+  if (config.db.allowPublicKeyRetrieval) {
+    opts.allowPublicKeyRetrieval = true;
+  }
+  return opts;
+}
+
+const pool = mysql.createPool(
+  buildDbOptions({
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0
+  })
+);
 
 /**
  * Execute a parameterised SQL query and return rows.
@@ -50,5 +65,6 @@ async function withTransaction(fn) {
 module.exports = {
   pool,
   query,
-  withTransaction
+  withTransaction,
+  buildDbOptions
 };

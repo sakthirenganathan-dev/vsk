@@ -7,7 +7,9 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "db:setup": "node database/setup.js",
-    "db:seed-admin": "node database/seedAdmin.js"
+    "db:seed-admin": "node database/seedAdmin.js",
+    "db:clear-demo": "node database/clearDemo.js",
+    "db:backup": "node database/backup.js"
   },
   "keywords": [
     "catering",
@@ -24,6 +26,7 @@
     "bcrypt": "^6.0.0",
     "bootstrap": "^5.3.9",
     "bootstrap-icons": "^1.13.2",
+    "compression": "^1.8.2",
     "csrf-sync": "^4.2.1",
     "dotenv": "^18.0.10",
     "ejs": "^7.0.2",
@@ -36,5 +39,8 @@
     "multer": "^2.5.0",
     "mysql2": "^3.26.1",
     "sharp": "^0.35.6"
+  },
+  "overrides": {
+    "mysql2": "^3.26.1"
   }
 }

@@ -14,15 +14,22 @@ async function runSetup() {
   const adminUser = process.env.MYSQL_ADMIN_USER || config.db.user;
   const adminPassword = process.env.MYSQL_ADMIN_PASSWORD || config.db.password;
 
-  const conn = await mysql.createConnection({
+  const connOptions = {
     host: config.db.host,
     port: config.db.port,
     user: adminUser,
     password: adminPassword,
     multipleStatements: true,
-    charset: 'utf8mb4',
-    allowPublicKeyRetrieval: true
-  });
+    charset: 'utf8mb4'
+  };
+  if (config.db.ssl) {
+    connOptions.ssl = { rejectUnauthorized: config.db.sslRejectUnauthorized };
+  }
+  if (config.db.allowPublicKeyRetrieval) {
+    connOptions.allowPublicKeyRetrieval = true;
+  }
+
+  const conn = await mysql.createConnection(connOptions);
 
   try {
     const schemaSql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');

@@ -27,7 +27,14 @@ const config = {
     port: Number(process.env.DB_PORT) || 3306,
     database: process.env.DB_NAME || 'vks_catering',
     user: process.env.DB_USER || '',
-    password: process.env.DB_PASSWORD || ''
+    password: process.env.DB_PASSWORD || '',
+    ssl: process.env.DB_SSL === 'true',
+    sslRejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false',
+    allowPublicKeyRetrieval:
+      process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true' &&
+      process.env.NODE_ENV !== 'production'
+        ? true
+        : process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true'
   },
   sessionSecret: process.env.SESSION_SECRET || '',
   adminSeed: {

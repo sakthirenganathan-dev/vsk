@@ -1,6 +1,7 @@
 'use strict';
 
 const adminModel = require('../models/adminModel');
+const reviewModel = require('../models/reviewModel');
 
 const IDLE_TIMEOUT_MS = 60 * 60 * 1000; // 60 minutes rolling idle timeout
 
@@ -52,7 +53,10 @@ async function requireAdmin(req, res, next) {
       });
     }
 
-    const adminRecord = await adminModel.findById(sessAdmin.id);
+    const [adminRecord, pendingReviewsCount] = await Promise.all([
+      adminModel.findById(sessAdmin.id),
+      reviewModel.getPendingCount()
+    ]);
     if (!adminRecord) {
       return req.session.destroy(() => {
         res.clearCookie('vks.sid');
@@ -67,6 +71,7 @@ async function requireAdmin(req, res, next) {
       email: adminRecord.email,
       role: adminRecord.role
     };
+    res.locals.pendingReviewsCount = pendingReviewsCount;
     res.locals.adminPath = req.path;
     return next();
   } catch (err) {

@@ -209,7 +209,7 @@ async function createQuoteEnquiryTransaction(payload) {
 }
 
 async function getDashboardStats(todayIst) {
-  const [enqRows, bookRows] = await Promise.all([
+  const [enqRows, bookRows, revRows] = await Promise.all([
     query(
       `SELECT COUNT(*) AS totalEnquiries,
               SUM(CASE WHEN status = 'new' THEN 1 ELSE 0 END) AS newEnquiries
@@ -218,20 +218,25 @@ async function getDashboardStats(todayIst) {
     query(
       `SELECT COUNT(*) AS totalBookings,
               SUM(CASE WHEN status = 'confirmed' AND event_date >= ? THEN 1 ELSE 0 END) AS upcomingEvents,
-              COALESCE(SUM(CASE WHEN status IN ('confirmed', 'completed') THEN total_amount ELSE 0 END), 0) AS totalRevenue
+              COALESCE(SUM(CASE WHEN status IN ('confirmed', 'completed') THEN total_amount ELSE 0 END), 0) AS totalRevenue,
+              COALESCE(SUM(CASE WHEN status IN ('confirmed', 'completed') THEN advance_amount ELSE 0 END), 0) AS collectedAdvance
        FROM bookings`,
       [todayIst]
-    )
+    ),
+    query('SELECT COUNT(*) AS pendingReviews FROM reviews WHERE status = ?', ['pending'])
   ]);
 
   const e = enqRows[0] || {};
   const b = bookRows[0] || {};
+  const r = revRows[0] || {};
   return {
     totalEnquiries: Number(e.totalEnquiries || 0),
     newEnquiries: Number(e.newEnquiries || 0),
     upcomingEvents: Number(b.upcomingEvents || 0),
     totalBookings: Number(b.totalBookings || 0),
-    totalRevenue: Number(b.totalRevenue || 0)
+    totalRevenue: Number(b.totalRevenue || 0),
+    collectedAdvance: Number(b.collectedAdvance || 0),
+    pendingReviews: Number(r.pendingReviews || 0)
   };
 }
 

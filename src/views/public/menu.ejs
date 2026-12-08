@@ -63,7 +63,7 @@
         <!-- Menu Grid -->
         <div class="col-12 col-lg-8">
           <div class="row g-4" id="menuItemsGrid">
-            <% menuItems.forEach((item) => { %>
+            <% menuItems.forEach((item, idx) => { %>
               <div
                 class="col-12 col-md-6 menu-item-col"
                 data-item-id="<%= item.id %>"
@@ -78,7 +78,7 @@
                     src="<%= item.image || '/images/dish-veg-meals.webp' %>"
                     alt="<%= item.name %>"
                     class="vks-dish-img"
-                    loading="lazy"
+                    loading="<%= idx < 2 ? 'eager' : 'lazy' %>"
                     width="600"
                     height="420"
                   >
@@ -212,7 +212,7 @@
       >
         <span>
           <span class="d-block fw-bold small text-dark" id="mobileSummaryCount">0 items</span>
-          <span class="d-block text-danger fw-bold" style="font-size:0.85rem;" id="mobileEstimatedTotal">Est. Total: ₹0</span>
+          <span class="d-block vks-maroon-text fw-bold" style="font-size:0.85rem;" id="mobileEstimatedTotal">Est. Total: ₹0</span>
           <span class="d-block text-muted" style="font-size:0.68rem;">(approximate, excludes GST &amp; transport)</span>
         </span>
         <i class="bi bi-chevron-up ms-2" aria-hidden="true"></i>

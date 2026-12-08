@@ -2,6 +2,25 @@
   </div>
 </div>
 
+<!-- Reusable Delete / Archive Confirmation Modal -->
+<div class="modal fade" id="adminConfirmModal" tabindex="-1" aria-labelledby="adminConfirmLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-dark text-white">
+        <h2 class="modal-title h5 fw-bold vks-gold-text mb-0" id="adminConfirmLabel">Confirm Action</h2>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body small" id="adminConfirmMessage">
+        Are you sure you want to proceed?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" style="min-height:44px;" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" id="adminConfirmProceedBtn" class="btn btn-danger" style="min-height:44px;">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
 <script src="/js/admin.js" defer></script>
 </body>

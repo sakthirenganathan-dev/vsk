@@ -2,6 +2,7 @@
 
 const path = require('path');
 const express = require('express');
+const compression = require('compression');
 const session = require('express-session');
 const MySQLStore = require('express-mysql-session')(session);
 const helmet = require('helmet');
@@ -10,6 +11,7 @@ const { config, validateConfig } = require('./src/config/env');
 const { pool } = require('./src/config/db');
 const { ensureSeedAdmin } = require('./database/seedAdmin');
 const { csrfSynchronisedProtection, attachCsrfToken } = require('./src/middleware/csrf');
+const { flashMiddleware } = require('./src/middleware/flash');
 const { loadSiteContext } = require('./src/middleware/settings');
 const { notFoundHandler, errorHandler } = require('./src/middleware/errorHandler');
 const publicRoutes = require('./src/routes/publicRoutes');
@@ -46,13 +48,23 @@ app.use(
   })
 );
 
+// Enable gzip/brotli compression
+app.use(compression());
+
 // Body parsers
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use(express.json({ limit: '1mb' }));
 
 // Static assets (Bootstrap 5.3, Bootstrap Icons, local fonts, CSS/JS, WebP images & uploads)
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: config.isProd ? '7d' : 0 }));
-app.use('/uploads', express.static(path.join(__dirname, 'uploads'), { maxAge: config.isProd ? '7d' : 0 }));
+app.use('/uploads', express.static(path.join(__dirname, 'uploads'), {
+  index: false,
+  dotfiles: 'ignore',
+  maxAge: config.isProd ? '7d' : 0,
+  setHeaders: (res) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+  }
+}));
 
 // Session store backed by MySQL
 const sessionStore = new MySQLStore(
@@ -82,9 +94,10 @@ app.use(
   })
 );
 
-// CSRF protection & template token exposure
+// CSRF protection, flash messages & template token exposure
 app.use(csrfSynchronisedProtection);
 app.use(attachCsrfToken);
+app.use(flashMiddleware);
 
 // Load DB site settings & social links for all views
 app.use(loadSiteContext);

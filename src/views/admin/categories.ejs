@@ -1,0 +1,132 @@
+<%- include('../partials/admin-head') %>
+<%- include('../partials/admin-shell-start') %>
+
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Menu Categories</h1>
+    <p class="small text-muted mb-0">Inactive categories and their dishes are hidden from the public menu.</p>
+  </div>
+  <% if (editCategory) { %>
+    <a href="/admin/categories" class="btn btn-vks-outline">+ New Category</a>
+  <% } %>
+</div>
+
+<div class="row g-4 align-items-start">
+  <!-- Add / Edit Category Form -->
+  <div class="col-12 col-lg-4">
+    <div class="vks-card p-4">
+      <h2 class="h5 fw-bold mb-3"><%= editCategory ? `Edit: ${editCategory.name}` : 'Add New Category' %></h2>
+
+      <form method="POST" action="<%= editCategory ? `/admin/categories/${editCategory.id}` : '/admin/categories' %>">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <div class="mb-3">
+          <label for="catName" class="form-label small fw-semibold">Category Name <span class="text-danger">*</span></label>
+          <input
+            type="text"
+            class="form-control vks-tap-input"
+            id="catName"
+            name="name"
+            value="<%= editCategory ? editCategory.name : '' %>"
+            required
+            minlength="2"
+            maxlength="80"
+            placeholder="e.g. Live Counters"
+          >
+          <div class="form-text">Slug is auto-generated and guaranteed unique.</div>
+        </div>
+
+        <div class="row g-2 mb-4">
+          <div class="col-6">
+            <label for="catSort" class="form-label small fw-semibold">Sort Order</label>
+            <input
+              type="number"
+              class="form-control vks-tap-input"
+              id="catSort"
+              name="sort_order"
+              min="0"
+              max="9999"
+              value="<%= editCategory ? editCategory.sort_order : 0 %>"
+            >
+          </div>
+
+          <div class="col-6">
+            <label for="catStatus" class="form-label small fw-semibold">Status</label>
+            <select class="form-select vks-tap-input" id="catStatus" name="status" required>
+              <option value="active" <%= !editCategory || editCategory.status === 'active' ? 'selected' : '' %>>Active</option>
+              <option value="inactive" <%= editCategory && editCategory.status === 'inactive' ? 'selected' : '' %>>Inactive</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-vks-primary"><%= editCategory ? 'Save Category Changes' : 'Create Category' %></button>
+          <% if (editCategory) { %>
+            <a href="/admin/categories" class="btn btn-outline-secondary d-inline-flex align-items-center justify-content-center" style="min-height:44px;">Cancel Edit</a>
+          <% } %>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Categories Table -->
+  <div class="col-12 col-lg-8">
+    <div class="vks-card p-3 p-md-4">
+      <% if (categories && categories.length > 0) { %>
+        <div class="vks-admin-table-wrap">
+          <table class="table table-hover align-middle mb-0 vks-mobile-cards">
+            <thead class="table-light">
+              <tr>
+                <th>Name &amp; Slug</th>
+                <th>Order</th>
+                <th>Dishes</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% categories.forEach((cat) => { %>
+                <tr>
+                  <td data-label="Category">
+                    <div class="fw-semibold"><%= cat.name %></div>
+                    <small class="text-muted">/<%= cat.slug %></small>
+                  </td>
+                  <td data-label="Sort Order"><%= cat.sort_order %></td>
+                  <td data-label="Dishes">
+                    <span class="fw-semibold"><%= cat.total_items %></span>
+                    <small class="text-muted">(<%= cat.active_items || 0 %> active)</small>
+                  </td>
+                  <td data-label="Status">
+                    <span class="vks-status-badge <%= cat.status === 'active' ? 'vks-status-confirmed' : 'vks-status-cancelled' %>"><%= cat.status %></span>
+                  </td>
+                  <td data-label="Actions" class="text-md-end">
+                    <div class="d-inline-flex flex-wrap gap-2 justify-content-end">
+                      <a href="/admin/categories?edit=<%= cat.id %>" class="btn btn-sm btn-vks-outline">Edit</a>
+                      <% if (Number(cat.total_items) === 0) { %>
+                        <form
+                          method="POST"
+                          action="/admin/categories/<%= cat.id %>/delete"
+                          class="m-0"
+                          data-confirm="Permanently delete category '<%= cat.name %>'?"
+                        >
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                          <button type="submit" class="btn btn-sm btn-outline-danger" style="min-height:44px;">Delete</button>
+                        </form>
+                      <% } else { %>
+                        <span class="small text-muted align-self-center" title="Deactivate instead of deleting while dishes exist">In use</span>
+                      <% } %>
+                    </div>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <p class="small text-muted mb-0">No categories found.</p>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/admin-shell-end') %>

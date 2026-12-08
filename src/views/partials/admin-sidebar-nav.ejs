@@ -24,48 +24,46 @@
       </a>
     </li>
 
-    <li class="mt-3 mb-1 px-2 text-uppercase small text-secondary fw-semibold" style="font-size:0.7rem;">Catalog &amp; Site (Phase 4)</li>
+    <li class="mt-3 mb-1 px-2 text-uppercase small text-secondary fw-semibold" style="font-size:0.7rem;">Catalog</li>
     <li class="nav-item">
-      <span class="nav-link disabled" aria-disabled="true">
+      <a class="nav-link <%= adminPath.startsWith('/menu') ? 'active' : '' %>" href="/admin/menu">
         <span><i class="bi bi-journal-richtext me-2" aria-hidden="true"></i>Menu Items</span>
-        <span class="badge bg-secondary" style="font-size:0.65rem;">Coming soon</span>
-      </span>
+      </a>
     </li>
     <li class="nav-item">
-      <span class="nav-link disabled" aria-disabled="true">
+      <a class="nav-link <%= adminPath.startsWith('/categories') ? 'active' : '' %>" href="/admin/categories">
         <span><i class="bi bi-tags me-2" aria-hidden="true"></i>Categories</span>
-        <span class="badge bg-secondary" style="font-size:0.65rem;">Coming soon</span>
-      </span>
+      </a>
     </li>
     <li class="nav-item">
-      <span class="nav-link disabled" aria-disabled="true">
+      <a class="nav-link <%= adminPath.startsWith('/packages') ? 'active' : '' %>" href="/admin/packages">
         <span><i class="bi bi-box-seam me-2" aria-hidden="true"></i>Packages</span>
-        <span class="badge bg-secondary" style="font-size:0.65rem;">Coming soon</span>
-      </span>
+      </a>
     </li>
+
+    <li class="mt-3 mb-1 px-2 text-uppercase small text-secondary fw-semibold" style="font-size:0.7rem;">Content &amp; Site</li>
     <li class="nav-item">
-      <span class="nav-link disabled" aria-disabled="true">
+      <a class="nav-link <%= adminPath.startsWith('/gallery') ? 'active' : '' %>" href="/admin/gallery">
         <span><i class="bi bi-images me-2" aria-hidden="true"></i>Gallery</span>
-        <span class="badge bg-secondary" style="font-size:0.65rem;">Coming soon</span>
-      </span>
+      </a>
     </li>
     <li class="nav-item">
-      <span class="nav-link disabled" aria-disabled="true">
+      <a class="nav-link <%= adminPath.startsWith('/reviews') ? 'active' : '' %>" href="/admin/reviews">
         <span><i class="bi bi-star me-2" aria-hidden="true"></i>Reviews</span>
-        <span class="badge bg-secondary" style="font-size:0.65rem;">Coming soon</span>
-      </span>
+        <% if (typeof pendingReviewsCount !== 'undefined' && pendingReviewsCount > 0) { %>
+          <span class="badge bg-warning text-dark rounded-pill" id="sidebarPendingReviewsBadge"><%= pendingReviewsCount %></span>
+        <% } %>
+      </a>
     </li>
     <li class="nav-item">
-      <span class="nav-link disabled" aria-disabled="true">
+      <a class="nav-link <%= adminPath.startsWith('/faqs') ? 'active' : '' %>" href="/admin/faqs">
         <span><i class="bi bi-question-circle me-2" aria-hidden="true"></i>FAQs</span>
-        <span class="badge bg-secondary" style="font-size:0.65rem;">Coming soon</span>
-      </span>
+      </a>
     </li>
     <li class="nav-item">
-      <span class="nav-link disabled" aria-disabled="true">
-        <span><i class="bi bi-gear me-2" aria-hidden="true"></i>Settings</span>
-        <span class="badge bg-secondary" style="font-size:0.65rem;">Coming soon</span>
-      </span>
+      <a class="nav-link <%= adminPath.startsWith('/settings') ? 'active' : '' %>" href="/admin/settings">
+        <span><i class="bi bi-gear me-2" aria-hidden="true"></i>Settings &amp; Social</span>
+      </a>
     </li>
 
     <li class="mt-3 mb-1 px-2 text-uppercase small text-secondary fw-semibold" style="font-size:0.7rem;">Account</li>

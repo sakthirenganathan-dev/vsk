@@ -1,0 +1,107 @@
+<%- include('../partials/admin-head') %>
+<%- include('../partials/admin-shell-start') %>
+
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">FAQs Management</h1>
+    <p class="small text-muted mb-0">Manage questions and answers displayed on the public FAQ page.</p>
+  </div>
+  <% if (editFaq) { %>
+    <a href="/admin/faqs" class="btn btn-vks-outline">+ Add FAQ</a>
+  <% } %>
+</div>
+
+<div class="row g-4 align-items-start">
+  <!-- Add / Edit FAQ -->
+  <div class="col-12 col-lg-5">
+    <div class="vks-card p-4">
+      <h2 class="h5 fw-bold mb-3"><%= editFaq ? `Edit FAQ #${editFaq.id}` : 'Add New FAQ' %></h2>
+      <form method="POST" action="<%= editFaq ? `/admin/faqs/${editFaq.id}` : '/admin/faqs' %>">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <div class="mb-3">
+          <label for="faqQuestion" class="form-label small fw-semibold">Question <span class="text-danger">*</span></label>
+          <input type="text" class="form-control vks-tap-input" id="faqQuestion" name="question" value="<%= editFaq ? editFaq.question : '' %>" required minlength="5" maxlength="255">
+        </div>
+
+        <div class="mb-3">
+          <label for="faqAnswer" class="form-label small fw-semibold">Answer <span class="text-danger">*</span></label>
+          <textarea class="form-control" id="faqAnswer" name="answer" rows="4" required minlength="5" maxlength="3000"><%= editFaq ? editFaq.answer : '' %></textarea>
+        </div>
+
+        <div class="row g-2 mb-4">
+          <div class="col-6">
+            <label for="faqSort" class="form-label small fw-semibold">Sort Order</label>
+            <input type="number" class="form-control vks-tap-input" id="faqSort" name="sort_order" value="<%= editFaq ? editFaq.sort_order : 0 %>" min="0" max="9999">
+          </div>
+          <div class="col-6">
+            <label for="faqStatus" class="form-label small fw-semibold">Status</label>
+            <select class="form-select vks-tap-input" id="faqStatus" name="status">
+              <option value="active" <%= !editFaq || editFaq.status === 'active' ? 'selected' : '' %>>Active</option>
+              <option value="hidden" <%= editFaq && editFaq.status === 'hidden' ? 'selected' : '' %>>Hidden</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-vks-primary"><%= editFaq ? 'Save FAQ Changes' : 'Add FAQ' %></button>
+          <% if (editFaq) { %>
+            <a href="/admin/faqs" class="btn btn-outline-secondary d-inline-flex align-items-center justify-content-center" style="min-height:44px;">Cancel</a>
+          <% } %>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FAQs List -->
+  <div class="col-12 col-lg-7">
+    <div class="vks-card p-3 p-md-4">
+      <% if (faqs && faqs.length > 0) { %>
+        <div class="vks-admin-table-wrap">
+          <table class="table table-hover align-middle mb-0 vks-mobile-cards">
+            <thead class="table-light">
+              <tr>
+                <th>Order</th>
+                <th>Question</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% faqs.forEach((f) => { %>
+                <tr>
+                  <td data-label="Order" class="fw-semibold"><%= f.sort_order %></td>
+                  <td data-label="Question">
+                    <div class="fw-semibold"><%= f.question %></div>
+                    <small class="text-muted"><%= f.answer.slice(0, 90) %><%= f.answer.length > 90 ? '...' : '' %></small>
+                  </td>
+                  <td data-label="Status">
+                    <form method="POST" action="/admin/faqs/<%= f.id %>/toggle" class="m-0">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button type="submit" class="btn btn-sm <%= f.status === 'active' ? 'btn-success' : 'btn-outline-secondary' %>" style="min-height:44px;">
+                        <span class="text-capitalize"><%= f.status %></span>
+                      </button>
+                    </form>
+                  </td>
+                  <td data-label="Actions" class="text-md-end">
+                    <div class="d-inline-flex flex-wrap gap-2 justify-content-end">
+                      <a href="/admin/faqs?edit=<%= f.id %>" class="btn btn-sm btn-vks-outline">Edit</a>
+                      <form method="POST" action="/admin/faqs/<%= f.id %>/delete" class="m-0" data-confirm="Delete this FAQ permanently?">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <button type="submit" class="btn btn-sm btn-outline-danger" style="min-height:44px;">Delete</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <p class="small text-muted mb-0">No FAQs added yet.</p>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/admin-shell-end') %>

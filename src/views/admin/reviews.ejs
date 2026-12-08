@@ -1,0 +1,79 @@
+<%- include('../partials/admin-head') %>
+<%- include('../partials/admin-shell-start') %>
+
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Customer Reviews</h1>
+    <p class="small text-muted mb-0">Only approved reviews appear on the public website and count toward the average rating.</p>
+  </div>
+</div>
+
+<!-- Tabs -->
+<ul class="nav nav-pills gap-2 mb-4" role="tablist">
+  <li class="nav-item">
+    <a class="nav-link d-inline-flex align-items-center gap-2 <%= activeTab === 'pending' ? 'active bg-danger text-white' : 'bg-white text-dark border' %>" style="min-height:44px;" href="/admin/reviews?status=pending">
+      Pending <span class="badge <%= activeTab === 'pending' ? 'bg-warning text-dark' : 'bg-secondary' %>"><%= counts.pending %></span>
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link d-inline-flex align-items-center gap-2 <%= activeTab === 'approved' ? 'active bg-danger text-white' : 'bg-white text-dark border' %>" style="min-height:44px;" href="/admin/reviews?status=approved">
+      Approved <span class="badge <%= activeTab === 'approved' ? 'bg-warning text-dark' : 'bg-secondary' %>"><%= counts.approved %></span>
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link d-inline-flex align-items-center gap-2 <%= activeTab === 'hidden' ? 'active bg-danger text-white' : 'bg-white text-dark border' %>" style="min-height:44px;" href="/admin/reviews?status=hidden">
+      Hidden <span class="badge <%= activeTab === 'hidden' ? 'bg-warning text-dark' : 'bg-secondary' %>"><%= counts.hidden %></span>
+    </a>
+  </li>
+</ul>
+
+<div class="vks-card p-3 p-md-4">
+  <% if (reviews && reviews.length > 0) { %>
+    <div class="row g-3">
+      <% reviews.forEach((rev) => { %>
+        <div class="col-12">
+          <div class="border rounded-3 p-3 p-md-4 bg-white d-flex flex-column flex-md-row justify-content-between gap-3">
+            <div class="flex-grow-1">
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="fw-bold"><%= rev.customer_name %></span>
+                <span class="vks-star-rating" aria-label="<%= rev.rating %> stars">
+                  <% for (let i = 1; i <= 5; i++) { %>
+                    <i class="bi <%= i <= rev.rating ? 'bi-star-fill' : 'bi-star' %>" aria-hidden="true"></i>
+                  <% } %>
+                </span>
+                <small class="text-muted"><%= new Date(rev.created_at).toLocaleDateString('en-IN', { dateStyle: 'medium' }) %></small>
+              </div>
+              <p class="small text-muted mb-0">"<%= rev.review %>"</p>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0">
+              <% if (rev.status !== 'approved') { %>
+                <form method="POST" action="/admin/reviews/<%= rev.id %>/approve" class="m-0">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <input type="hidden" name="returnTab" value="<%= activeTab %>">
+                  <button type="submit" class="btn btn-sm btn-success" style="min-height:44px;">Approve</button>
+                </form>
+              <% } %>
+              <% if (rev.status !== 'hidden') { %>
+                <form method="POST" action="/admin/reviews/<%= rev.id %>/hide" class="m-0">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <input type="hidden" name="returnTab" value="<%= activeTab %>">
+                  <button type="submit" class="btn btn-sm btn-outline-secondary" style="min-height:44px;">Hide</button>
+                </form>
+              <% } %>
+              <form method="POST" action="/admin/reviews/<%= rev.id %>/delete" class="m-0" data-confirm="Permanently delete review by '<%= rev.customer_name %>'?">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="returnTab" value="<%= activeTab %>">
+                <button type="submit" class="btn btn-sm btn-outline-danger" style="min-height:44px;">Delete</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+  <% } else { %>
+    <p class="small text-muted mb-0">No <%= activeTab %> reviews right now.</p>
+  <% } %>
+</div>
+
+<%- include('../partials/admin-shell-end') %>

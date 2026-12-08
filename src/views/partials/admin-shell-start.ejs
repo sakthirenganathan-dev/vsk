@@ -46,3 +46,9 @@
     </header>
 
     <main class="p-3 p-md-4 flex-grow-1">
+      <% if (typeof flash !== 'undefined' && flash) { %>
+        <div class="alert <%= flash.type === 'error' ? 'alert-danger' : 'alert-success' %> alert-dismissible fade show small" role="alert">
+          <%= flash.message %>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      <% } %>

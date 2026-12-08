@@ -1,0 +1,88 @@
+<%- include('../partials/admin-head') %>
+<%- include('../partials/admin-shell-start') %>
+
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Catering Packages</h1>
+    <p class="small text-muted mb-0">Manage per-head event packages shown on the public Packages and Quote pages.</p>
+  </div>
+  <a href="/admin/packages/new" class="btn btn-vks-primary">
+    <i class="bi bi-plus-lg" aria-hidden="true"></i> Add Package
+  </a>
+</div>
+
+<div class="vks-card p-3 p-md-4">
+  <% if (packages && packages.length > 0) { %>
+    <div class="vks-admin-table-wrap">
+      <table class="table table-hover align-middle mb-0 vks-mobile-cards">
+        <thead class="table-light">
+          <tr>
+            <th>Package</th>
+            <th>Rate / Head</th>
+            <th>Min Guests</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% packages.forEach((pkg) => { %>
+            <tr>
+              <td data-label="Package">
+                <div class="d-flex align-items-center gap-3">
+                  <img
+                    src="<%= pkg.image || '/images/pkg-wedding.webp' %>"
+                    alt="<%= pkg.name %>"
+                    class="rounded border flex-shrink-0"
+                    style="width:56px;height:40px;object-fit:cover;"
+                    loading="lazy"
+                  >
+                  <div class="text-start">
+                    <div class="fw-semibold"><%= pkg.name %></div>
+                    <small class="text-muted"><%= pkg.description.slice(0, 70) %><%= pkg.description.length > 70 ? '...' : '' %></small>
+                  </div>
+                </div>
+              </td>
+              <td data-label="Rate / Head" class="fw-semibold"><%= formatInr(pkg.price_per_head) %></td>
+              <td data-label="Min Guests"><%= pkg.min_guests %></td>
+              <td data-label="Status">
+                <form method="POST" action="/admin/packages/<%= pkg.id %>/toggle" class="m-0 d-inline">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button
+                    type="submit"
+                    class="btn btn-sm <%= pkg.status === 'active' ? 'btn-success' : 'btn-outline-secondary' %>"
+                    style="min-height:44px;"
+                  >
+                    <i class="bi <%= pkg.status === 'active' ? 'bi-toggle-on' : 'bi-toggle-off' %> me-1" aria-hidden="true"></i>
+                    <span class="text-capitalize"><%= pkg.status %></span>
+                  </button>
+                </form>
+              </td>
+              <td data-label="Actions" class="text-md-end">
+                <div class="d-inline-flex flex-wrap gap-2 justify-content-end">
+                  <a href="/admin/packages/<%= pkg.id %>/edit" class="btn btn-sm btn-vks-outline">Edit</a>
+                  <% if (Number(pkg.ref_count) === 0) { %>
+                    <form
+                      method="POST"
+                      action="/admin/packages/<%= pkg.id %>/delete"
+                      class="m-0"
+                      data-confirm="Permanently delete package '<%= pkg.name %>'?"
+                    >
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button type="submit" class="btn btn-sm btn-outline-danger" style="min-height:44px;">Delete</button>
+                    </form>
+                  <% } else { %>
+                    <span class="small text-muted align-self-center" title="Deactivate instead of deleting while enquiries reference this package">In use</span>
+                  <% } %>
+                </div>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <p class="small text-muted mb-0">No packages created yet.</p>
+  <% } %>
+</div>
+
+<%- include('../partials/admin-shell-end') %>

@@ -1,0 +1,139 @@
+<%- include('../partials/admin-head') %>
+<%- include('../partials/admin-shell-start') %>
+
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Gallery Management</h1>
+    <p class="small text-muted mb-0">Upload up to 10 photos at once (automatically resized and saved as WebP).</p>
+  </div>
+  <% if (editItem) { %>
+    <a href="/admin/gallery" class="btn btn-vks-outline">+ Multi-Upload Photos</a>
+  <% } %>
+</div>
+
+<div class="row g-4 align-items-start">
+  <!-- Multi-Upload or Edit Panel -->
+  <div class="col-12 col-lg-4">
+    <div class="vks-card p-4">
+      <% if (editItem) { %>
+        <h2 class="h5 fw-bold mb-3">Edit Photo #<%= editItem.id %></h2>
+        <form method="POST" action="/admin/gallery/<%= editItem.id %>" enctype="multipart/form-data">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+          <div class="mb-3">
+            <img id="imagePreviewImg" src="<%= editItem.image %>" alt="<%= editItem.caption || 'Gallery preview' %>" class="img-fluid rounded border w-100" style="max-height:160px;object-fit:cover;">
+          </div>
+
+          <div class="mb-3">
+            <label for="imageFileInput" class="form-label small fw-semibold">Replace Image (Optional)</label>
+            <input type="file" class="form-control vks-tap-input" id="imageFileInput" name="image" accept="image/jpeg,image/png,image/webp">
+          </div>
+
+          <div class="mb-3">
+            <label for="galCaption" class="form-label small fw-semibold">Caption</label>
+            <input type="text" class="form-control vks-tap-input" id="galCaption" name="caption" value="<%= editItem.caption || '' %>" maxlength="200">
+          </div>
+
+          <div class="mb-3">
+            <label for="galCategory" class="form-label small fw-semibold">Category <span class="text-danger">*</span></label>
+            <input type="text" class="form-control vks-tap-input" id="galCategory" name="category" value="<%= editItem.category %>" required maxlength="60" placeholder="e.g. Weddings, Corporate, Outdoor">
+          </div>
+
+          <div class="row g-2 mb-4">
+            <div class="col-6">
+              <label for="galSort" class="form-label small fw-semibold">Sort Order</label>
+              <input type="number" class="form-control vks-tap-input" id="galSort" name="sort_order" value="<%= editItem.sort_order %>" min="0" max="9999">
+            </div>
+            <div class="col-6">
+              <label for="galStatus" class="form-label small fw-semibold">Status</label>
+              <select class="form-select vks-tap-input" id="galStatus" name="status">
+                <option value="active" <%= editItem.status === 'active' ? 'selected' : '' %>>Active</option>
+                <option value="hidden" <%= editItem.status === 'hidden' ? 'selected' : '' %>>Hidden</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-vks-primary">Save Photo Changes</button>
+            <a href="/admin/gallery" class="btn btn-outline-secondary d-inline-flex align-items-center justify-content-center" style="min-height:44px;">Cancel</a>
+          </div>
+        </form>
+      <% } else { %>
+        <h2 class="h5 fw-bold mb-3">Upload Gallery Photos</h2>
+        <form method="POST" action="/admin/gallery/upload" enctype="multipart/form-data">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+          <div class="mb-3">
+            <label for="galMultiFiles" class="form-label small fw-semibold">Select Images (up to 10, max 2 MB each) <span class="text-danger">*</span></label>
+            <input type="file" class="form-control vks-tap-input" id="galMultiFiles" name="images" multiple required accept="image/jpeg,image/png,image/webp">
+            <div class="form-text">JPEG, PNG, or WebP only. Converted to WebP (max 1200px).</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="galUploadCategory" class="form-label small fw-semibold">Category <span class="text-danger">*</span></label>
+            <input type="text" class="form-control vks-tap-input" id="galUploadCategory" name="category" value="Weddings" required maxlength="60" placeholder="Weddings, Corporate, Sweets...">
+          </div>
+
+          <div class="mb-3">
+            <label for="galUploadCaption" class="form-label small fw-semibold">Shared Caption (Optional)</label>
+            <input type="text" class="form-control vks-tap-input" id="galUploadCaption" name="caption" maxlength="200" placeholder="e.g. RS Puram Wedding Reception">
+          </div>
+
+          <div class="row g-2 mb-4">
+            <div class="col-6">
+              <label for="galUploadSort" class="form-label small fw-semibold">Start Order</label>
+              <input type="number" class="form-control vks-tap-input" id="galUploadSort" name="sort_order" value="10" min="0" max="9999">
+            </div>
+            <div class="col-6">
+              <label for="galUploadStatus" class="form-label small fw-semibold">Status</label>
+              <select class="form-select vks-tap-input" id="galUploadStatus" name="status">
+                <option value="active" selected>Active</option>
+                <option value="hidden">Hidden</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-vks-primary w-100">
+            <i class="bi bi-cloud-upload me-1" aria-hidden="true"></i> Upload Selected Photos
+          </button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Gallery Grid -->
+  <div class="col-12 col-lg-8">
+    <div class="vks-card p-3 p-md-4">
+      <% if (images && images.length > 0) { %>
+        <div class="row g-3">
+          <% images.forEach((img) => { %>
+            <div class="col-12 col-sm-6">
+              <div class="border rounded-3 overflow-hidden h-100 d-flex flex-column bg-white">
+                <img src="<%= img.image %>" alt="<%= img.caption || img.category %>" class="vks-dish-img" loading="lazy">
+                <div class="p-3 d-flex flex-column flex-grow-1">
+                  <div class="d-flex justify-content-between align-items-center mb-1 gap-2">
+                    <span class="badge bg-light text-dark border"><%= img.category %></span>
+                    <span class="vks-status-badge <%= img.status === 'active' ? 'vks-status-confirmed' : 'vks-status-cancelled' %>"><%= img.status %></span>
+                  </div>
+                  <div class="small fw-semibold mb-1"><%= img.caption || 'No caption' %></div>
+                  <div class="small text-muted mb-3">Order: <%= img.sort_order %></div>
+                  <div class="d-flex gap-2 mt-auto">
+                    <a href="/admin/gallery?edit=<%= img.id %>" class="btn btn-sm btn-vks-outline flex-grow-1">Edit</a>
+                    <form method="POST" action="/admin/gallery/<%= img.id %>/delete" class="m-0" data-confirm="Permanently delete this gallery image and its file?">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button type="submit" class="btn btn-sm btn-outline-danger" style="min-height:44px;">Delete</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      <% } else { %>
+        <p class="small text-muted mb-0">No gallery images uploaded yet.</p>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/admin-shell-end') %>
