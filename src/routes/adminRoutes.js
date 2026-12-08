@@ -35,7 +35,7 @@ router.get('/', adminDashboardController.renderDashboard);
 
 // Account Password
 router.get('/change-password', adminAuthController.renderChangePassword);
-router.post('/change-password', adminAuthController.validateChangePassword, adminAuthController.handleChangePassword);
+router.post('/change-password', adminLoginLimiter, adminAuthController.validateChangePassword, adminAuthController.handleChangePassword);
 
 // Enquiries Management
 router.get('/enquiries', adminEnquiryController.listEnquiries);

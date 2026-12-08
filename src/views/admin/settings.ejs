@@ -115,6 +115,9 @@
           <a id="prevYtLink" href="<%= formValues.youtube || '#' %>" target="_blank" rel="noopener noreferrer" class="vks-social-btn <%= formValues.youtube ? '' : 'opacity-25' %>" aria-label="YouTube preview"><i class="bi bi-youtube"></i></a>
           <a id="prevMapLink" href="<%= formValues.google_map || '#' %>" target="_blank" rel="noopener noreferrer" class="vks-social-btn <%= formValues.google_map ? '' : 'opacity-25' %>" aria-label="Map link preview"><i class="bi bi-map"></i></a>
         </div>
+        <div class="small text-warning mt-2 d-none" id="prevSocialWarn">
+          Social link preview paused: only valid https:// URLs are allowed.
+        </div>
       </div>
 
       <div class="rounded overflow-hidden border border-secondary bg-black">

@@ -370,12 +370,26 @@ document.addEventListener('DOMContentLoaded', () => {
           body: JSON.stringify(payload)
         });
 
-        const data = await res.json();
+        const rawText = await res.text();
+        let data = null;
+        try {
+          data = rawText ? JSON.parse(rawText) : null;
+        } catch (_) {
+          data = null;
+        }
 
-        if (!res.ok || !data.ok) {
-          formAlertEl.textContent = data.message || 'Please check your details and try again.';
+        if (!res.ok || !data || !data.ok) {
+          let fallbackMsg = 'Please check your details and try again.';
+          if (res.status === 429) {
+            fallbackMsg = 'Too many enquiries submitted from this network. Please wait a few minutes or message us directly on WhatsApp.';
+          } else if (res.status === 403) {
+            fallbackMsg = 'Your security session expired. Please refresh the page and try again.';
+          } else if (res.status >= 500) {
+            fallbackMsg = 'Our service is temporarily unavailable. Please try again shortly or message us directly on WhatsApp.';
+          }
+          formAlertEl.textContent = (data && data.message) || fallbackMsg;
           formAlertEl.classList.remove('d-none');
-          if (data.fieldErrors && typeof data.fieldErrors === 'object') {
+          if (data && data.fieldErrors && typeof data.fieldErrors === 'object') {
             Object.entries(data.fieldErrors).forEach(([field, msg]) => {
               const inputEl = enquiryForm.querySelector(`[name="${field}"]`);
               const errEl = enquiryForm.querySelector(`[data-error-for="${field}"]`);

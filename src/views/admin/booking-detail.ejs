@@ -9,13 +9,6 @@
   <span class="vks-status-badge vks-status-<%= booking.status %>"><%= booking.status %></span>
 </div>
 
-<% if (savedNotice) { %>
-  <div class="alert alert-success small" role="status"><%= savedNotice %></div>
-<% } %>
-<% if (errorNotice) { %>
-  <div class="alert alert-danger small" role="alert"><%= errorNotice %></div>
-<% } %>
-
 <div class="row g-4">
   <div class="col-12 col-lg-5">
     <div class="vks-card p-4 h-100">

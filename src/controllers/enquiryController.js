@@ -139,15 +139,21 @@ async function createEnquiry(req, res) {
 
     const itemLines = saved.snapshotItems.map((it) => `- ${it.itemName} x ${it.quantity}`);
     const formattedTotal = formatInr(saved.estimatedTotal);
+    const evDate = saved.deduplicated && saved.existingEnquiry ? (saved.existingEnquiry.event_date || cleanEventDate) : cleanEventDate;
+    const evLoc = saved.deduplicated && saved.existingEnquiry ? (saved.existingEnquiry.location || cleanLocation) : cleanLocation;
+    const evGuests = saved.deduplicated && saved.existingEnquiry ? (saved.existingEnquiry.guests || cleanGuests) : cleanGuests;
+    const evNotes = saved.deduplicated && saved.existingEnquiry ? (saved.existingEnquiry.message || '') : cleanNotes;
+
     const whatsappUrl = buildWhatsAppUrl(res.locals.siteSettings.whatsapp_number, {
       itemLines,
       estimatedTotalText: `Estimated Total: ₹${formattedTotal} (approximate, excludes GST and transport)`,
-      eventSummaryLine: `Event Date: ${cleanEventDate} / Location: ${cleanLocation} / Guests: ${cleanGuests} / Name: ${cleanName}`,
-      notes: cleanNotes
+      eventSummaryLine: `Event Date: ${evDate} / Location: ${evLoc} / Guests: ${evGuests} / Name: ${cleanName}`,
+      notes: evNotes
     });
 
-    return res.status(201).json({
+    return res.status(saved.deduplicated ? 200 : 201).json({
       ok: true,
+      deduplicated: Boolean(saved.deduplicated),
       enquiryId: saved.enquiryId,
       estimatedTotal: saved.estimatedTotal,
       whatsappUrl
@@ -271,10 +277,22 @@ async function createQuoteEnquiry(req, res) {
       notes: cleanNotes
     });
 
+    const ex = saved.deduplicated && saved.existingEnquiry ? saved.existingEnquiry : null;
+    const evType = ex ? (ex.event_type || cleanEventType) : cleanEventType;
+    const evDate = ex ? (ex.event_date || cleanEventDate) : cleanEventDate;
+    const evLoc = ex ? (ex.location || cleanLocation) : cleanLocation;
+    const evGuests = ex ? (ex.guests || cleanGuests) : cleanGuests;
+    let evNotes = cleanNotes;
+    if (ex) {
+      const rawMsg = String(ex.message || '');
+      const prefix = saved.packageDetails ? `[Package: ${saved.packageDetails.name}]` : '';
+      evNotes = prefix && rawMsg.startsWith(prefix) ? rawMsg.slice(prefix.length).trim() : rawMsg;
+    }
+
     const waParts = {
-      eventTypeLine: `Event Type: ${cleanEventType}`,
-      eventSummaryLine: `Event Date: ${cleanEventDate} / Location: ${cleanLocation} / Guests: ${cleanGuests} / Name: ${cleanName}`,
-      notes: cleanNotes
+      eventTypeLine: `Event Type: ${evType}`,
+      eventSummaryLine: `Event Date: ${evDate} / Location: ${evLoc} / Guests: ${evGuests} / Name: ${cleanName}`,
+      notes: evNotes
     };
 
     if (saved.packageDetails) {
@@ -284,8 +302,9 @@ async function createQuoteEnquiry(req, res) {
 
     const whatsappUrl = buildWhatsAppUrl(res.locals.siteSettings.whatsapp_number, waParts);
 
-    return res.status(201).json({
+    return res.status(saved.deduplicated ? 200 : 201).json({
       ok: true,
+      deduplicated: Boolean(saved.deduplicated),
       enquiryId: saved.enquiryId,
       estimatedTotal: saved.estimatedTotal,
       packageName: saved.packageDetails ? saved.packageDetails.name : null,

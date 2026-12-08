@@ -10,7 +10,7 @@ const { buildWhatsAppUrl } = require('../utils/whatsapp');
 const { ALLOWED_EVENT_TYPES, getTodayIstDateString } = require('./enquiryController');
 const { config } = require('../config/env');
 
-function buildLocalBusinessSchema(siteSettings, socialLinks) {
+function buildLocalBusinessSchema(siteSettings, socialLinks, reviewStats = null) {
   const sameAs = [
     socialLinks.youtube,
     socialLinks.facebook,
@@ -18,7 +18,7 @@ function buildLocalBusinessSchema(siteSettings, socialLinks) {
     socialLinks.google_map
   ].filter(Boolean);
 
-  return JSON.stringify({
+  const schema = {
     '@context': 'https://schema.org',
     '@type': 'FoodEstablishment',
     name: siteSettings.site_title,
@@ -38,26 +38,43 @@ function buildLocalBusinessSchema(siteSettings, socialLinks) {
     },
     openingHours: siteSettings.hours,
     sameAs
-  });
+  };
+
+  if (reviewStats && Number(reviewStats.totalReviews) > 0) {
+    schema.aggregateRating = {
+      '@type': 'AggregateRating',
+      ratingValue: String(reviewStats.avgRating),
+      reviewCount: Number(reviewStats.totalReviews),
+      bestRating: '5',
+      worstRating: '1'
+    };
+  }
+
+  return JSON.stringify(schema)
+    .replace(/</g, '\\u003c')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
 }
 
 async function renderHome(req, res) {
-  const [categories, featuredItems, packages, reviews] = await Promise.all([
+  const [categories, featuredItems, packages, reviews, reviewStats] = await Promise.all([
     categoryModel.getActiveCategories(),
     menuItemModel.getFeaturedMenuItems(6),
     packageModel.getActivePackages(3),
-    reviewModel.getApprovedReviews(3)
+    reviewModel.getApprovedReviews(3),
+    reviewModel.getApprovedStats()
   ]);
 
   res.render('public/home', {
     pageTitle: `${res.locals.siteSettings.site_title} — ${res.locals.siteSettings.tagline} | Coimbatore`,
     metaDescription: 'VKS Catering in Coimbatore, Tamil Nadu — Authentic South Indian & Kongu wedding feasts, corporate lunches, birthday catering, and banana-leaf sadhya.',
     canonicalPath: '/',
-    jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks),
+    jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks, reviewStats),
     categories,
     featuredItems,
     packages,
-    reviews
+    reviews,
+    reviewStats
   });
 }
 
@@ -251,20 +268,19 @@ async function renderGallery(req, res) {
 }
 
 async function renderReviews(req, res) {
-  const reviews = await reviewModel.getApprovedReviews(50);
-  const totalReviews = reviews.length;
-  const avgRating = totalReviews > 0
-    ? (reviews.reduce((acc, r) => acc + Number(r.rating), 0) / totalReviews).toFixed(1)
-    : '5.0';
+  const [reviews, stats] = await Promise.all([
+    reviewModel.getApprovedReviews(50),
+    reviewModel.getApprovedStats()
+  ]);
 
   res.render('public/reviews', {
     pageTitle: `Customer Reviews — ${res.locals.siteSettings.site_title} Coimbatore`,
     metaDescription: 'Read verified customer reviews of VKS Catering in Coimbatore and share feedback from your wedding, corporate, or family celebration.',
     canonicalPath: '/reviews',
-    jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks),
+    jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks, stats),
     reviews,
-    totalReviews,
-    avgRating
+    totalReviews: stats.totalReviews,
+    avgRating: stats.avgRating
   });
 }
 
@@ -285,6 +301,7 @@ async function renderQuote(req, res) {
 }
 
 module.exports = {
+  buildLocalBusinessSchema,
   renderHome,
   renderAbout,
   renderServices,

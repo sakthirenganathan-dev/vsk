@@ -55,7 +55,11 @@ async function withTransaction(fn) {
     await conn.commit();
     return result;
   } catch (err) {
-    await conn.rollback();
+    try {
+      await conn.rollback();
+    } catch (_) {
+      // Preserve the original failure when connection/rollback fails
+    }
     throw err;
   } finally {
     conn.release();

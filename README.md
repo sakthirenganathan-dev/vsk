@@ -36,15 +36,33 @@ A mobile-first Node.js + Express 5 + MySQL web application where catering custom
    GRANT ALL PRIVILEGES ON vks_catering.* TO 'vks_app'@'127.0.0.1';
    FLUSH PRIVILEGES;
    ```
-4. **Apply schema, sample data, and initial admin**:
-   ```bash
-   npm run db:setup
-   ```
+4. **Create database tables and (optionally in dev) seed sample data**:
+   - Create tables only (safe to re-run):
+     ```bash
+     npm run db:schema
+     ```
+   - Development sample data + schema + admin (refuses `NODE_ENV=production`, requires typing `YES`):
+     ```bash
+     npm run db:setup
+     ```
+     Or seed sample rows alone in development via `npm run db:seed-demo` (`INSERT IGNORE` preserves existing settings, prices, and WhatsApp number).
 5. **Start the server**:
    ```bash
    npm start
    ```
    Open `http://localhost:3000` (Public site) or `http://localhost:3000/admin` (Admin panel).
+
+---
+
+## First Deploy Workflow (Production)
+
+First deploy: `db:schema`, then create the admin, then enter real content in the admin panel.
+
+```bash
+NODE_ENV=production npm run db:schema
+NODE_ENV=production npm run db:seed-admin
+```
+*(Never run `db:setup` or `db:seed-demo` in production — both refuse to execute when `NODE_ENV=production`.)*
 
 ---
 
@@ -54,8 +72,9 @@ A mobile-first Node.js + Express 5 + MySQL web application where catering custom
 |---|---|---|
 | `NODE_ENV` | `development` or `production` | `production` (enables `secure` cookies & generic 500 errors) |
 | `PORT` | HTTP listening port | `3000` |
-| `BASE_URL` | Canonical public HTTPS URL | `https://vkscatering.in` |
-| `TRUST_PROXY` | Express proxy setting (`false`, `true`, or hop count) | `1` when behind Nginx/Cloudflare |
+| `BASE_URL` | Canonical public HTTPS URL (falls back to `SITE_URL`; required in production) | `https://vkscatering.in` |
+| `SITE_URL` | Optional alias used if `BASE_URL` is unset | Same as `BASE_URL` |
+| `TRUST_PROXY` | Proxy hops (`0`/`false` for direct, `1` for one Nginx) or comma-separated IP/CIDR list; **`"true"` is rejected** | `1` when behind Nginx |
 | `DB_HOST` | MySQL host | `127.0.0.1` |
 | `DB_PORT` | MySQL port | `3306` |
 | `DB_NAME` | Database name | `vks_catering` |
@@ -63,7 +82,7 @@ A mobile-first Node.js + Express 5 + MySQL web application where catering custom
 | `DB_PASSWORD` | Strong database password | Required |
 | `DB_SSL` | Enable TLS to MySQL (`true`/`false`) | `true` for remote DB; `false` on local socket/loopback |
 | `DB_SSL_REJECT_UNAUTHORIZED` | Verify DB TLS cert | `true` |
-| `DB_ALLOW_PUBLIC_KEY_RETRIEVAL` | Allow RSA key retrieval without TLS | `false` in production |
+| `DB_ALLOW_PUBLIC_KEY_RETRIEVAL` | Allow RSA key retrieval without TLS (dev only; forced `false` in production) | Forced `false` when `NODE_ENV=production` |
 | `SESSION_SECRET` | Express session signing secret | Random 64-char hex string |
 | `ADMIN_NAME` | Initial seeded admin display name | `VKS Owner` |
 | `ADMIN_EMAIL` | Initial seeded admin email | Required for first boot |
@@ -80,17 +99,19 @@ npm run db:clear-demo
 
 ---
 
-## Database Backup & Restore
+## Database & Uploads Backup & Restore
 
 ### Create Backup
 ```bash
 npm run db:backup
+rsync -a uploads/ backups/uploads_$(date +%Y%m%d_%H%M%S)/
 ```
-Creates a timestamped `.sql` dump under `backups/` via `mysqldump` without passing the password on the command line.
+`npm run db:backup` creates a timestamped `.sql` dump under `backups/` via `mysqldump` without passing the password on the command line. Always copy or `rsync` the `uploads/` directory alongside the SQL dump so menu, package, and gallery WebP files are backed up together with the database.
 
 ### Restore Backup
 ```bash
 MYSQL_PWD="your_db_password" mysql -h 127.0.0.1 -u vks_app vks_catering < backups/vks_catering_YYYYMMDD_HHMMSS.sql
+rsync -a backups/uploads_YYYYMMDD_HHMMSS/ uploads/
 ```
 
 ---
@@ -102,20 +123,25 @@ MYSQL_PWD="your_db_password" mysql -h 127.0.0.1 -u vks_app vks_catering < backup
 2. **Deploy & configure**:
    - Clone repo to `/var/www/vks-catering`, run `npm ci --omit=dev`.
    - Create `.env` with `NODE_ENV=production`, `TRUST_PROXY=1`, `BASE_URL=https://yourdomain.com`, `DB_ALLOW_PUBLIC_KEY_RETRIEVAL=false`, and strong secrets.
-   - Run `npm run db:setup` (and `npm run db:clear-demo` before switching `NODE_ENV=production` if you want a clean slate).
-3. **Start with PM2**:
+   - First deploy: run `npm run db:schema`, then `npm run db:seed-admin`, then log into `/admin` to enter real content.
+3. **Start with PM2 & enable log rotation**:
    ```bash
+   pm2 install pm2-logrotate
+   pm2 set pm2-logrotate:max_size 20M
+   pm2 set pm2-logrotate:retain 14
    pm2 start server.js --name vks-catering
    pm2 save
    pm2 startup
    ```
 4. **Nginx reverse proxy (`/etc/nginx/sites-available/vks-catering`)**:
+   - `client_max_body_size 25M;` allows multi-image gallery uploads (up to 10 × 2 MB images plus form fields).
+   - Forwarding `X-Forwarded-For` and `X-Forwarded-Proto` works together with `TRUST_PROXY=1` so `express-session` secure cookies and `express-rate-limit` per-client IP limits work accurately behind Nginx.
    ```nginx
    server {
        listen 80;
        server_name yourdomain.com www.yourdomain.com;
 
-       client_max_body_size 5M;
+       client_max_body_size 25M;
 
        location / {
            proxy_pass http://127.0.0.1:3000;

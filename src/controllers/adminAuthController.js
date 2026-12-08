@@ -104,7 +104,7 @@ const validateChangePassword = [
     })
 ];
 
-async function handleChangePassword(req, res) {
+async function handleChangePassword(req, res, next) {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).render('admin/change-password', {
@@ -131,10 +131,27 @@ async function handleChangePassword(req, res) {
   const newHash = await bcrypt.hash(String(req.body.new_password), 12);
   await adminModel.updatePasswordHash(admin.id, newHash);
 
-  return res.render('admin/change-password', {
-    pageTitle: 'Change Password — VKS Catering Admin',
-    error: null,
-    success: 'Your password has been updated successfully.'
+  // Regenerate current session, preserve admin login, and revoke all other sessions for this admin
+  return req.session.regenerate((regenErr) => {
+    if (regenErr) return next(regenErr);
+    req.session.admin = { id: admin.id, role: admin.role };
+    req.session.lastActivityAt = Date.now();
+    const nextCsrf = generateToken(req, true);
+    res.locals.csrfToken = nextCsrf;
+
+    return req.session.save(async (saveErr) => {
+      if (saveErr) return next(saveErr);
+      try {
+        await adminModel.deleteOtherAdminSessions(admin.id, req.sessionID);
+      } catch (cleanupErr) {
+        return next(cleanupErr);
+      }
+      return res.render('admin/change-password', {
+        pageTitle: 'Change Password — VKS Catering Admin',
+        error: null,
+        success: 'Your password has been updated and all other active sessions have been signed out.'
+      });
+    });
   });
 }
 

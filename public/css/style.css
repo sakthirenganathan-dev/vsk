@@ -611,3 +611,72 @@ h1, h2, h3, h4, h5, .font-display {
 .vks-maroon-text {
   color: var(--vks-maroon);
 }
+
+/* Accessibility: Skip Link & Consistent 3px High-Contrast :focus-visible Outlines */
+.vks-skip-link {
+  position: fixed;
+  top: -120px;
+  left: 12px;
+  z-index: 2000;
+  background-color: var(--vks-charcoal);
+  color: var(--vks-white);
+  padding: 12px 20px;
+  min-height: 44px;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  border: 2px solid var(--vks-gold);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.vks-skip-link:focus,
+.vks-skip-link:focus-visible {
+  top: 12px;
+  color: var(--vks-white);
+  outline: 3px solid var(--vks-gold);
+  outline-offset: 2px;
+}
+
+#mainContent:focus {
+  outline: none;
+}
+
+a:focus-visible,
+button:focus-visible,
+.btn:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible,
+.btn-close:focus-visible,
+.vks-step-btn:focus-visible,
+.vks-step-input:focus-visible,
+.vks-floating-wa:focus-visible,
+.vks-gallery-trigger:focus-visible,
+#galleryLightboxModal button:focus-visible,
+#galleryLightboxModal .btn-close:focus-visible {
+  outline: 3px solid var(--vks-maroon) !important;
+  outline-offset: 2px !important;
+}
+
+.vks-topbar a:focus-visible,
+.vks-footer a:focus-visible,
+.vks-hero a:focus-visible,
+.vks-hero button:focus-visible,
+.vks-page-banner a:focus-visible,
+.vks-admin-sidebar a:focus-visible,
+.vks-admin-sidebar button:focus-visible,
+.vks-admin-sidebar-mobile a:focus-visible,
+.vks-admin-sidebar-mobile button:focus-visible,
+#galleryLightboxModal button:focus-visible,
+#galleryLightboxModal .btn-close:focus-visible,
+.btn-vks-primary:focus-visible,
+.vks-floating-wa:focus-visible {
+  outline: 3px solid var(--vks-gold) !important;
+  outline-offset: 2px !important;
+}

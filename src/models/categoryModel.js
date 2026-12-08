@@ -61,11 +61,11 @@ async function createCategory({ name, sortOrder, status }) {
 
 async function updateCategory(id, { name, sortOrder, status }) {
   const slug = await generateUniqueSlug(name, id);
-  await query(
+  const res = await query(
     'UPDATE categories SET name = ?, slug = ?, sort_order = ?, status = ? WHERE id = ?',
     [name, slug, Number(sortOrder) || 0, status, Number(id)]
   );
-  return { slug };
+  return { updated: res.affectedRows > 0, slug };
 }
 
 async function deleteCategoryIfEmpty(id) {

@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS customers (
   email VARCHAR(190) NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  INDEX idx_customers_phone (phone),
+  UNIQUE KEY uq_customers_phone (phone),
   INDEX idx_customers_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -70,6 +70,7 @@ CREATE TABLE IF NOT EXISTS menu_items (
 CREATE TABLE IF NOT EXISTS enquiries (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   customer_id INT UNSIGNED NOT NULL,
+  package_id INT UNSIGNED NULL,
   event_type VARCHAR(80) NOT NULL,
   event_date DATE NULL,
   location VARCHAR(180) NOT NULL,
@@ -83,8 +84,13 @@ CREATE TABLE IF NOT EXISTS enquiries (
   PRIMARY KEY (id),
   INDEX idx_enquiries_status_date (status, event_date),
   INDEX idx_enquiries_created (created_at),
+  INDEX idx_enquiries_package (package_id),
   CONSTRAINT fk_enquiries_customer
     FOREIGN KEY (customer_id) REFERENCES customers (id)
+    ON UPDATE CASCADE
+    ON DELETE RESTRICT,
+  CONSTRAINT fk_enquiries_package
+    FOREIGN KEY (package_id) REFERENCES packages (id)
     ON UPDATE CASCADE
     ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

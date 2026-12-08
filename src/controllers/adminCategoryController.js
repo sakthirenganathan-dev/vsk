@@ -67,11 +67,16 @@ async function updateCategory(req, res) {
     return res.redirect('/admin/categories');
   }
 
-  await categoryModel.updateCategory(id, {
+  const upd = await categoryModel.updateCategory(id, {
     name: String(req.body.name).trim(),
     sortOrder: req.body.sort_order !== undefined && req.body.sort_order !== '' ? Number(req.body.sort_order) : 0,
     status: String(req.body.status).trim()
   });
+
+  if (!upd.updated) {
+    setFlash(req, 'error', 'Category not found or could not be updated.');
+    return res.redirect('/admin/categories');
+  }
 
   setFlash(req, 'success', `Category "${String(req.body.name).trim()}" updated.`);
   return res.redirect('/admin/categories');

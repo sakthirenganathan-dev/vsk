@@ -11,19 +11,31 @@ class EnquiryValidationError extends Error {
   }
 }
 
+function buildCanonicalItemsKey(items) {
+  return (items || [])
+    .map((it) => `${Number(it.menuItemId)}:${Number(it.quantity)}`)
+    .sort()
+    .join('|');
+}
+
+async function upsertCustomerByPhone(conn, { name, phoneNormalized, email = null }) {
+  const [custResult] = await conn.execute(
+    `INSERT INTO customers (name, phone, email)
+     VALUES (?, ?, ?)
+     ON DUPLICATE KEY UPDATE
+       id = LAST_INSERT_ID(id),
+       name = VALUES(name),
+       email = COALESCE(VALUES(email), email)`,
+    [name, phoneNormalized, email || null]
+  );
+  const customerId = custResult.insertId;
+  await conn.execute('SELECT id FROM customers WHERE id = ? FOR UPDATE', [customerId]);
+  return customerId;
+}
+
 /**
- * Persist customer (find or create by phone), enquiry, and enquiry_items in ONE MySQL transaction.
- * Authoritatively queries active menu_items prices from DB and ignores any client totals.
- *
- * @param {object} payload
- * @param {string} payload.name
- * @param {string} payload.phoneNormalized 10-digit Indian mobile
- * @param {string} payload.eventType
- * @param {string} payload.eventDate YYYY-MM-DD
- * @param {string} payload.location
- * @param {number} payload.guests
- * @param {string} payload.notes
- * @param {Array<{menu_item_id: number, quantity: number}>} payload.items
+ * Persist customer (atomic upsert by unique phone), enquiry, and enquiry_items in ONE MySQL transaction.
+ * Authoritatively queries active menu_items prices from DB and prevents duplicate submits within 60 seconds.
  */
 async function createMenuEnquiryTransaction(payload) {
   return withTransaction(async (conn) => {
@@ -82,27 +94,49 @@ async function createMenuEnquiryTransaction(payload) {
 
     estimatedTotal = Math.round(estimatedTotal * 100) / 100;
 
-    // Find or create customer by normalized phone
-    const [existingCustomers] = await conn.execute(
-      'SELECT id, name FROM customers WHERE phone = ? ORDER BY id ASC LIMIT 1',
-      [payload.phoneNormalized]
+    // Atomic upsert on UNIQUE(phone) + row lock for serialization
+    const customerId = await upsertCustomerByPhone(conn, {
+      name: payload.name,
+      phoneNormalized: payload.phoneNormalized,
+      email: null
+    });
+
+    // Double-submit guard: identical (phone, items, event_date) within 60 seconds
+    const incomingKey = buildCanonicalItemsKey(snapshotItems);
+    const [recentCandidates] = await conn.execute(
+      `SELECT id, event_type, event_date, location, guests, message, estimated_total
+       FROM enquiries
+       WHERE customer_id = ? AND source = 'menu' AND event_date <=> ?
+         AND created_at >= (NOW() - INTERVAL 60 SECOND)
+       ORDER BY id DESC
+       LIMIT 10`,
+      [customerId, payload.eventDate]
     );
 
-    let customerId;
-    if (existingCustomers.length > 0) {
-      customerId = existingCustomers[0].id;
-    } else {
-      const [custResult] = await conn.execute(
-        'INSERT INTO customers (name, phone) VALUES (?, ?)',
-        [payload.name, payload.phoneNormalized]
+    for (const cand of recentCandidates) {
+      const [candItems] = await conn.execute(
+        `SELECT menu_item_id AS menuItemId, item_name AS itemName, quantity, unit_price AS unitPrice
+         FROM enquiry_items
+         WHERE enquiry_id = ?
+         ORDER BY id ASC`,
+        [cand.id]
       );
-      customerId = custResult.insertId;
+      if (buildCanonicalItemsKey(candItems) === incomingKey) {
+        return {
+          deduplicated: true,
+          enquiryId: cand.id,
+          customerId,
+          estimatedTotal: Number(cand.estimated_total),
+          snapshotItems: candItems,
+          existingEnquiry: cand
+        };
+      }
     }
 
     const [enqResult] = await conn.execute(
       `INSERT INTO enquiries
-        (customer_id, event_type, event_date, location, guests, message, estimated_total, status, source)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        (customer_id, package_id, event_type, event_date, location, guests, message, estimated_total, status, source)
+       VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         customerId,
         payload.eventType,
@@ -128,6 +162,7 @@ async function createMenuEnquiryTransaction(payload) {
     }
 
     return {
+      deduplicated: false,
       enquiryId,
       customerId,
       estimatedTotal,
@@ -137,8 +172,8 @@ async function createMenuEnquiryTransaction(payload) {
 }
 
 /**
- * Persist customer (find or create by phone) and quote/package enquiry in ONE MySQL transaction.
- * Authoritatively queries active package from DB when packageId is supplied.
+ * Persist customer (atomic upsert by unique phone) and quote/package enquiry in ONE MySQL transaction.
+ * Sets package_id FK, retains "[Package: ...]" text, and guards against double submits within 60 seconds.
  */
 async function createQuoteEnquiryTransaction(payload) {
   return withTransaction(async (conn) => {
@@ -159,35 +194,55 @@ async function createQuoteEnquiryTransaction(payload) {
       estimatedTotal = Math.round(Number(packageDetails.price_per_head) * payload.guests * 100) / 100;
     }
 
-    const [existingCustomers] = await conn.execute(
-      'SELECT id, email FROM customers WHERE phone = ? ORDER BY id ASC LIMIT 1',
-      [payload.phoneNormalized]
-    );
+    const customerId = await upsertCustomerByPhone(conn, {
+      name: payload.name,
+      phoneNormalized: payload.phoneNormalized,
+      email: payload.email || null
+    });
 
-    let customerId;
-    if (existingCustomers.length > 0) {
-      customerId = existingCustomers[0].id;
-      if (payload.email && !existingCustomers[0].email) {
-        await conn.execute('UPDATE customers SET email = ? WHERE id = ?', [payload.email, customerId]);
-      }
-    } else {
-      const [custResult] = await conn.execute(
-        'INSERT INTO customers (name, phone, email) VALUES (?, ?, ?)',
-        [payload.name, payload.phoneNormalized, payload.email || null]
-      );
-      customerId = custResult.insertId;
-    }
-
+    const source = payload.source || 'quote';
+    const pkgId = packageDetails ? Number(packageDetails.id) : null;
     const storedMessage = packageDetails
       ? `[Package: ${packageDetails.name}]${payload.notes ? ' ' + payload.notes : ''}`
       : (payload.notes || null);
 
+    // Double-submit guard: require truly identical submission (phone, source, package_id, event_date, event_type, location, guests, message) within 60s
+    const [recentQuote] = await conn.execute(
+      `SELECT id, event_type, event_date, location, guests, message, estimated_total, package_id
+       FROM enquiries
+       WHERE customer_id = ?
+         AND source = ?
+         AND package_id <=> ?
+         AND event_date <=> ?
+         AND event_type = ?
+         AND location = ?
+         AND guests = ?
+         AND message <=> ?
+         AND created_at >= (NOW() - INTERVAL 60 SECOND)
+       ORDER BY id DESC
+       LIMIT 1`,
+      [customerId, source, pkgId, payload.eventDate, payload.eventType, payload.location, payload.guests, storedMessage]
+    );
+
+    if (recentQuote.length > 0) {
+      const existing = recentQuote[0];
+      return {
+        deduplicated: true,
+        enquiryId: existing.id,
+        customerId,
+        estimatedTotal: Number(existing.estimated_total),
+        packageDetails,
+        existingEnquiry: existing
+      };
+    }
+
     const [enqResult] = await conn.execute(
       `INSERT INTO enquiries
-        (customer_id, event_type, event_date, location, guests, message, estimated_total, status, source)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        (customer_id, package_id, event_type, event_date, location, guests, message, estimated_total, status, source)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         customerId,
+        pkgId,
         payload.eventType,
         payload.eventDate,
         payload.location,
@@ -195,11 +250,12 @@ async function createQuoteEnquiryTransaction(payload) {
         storedMessage,
         estimatedTotal,
         'new',
-        payload.source || 'quote'
+        source
       ]
     );
 
     return {
+      deduplicated: false,
       enquiryId: enqResult.insertId,
       customerId,
       estimatedTotal,

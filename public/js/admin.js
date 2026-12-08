@@ -101,22 +101,57 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    [
+    const socialFields = [
       ['setInstagram', 'prevIgLink'],
       ['setFacebook', 'prevFbLink'],
       ['setYoutube', 'prevYtLink'],
       ['setGoogleMap', 'prevMapLink']
-    ].forEach(([inputId, linkId]) => {
+    ];
+    const socialWarn = document.getElementById('prevSocialWarn');
+
+    const isSafeHttpsUrl = (raw) => {
+      try {
+        const u = new URL(raw);
+        return u.protocol === 'https:' ? u.toString() : null;
+      } catch (_) {
+        return null;
+      }
+    };
+
+    const refreshSocialPreview = () => {
+      let hasInvalid = false;
+      socialFields.forEach(([inputId, linkId]) => {
+        const inp = document.getElementById(inputId);
+        const lnk = document.getElementById(linkId);
+        if (!inp || !lnk) return;
+        const val = inp.value.trim();
+        if (!val) {
+          lnk.setAttribute('href', '#');
+          lnk.classList.add('opacity-25');
+          return;
+        }
+        const safeHref = isSafeHttpsUrl(val);
+        if (safeHref) {
+          lnk.setAttribute('href', safeHref);
+          lnk.classList.remove('opacity-25');
+        } else {
+          lnk.setAttribute('href', '#');
+          lnk.classList.add('opacity-25');
+          hasInvalid = true;
+        }
+      });
+      if (socialWarn) {
+        socialWarn.classList.toggle('d-none', !hasInvalid);
+      }
+    };
+
+    socialFields.forEach(([inputId]) => {
       const inp = document.getElementById(inputId);
-      const lnk = document.getElementById(linkId);
-      if (inp && lnk) {
-        inp.addEventListener('input', () => {
-          const val = inp.value.trim();
-          lnk.href = val || '#';
-          lnk.classList.toggle('opacity-25', !val);
-        });
+      if (inp) {
+        inp.addEventListener('input', refreshSocialPreview);
       }
     });
+    refreshSocialPreview();
 
     const mapInput = document.getElementById('setMapEmbed');
     const mapFrame = document.getElementById('prevMapFrame');

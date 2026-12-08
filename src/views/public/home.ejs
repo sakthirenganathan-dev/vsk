@@ -1,7 +1,7 @@
 <%- include('../partials/head') %>
 <%- include('../partials/navbar') %>
 
-<main>
+<main id="mainContent" tabindex="-1">
   <!-- Hero Section -->
   <section class="vks-hero">
     <div class="container">
@@ -195,6 +195,12 @@
         <div>
           <h2 class="vks-section-title">What Coimbatore Families Say</h2>
           <p class="text-light opacity-75 mb-0">Verified feedback from recent weddings, housewarmings, and corporate events.</p>
+          <% if (typeof reviewStats !== 'undefined' && reviewStats && reviewStats.totalReviews > 0) { %>
+            <div class="small vks-gold-text mt-1" id="homeReviewsSummary">
+              <i class="bi bi-star-fill me-1" aria-hidden="true"></i>
+              <strong><%= reviewStats.avgRating %></strong> / 5.0 across <strong><%= reviewStats.totalReviews %></strong> approved reviews
+            </div>
+          <% } %>
         </div>
         <a href="/reviews" class="btn btn-vks-gold">Read All Reviews</a>
       </div>

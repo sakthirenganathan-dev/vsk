@@ -1,5 +1,7 @@
 'use strict';
 
+const DEFAULT_WA_TEXT = 'Hello VKS Catering, I would like to enquire about catering.';
+
 /**
  * Normalize a WhatsApp number to digits only (international format without '+' or spaces).
  * @param {string} raw
@@ -19,12 +21,66 @@ function isValidWhatsAppNumber(raw) {
 }
 
 /**
+ * Remove unpaired UTF-16 surrogates so encodeURIComponent never throws URIError.
+ * @param {string} str
+ * @returns {string}
+ */
+function stripLoneSurrogates(str) {
+  const s = String(str || '');
+  if (typeof s.toWellFormed === 'function') {
+    return s.toWellFormed();
+  }
+  return s.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '');
+}
+
+function safeBuildUrl(base, text) {
+  try {
+    return `${base}?text=${encodeURIComponent(stripLoneSurrogates(text))}`;
+  } catch (_) {
+    return `${base}?text=${encodeURIComponent(DEFAULT_WA_TEXT)}`;
+  }
+}
+
+/**
+ * Binary-search the longest Unicode code-point prefix of `points`
+ * where `buildText(prefix)` produces an encoded URL <= `maxUrlLength`.
+ */
+function fitByCodePoints(points, maxUrlLength, base, buildText, suffix = '') {
+  const emptyCandidate = safeBuildUrl(base, buildText(''));
+  if (emptyCandidate.length > maxUrlLength) {
+    return null;
+  }
+
+  let lo = 0;
+  let hi = points.length;
+  let best = '';
+
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const rawSlice = points.slice(0, mid).join('').trimEnd();
+    const candidateStr = mid < points.length && suffix ? `${rawSlice}${suffix}` : rawSlice;
+    const candidateUrl = safeBuildUrl(base, buildText(candidateStr));
+    if (candidateUrl.length <= maxUrlLength) {
+      best = candidateStr;
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
+  }
+
+  return best;
+}
+
+/**
  * Build a wa.me URL and ensure the full encoded URL does not exceed maxUrlLength (~1800 chars).
- * Keeps the Selected Items list intact and shortens notes/message first if needed.
+ * Keeps event type and package lines intact; truncates notes first by Unicode code points,
+ * reduces item lines only as a last resort, and enforces a strict final URL length cap.
  *
  * @param {string} whatsappNumber
  * @param {object} parts
  * @param {string[]} [parts.itemLines]
+ * @param {string} [parts.packageLine]
+ * @param {string} [parts.eventTypeLine]
  * @param {string} [parts.estimatedTotalText]
  * @param {string} [parts.eventSummaryLine]
  * @param {string} [parts.notes]
@@ -37,66 +93,127 @@ function buildWhatsAppUrl(whatsappNumber, parts = {}, maxUrlLength = 1800) {
   const base = `https://wa.me/${cleanNumber}`;
 
   if (parts.plainMessage && !parts.itemLines) {
-    const encoded = encodeURIComponent(parts.plainMessage);
-    const full = `${base}?text=${encoded}`;
+    const cleanPlain = stripLoneSurrogates(parts.plainMessage);
+    const full = safeBuildUrl(base, cleanPlain);
     if (full.length <= maxUrlLength) return full;
-    // Trim plain message safely by decoding incrementally or slicing raw chars
-    let text = String(parts.plainMessage);
-    while (text.length > 20 && `${base}?text=${encodeURIComponent(text + '...')}`.length > maxUrlLength) {
-      text = text.slice(0, Math.floor(text.length * 0.85));
+
+    const points = Array.from(cleanPlain);
+    const fitted = fitByCodePoints(points, maxUrlLength, base, (s) => s, '...');
+    if (fitted !== null) {
+      return safeBuildUrl(base, fitted);
     }
-    return `${base}?text=${encodeURIComponent(text + '...')}`;
+    const bareFitted = fitByCodePoints(points, maxUrlLength, base, (s) => s, '');
+    return bareFitted !== null ? safeBuildUrl(base, bareFitted) : base.slice(0, maxUrlLength);
   }
 
   const header = 'Hello VKS Catering, I would like to enquire about catering.';
-  const hasItems = Array.isArray(parts.itemLines) && parts.itemLines.length > 0;
-  const itemsBlock = hasItems ? `Selected Items:\n${parts.itemLines.join('\n')}` : '';
-  const packageLine = parts.packageLine || '';
-  const eventTypeLine = parts.eventTypeLine || '';
-  const totalLine = parts.estimatedTotalText || '';
-  const eventLine = parts.eventSummaryLine || '';
-  const footer = 'Please share the final quotation.';
+  const allItems = Array.isArray(parts.itemLines)
+    ? parts.itemLines.map((line) => stripLoneSurrogates(line))
+    : [];
+  let packageLine = stripLoneSurrogates(parts.packageLine || '');
+  let eventTypeLine = stripLoneSurrogates(parts.eventTypeLine || '');
+  let totalLine = stripLoneSurrogates(parts.estimatedTotalText || '');
+  let eventLine = stripLoneSurrogates(parts.eventSummaryLine || '');
+  let footer = 'Please share the final quotation.';
+  const rawNotes = stripLoneSurrogates(String(parts.notes || '').trim());
 
-  let notes = String(parts.notes || '').trim();
-
-  const assemble = (noteStr) => {
+  const assemble = (itemsSubset, droppedCount, noteStr, { includeTotal = true, includeFooter = true } = {}) => {
     const lines = [header];
-    if (itemsBlock) lines.push(itemsBlock);
+    if (itemsSubset.length > 0 && droppedCount === 0) {
+      lines.push(`Selected Items:\n${itemsSubset.join('\n')}`);
+    } else if (itemsSubset.length > 0 && droppedCount > 0) {
+      lines.push(`Selected Items:\n${itemsSubset.join('\n')}\n- ...and ${droppedCount} more item(s)`);
+    } else if (droppedCount > 0) {
+      lines.push(`Selected Items: ${droppedCount} item(s)`);
+    }
     if (packageLine) lines.push(packageLine);
     if (eventTypeLine) lines.push(eventTypeLine);
-    if (totalLine) lines.push(totalLine);
+    if (includeTotal && totalLine) lines.push(totalLine);
     if (eventLine) lines.push(eventLine);
     if (noteStr) lines.push(`Notes: ${noteStr}`);
-    lines.push(footer);
+    if (includeFooter && footer) lines.push(footer);
     return lines.join('\n');
   };
 
-  let url = `${base}?text=${encodeURIComponent(assemble(notes))}`;
+  let url = safeBuildUrl(base, assemble(allItems, 0, rawNotes));
   if (url.length <= maxUrlLength) return url;
 
-  // Step 1: Shorten notes while preserving item list
-  while (notes.length > 0 && url.length > maxUrlLength) {
-    if (notes.length <= 15) {
-      notes = '';
-    } else {
-      notes = notes.slice(0, Math.floor(notes.length * 0.6)).trimEnd() + '...';
+  // Step 1: Trim notes first by Unicode code points while preserving items, package & event type
+  if (rawNotes) {
+    const notePoints = Array.from(rawNotes);
+    const fittedNotes = fitByCodePoints(
+      notePoints,
+      maxUrlLength,
+      base,
+      (s) => assemble(allItems, 0, s),
+      '...'
+    );
+    if (fittedNotes !== null) {
+      url = safeBuildUrl(base, assemble(allItems, 0, fittedNotes));
+      if (url.length <= maxUrlLength) return url;
     }
-    url = `${base}?text=${encodeURIComponent(assemble(notes))}`;
   }
+
+  // Step 2: Reduce item lines while keeping packageLine and eventTypeLine intact
+  let keptItems = allItems;
+  let dropped = 0;
+  if (allItems.length > 0) {
+    let lo = 0;
+    let hi = allItems.length - 1;
+    let bestKeep = 0;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      const subset = allItems.slice(0, mid);
+      const dropCount = allItems.length - mid;
+      const testUrl = safeBuildUrl(base, assemble(subset, dropCount, ''));
+      if (testUrl.length <= maxUrlLength) {
+        bestKeep = mid;
+        lo = mid + 1;
+      } else {
+        hi = mid - 1;
+      }
+    }
+    keptItems = allItems.slice(0, bestKeep);
+    dropped = allItems.length - bestKeep;
+    url = safeBuildUrl(base, assemble(keptItems, dropped, ''));
+    if (url.length <= maxUrlLength) return url;
+  }
+
+  // Step 3: Final hard cap — trim secondary lines first, keeping eventType & package lines intact if possible
+  if (eventLine) {
+    const fittedEvt = fitByCodePoints(
+      Array.from(eventLine),
+      maxUrlLength,
+      base,
+      (s) => {
+        const prev = eventLine;
+        eventLine = s;
+        const out = assemble(keptItems, dropped, '');
+        eventLine = prev;
+        return out;
+      },
+      '...'
+    );
+    eventLine = fittedEvt || '';
+    url = safeBuildUrl(base, assemble(keptItems, dropped, ''));
+    if (url.length <= maxUrlLength) return url;
+  }
+
+  url = safeBuildUrl(base, assemble(keptItems, dropped, '', { includeFooter: false }));
   if (url.length <= maxUrlLength) return url;
 
-  // Step 2: If item list itself is massive, truncate gracefully with an overflow indicator
-  const items = [...(parts.itemLines || [])];
-  let dropped = 0;
-  while (items.length > 1 && url.length > maxUrlLength) {
-    items.pop();
-    dropped += 1;
-    const truncatedBlock = `Selected Items:\n${items.join('\n')}\n- ...and ${dropped} more item(s)`;
-    const fallbackMsg = [header, truncatedBlock, totalLine, eventLine, footer].filter(Boolean).join('\n');
-    url = `${base}?text=${encodeURIComponent(fallbackMsg)}`;
+  url = safeBuildUrl(base, assemble(keptItems, dropped, '', { includeTotal: false, includeFooter: false }));
+  if (url.length <= maxUrlLength) return url;
+
+  // Last-resort code-point cap on the remaining message (or minimal fallback)
+  const remainingMsg = assemble(keptItems, dropped, '', { includeTotal: false, includeFooter: false });
+  const capped = fitByCodePoints(Array.from(remainingMsg), maxUrlLength, base, (s) => s, '...');
+  if (capped !== null) {
+    return safeBuildUrl(base, capped);
   }
 
-  return url;
+  const minimalCapped = fitByCodePoints(Array.from(DEFAULT_WA_TEXT), maxUrlLength, base, (s) => s, '');
+  return minimalCapped !== null ? safeBuildUrl(base, minimalCapped) : base.slice(0, maxUrlLength);
 }
 
 /**

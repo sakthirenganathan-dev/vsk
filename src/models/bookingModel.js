@@ -37,12 +37,22 @@ async function listBookings({
 
   const whereSql = where.length > 0 ? `WHERE ${where.join(' AND ')}` : '';
 
+  const sumTotalExpr = status === 'cancelled'
+    ? 'COALESCE(SUM(b.total_amount), 0)'
+    : "COALESCE(SUM(CASE WHEN b.status <> 'cancelled' THEN b.total_amount ELSE 0 END), 0)";
+  const sumAdvanceExpr = status === 'cancelled'
+    ? 'COALESCE(SUM(b.advance_amount), 0)'
+    : "COALESCE(SUM(CASE WHEN b.status <> 'cancelled' THEN b.advance_amount ELSE 0 END), 0)";
+  const sumBalanceExpr = status === 'cancelled'
+    ? 'COALESCE(SUM(b.balance_amount), 0)'
+    : "COALESCE(SUM(CASE WHEN b.status <> 'cancelled' THEN b.balance_amount ELSE 0 END), 0)";
+
   const [aggRows] = [
     await query(
       `SELECT COUNT(*) AS totalCount,
-              COALESCE(SUM(b.total_amount), 0) AS sumTotal,
-              COALESCE(SUM(b.advance_amount), 0) AS sumAdvance,
-              COALESCE(SUM(b.balance_amount), 0) AS sumBalance
+              ${sumTotalExpr} AS sumTotal,
+              ${sumAdvanceExpr} AS sumAdvance,
+              ${sumBalanceExpr} AS sumBalance
        FROM bookings b
        INNER JOIN customers c ON c.id = b.customer_id
        ${whereSql}`,

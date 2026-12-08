@@ -14,6 +14,20 @@ async function getApprovedReviews(limit = 12) {
   );
 }
 
+async function getApprovedStats() {
+  const rows = await query(
+    `SELECT COUNT(*) AS totalReviews,
+            AVG(rating) AS avgRating
+     FROM reviews
+     WHERE status = ?`,
+    ['approved']
+  );
+  const row = rows[0] || {};
+  const totalReviews = Number(row.totalReviews || 0);
+  const avgRating = totalReviews > 0 ? Number(row.avgRating).toFixed(1) : '5.0';
+  return { totalReviews, avgRating };
+}
+
 async function createPendingReview({ customerName, rating, review }) {
   const result = await query(
     'INSERT INTO reviews (customer_name, rating, review, status) VALUES (?, ?, ?, ?)',
@@ -65,6 +79,7 @@ async function deleteReview(id) {
 
 module.exports = {
   getApprovedReviews,
+  getApprovedStats,
   createPendingReview,
   getPendingCount,
   getReviewCountsByStatus,

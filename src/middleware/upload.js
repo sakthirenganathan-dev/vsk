@@ -5,6 +5,7 @@ const path = require('path');
 const crypto = require('crypto');
 const multer = require('multer');
 const sharp = require('sharp');
+const { isRequestValid, invalidCsrfTokenError } = require('./csrf');
 
 sharp.cache(false);
 
@@ -49,27 +50,34 @@ function detectImageMagicBytes(buf) {
   return null;
 }
 
+function safeImageFileFilter(req, file, cb) {
+  // Reject missing/invalid CSRF tokens immediately before buffering file bytes
+  if (!isRequestValid(req)) {
+    req.csrfRejected = true;
+    return cb(invalidCsrfTokenError);
+  }
+  const orig = String(file.originalname || '');
+  const lower = orig.toLowerCase();
+  if (
+    orig.includes('..') ||
+    orig.includes('/') ||
+    orig.includes('\\') ||
+    lower.includes('%2e') ||
+    lower.includes('%2f') ||
+    lower.includes('%5c')
+  ) {
+    return cb(new Error('Invalid filename characters.'));
+  }
+  return cb(null, true);
+}
+
 const memoryUpload = multer({
   storage: multer.memoryStorage(),
   limits: {
     fileSize: MAX_FILE_SIZE,
     files: 1
   },
-  fileFilter: (_req, file, cb) => {
-    const orig = String(file.originalname || '');
-    const lower = orig.toLowerCase();
-    if (
-      orig.includes('..') ||
-      orig.includes('/') ||
-      orig.includes('\\') ||
-      lower.includes('%2e') ||
-      lower.includes('%2f') ||
-      lower.includes('%5c')
-    ) {
-      return cb(new Error('Invalid filename characters.'));
-    }
-    return cb(null, true);
-  }
+  fileFilter: safeImageFileFilter
 });
 
 /**
@@ -81,9 +89,12 @@ function parseSingleImage(fieldName = 'image') {
   return (req, res, next) => {
     mw(req, res, (err) => {
       if (err) {
+        if (req.csrfRejected || err === invalidCsrfTokenError) {
+          return next(invalidCsrfTokenError);
+        }
         if (err instanceof multer.MulterError) {
           if (err.code === 'LIMIT_FILE_SIZE') {
-            req.uploadError = 'Image file is too large. Maximum allowed size is 2 MB.';
+            req.uploadError = 'Image file is too large (max 2 MB).';
           } else {
             req.uploadError = `Upload error: ${err.message}`;
           }
@@ -183,15 +194,18 @@ function parseMultipleImages(fieldName = 'images', maxCount = 10) {
       fileSize: MAX_FILE_SIZE,
       files: maxCount
     },
-    fileFilter: memoryUpload.fileFilter
+    fileFilter: safeImageFileFilter
   }).array(fieldName, maxCount);
 
   return (req, res, next) => {
     multiUpload(req, res, (err) => {
       if (err) {
+        if (req.csrfRejected || err === invalidCsrfTokenError) {
+          return next(invalidCsrfTokenError);
+        }
         if (err instanceof multer.MulterError) {
           if (err.code === 'LIMIT_FILE_SIZE') {
-            req.uploadError = 'One or more image files exceed the 2 MB limit.';
+            req.uploadError = 'One or more images are too large (max 2 MB each).';
           } else if (err.code === 'LIMIT_UNEXPECTED_FILE' || err.code === 'LIMIT_FILE_COUNT') {
             req.uploadError = `You can upload at most ${maxCount} images per submit.`;
           } else {

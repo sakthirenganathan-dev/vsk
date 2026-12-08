@@ -51,5 +51,6 @@ module.exports = {
   csrfSynchronisedProtection,
   verifyMultipartCsrf,
   generateToken,
+  isRequestValid,
   attachCsrfToken
 };

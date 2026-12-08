@@ -17,7 +17,7 @@ async function getActivePackages(limit = 10) {
 async function listAdminPackages() {
   return query(
     `SELECT p.id, p.name, p.description, p.price_per_head, p.min_guests, p.inclusions, p.image, p.status,
-            (SELECT COUNT(*) FROM enquiries e WHERE e.message LIKE CONCAT('[Package: ', p.name, ']%')) AS ref_count
+            (SELECT COUNT(*) FROM enquiries e WHERE e.package_id = p.id) AS ref_count
      FROM packages p
      ORDER BY p.id DESC`
   );
@@ -26,7 +26,7 @@ async function listAdminPackages() {
 async function getPackageById(id) {
   const rows = await query(
     `SELECT p.id, p.name, p.description, p.price_per_head, p.min_guests, p.inclusions, p.image, p.status,
-            (SELECT COUNT(*) FROM enquiries e WHERE e.message LIKE CONCAT('[Package: ', p.name, ']%')) AS ref_count
+            (SELECT COUNT(*) FROM enquiries e WHERE e.package_id = p.id) AS ref_count
      FROM packages p
      WHERE p.id = ?
      LIMIT 1`,

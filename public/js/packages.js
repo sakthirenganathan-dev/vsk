@@ -107,12 +107,26 @@ document.addEventListener('DOMContentLoaded', () => {
         body: JSON.stringify(payload)
       });
 
-      const data = await res.json();
+      const rawText = await res.text();
+      let data = null;
+      try {
+        data = rawText ? JSON.parse(rawText) : null;
+      } catch (_) {
+        data = null;
+      }
 
-      if (!res.ok || !data.ok) {
-        alertEl.textContent = data.message || 'Please check your details and try again.';
+      if (!res.ok || !data || !data.ok) {
+        let fallbackMsg = 'Please check your details and try again.';
+        if (res.status === 429) {
+          fallbackMsg = 'Too many requests submitted from this network. Please try again later.';
+        } else if (res.status === 403) {
+          fallbackMsg = 'Your security session expired. Please refresh the page and try again.';
+        } else if (res.status >= 500) {
+          fallbackMsg = 'We hit a server problem while saving your enquiry. Please call us or message us directly on WhatsApp.';
+        }
+        alertEl.textContent = (data && data.message) || fallbackMsg;
         alertEl.classList.remove('d-none');
-        if (data.fieldErrors && typeof data.fieldErrors === 'object') {
+        if (data && data.fieldErrors && typeof data.fieldErrors === 'object') {
           Object.entries(data.fieldErrors).forEach(([field, msg]) => {
             const inputEl = form.querySelector(`[name="${field}"]`);
             const errEl = form.querySelector(`[data-error-for="${field}"]`);

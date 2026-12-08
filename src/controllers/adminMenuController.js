@@ -258,8 +258,9 @@ async function updateMenu(req, res) {
     }
   }
 
+  let updated = false;
   try {
-    await menuItemModel.updateMenuItem(id, {
+    updated = await menuItemModel.updateMenuItem(id, {
       categoryId: Number(req.body.category_id),
       name: String(req.body.name).trim(),
       description: String(req.body.description).trim(),
@@ -273,6 +274,12 @@ async function updateMenu(req, res) {
   } catch (err) {
     if (newUploadedPath) deleteUploadedFile(newUploadedPath);
     throw err;
+  }
+
+  if (!updated) {
+    if (newUploadedPath) deleteUploadedFile(newUploadedPath);
+    setFlash(req, 'error', 'Menu item no longer exists.');
+    return res.redirect(`/admin/menu${returnQuery}`);
   }
 
   if (newUploadedPath && existing.image && existing.image !== newUploadedPath) {

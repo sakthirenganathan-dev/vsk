@@ -4,6 +4,7 @@ const { body, validationResult } = require('express-validator');
 const enquiryModel = require('../models/enquiryModel');
 const { formatCustomerWhatsAppNumber } = require('../utils/whatsapp');
 const { formatInr } = require('./adminDashboardController');
+const { setFlash } = require('../middleware/flash');
 
 const ALLOWED_ENQUIRY_STATUSES = ['new', 'contacted', 'pending', 'confirmed', 'lost'];
 const ALLOWED_SOURCES = ['menu', 'quote', 'package'];
@@ -76,9 +77,7 @@ async function viewEnquiry(req, res) {
     existingBooking,
     replyWaUrl,
     statuses: ALLOWED_ENQUIRY_STATUSES,
-    formatInr,
-    savedNotice: req.query.saved === '1' ? 'Enquiry status and notes updated.' : null,
-    errorNotice: req.query.error || null
+    formatInr
   });
 }
 
@@ -100,16 +99,22 @@ async function updateEnquiry(req, res) {
 
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
-    const msg = encodeURIComponent(errors.array({ onlyFirstError: true })[0].msg);
-    return res.redirect(`/admin/enquiries/${id}?error=${msg}`);
+    setFlash(req, 'error', errors.array({ onlyFirstError: true })[0].msg);
+    return res.redirect(`/admin/enquiries/${id}`);
   }
 
-  await enquiryModel.updateEnquiryStatusAndNotes(id, {
+  const updated = await enquiryModel.updateEnquiryStatusAndNotes(id, {
     status: String(req.body.status).trim(),
     notes: req.body.notes ? String(req.body.notes).trim() : ''
   });
 
-  return res.redirect(`/admin/enquiries/${id}?saved=1`);
+  if (!updated) {
+    setFlash(req, 'error', `Enquiry #${id} no longer exists.`);
+    return res.redirect('/admin/enquiries');
+  }
+
+  setFlash(req, 'success', 'Enquiry status and notes updated.');
+  return res.redirect(`/admin/enquiries/${id}`);
 }
 
 const validateConvertBooking = [
@@ -126,11 +131,22 @@ const validateConvertBooking = [
     .withMessage('Guests must be between 1 and 10,000.')
     .toInt(),
   body('total_amount')
-    .isFloat({ gt: 0, max: 100000000 })
-    .withMessage('Total amount is required and must be greater than ₹0.')
+    .trim()
+    .matches(/^\d+(?:\.\d{1,2})?$/)
+    .withMessage('Total amount must be a valid INR amount (at most 2 decimal places).')
+    .custom((val) => {
+      const n = Number(val);
+      if (!Number.isFinite(n) || n < 0.01 || n > 100000000) {
+        throw new Error('Total amount must be at least ₹0.01.');
+      }
+      return true;
+    })
     .toFloat(),
   body('advance_amount')
     .optional({ values: 'falsy' })
+    .trim()
+    .matches(/^\d+(?:\.\d{1,2})?$/)
+    .withMessage('Advance amount must be a valid INR amount (at most 2 decimal places).')
     .isFloat({ min: 0, max: 100000000 })
     .withMessage('Advance amount must be ₹0 or greater.')
     .toFloat()
@@ -149,8 +165,8 @@ async function convertToBooking(req, res) {
 
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
-    const msg = encodeURIComponent(errors.array({ onlyFirstError: true })[0].msg);
-    return res.redirect(`/admin/enquiries/${id}?error=${msg}`);
+    setFlash(req, 'error', errors.array({ onlyFirstError: true })[0].msg);
+    return res.redirect(`/admin/enquiries/${id}`);
   }
 
   const totalAmount = Number(req.body.total_amount);
@@ -159,7 +175,8 @@ async function convertToBooking(req, res) {
     : Number(req.body.advance_amount);
 
   if (advanceAmount < 0 || advanceAmount > totalAmount) {
-    return res.redirect(`/admin/enquiries/${id}?error=${encodeURIComponent('Advance must be between 0 and total amount.')}`);
+    setFlash(req, 'error', 'Advance must be between 0 and total amount.');
+    return res.redirect(`/admin/enquiries/${id}`);
   }
 
   try {
@@ -172,16 +189,16 @@ async function convertToBooking(req, res) {
     });
 
     if (!created) {
-      return res.status(404).render('admin/not-found', {
-        pageTitle: 'Enquiry Not Found — VKS Catering Admin',
-        message: `Enquiry #${id} was not found.`
-      });
+      setFlash(req, 'error', `Enquiry #${id} no longer exists.`);
+      return res.redirect('/admin/enquiries');
     }
 
-    return res.redirect(`/admin/bookings/${created.bookingId}?created=1`);
+    setFlash(req, 'success', 'Booking created and enquiry marked as confirmed.');
+    return res.redirect(`/admin/bookings/${created.bookingId}`);
   } catch (err) {
     if (err instanceof enquiryModel.DuplicateBookingError) {
-      return res.redirect(`/admin/bookings/${err.existingBookingId}?duplicate=1`);
+      setFlash(req, 'success', 'This enquiry was already converted into this booking.');
+      return res.redirect(`/admin/bookings/${err.existingBookingId}`);
     }
     throw err;
   }

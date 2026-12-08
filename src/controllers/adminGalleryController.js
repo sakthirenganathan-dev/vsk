@@ -113,8 +113,9 @@ async function updateGalleryItem(req, res) {
     }
   }
 
+  let updated = false;
   try {
-    await galleryModel.updateGalleryImage(id, {
+    updated = await galleryModel.updateGalleryImage(id, {
       image: nextImage,
       caption: req.body.caption ? String(req.body.caption).trim() : '',
       category: String(req.body.category).trim(),
@@ -124,6 +125,12 @@ async function updateGalleryItem(req, res) {
   } catch (err) {
     if (newUploaded) deleteUploadedFile(newUploaded);
     throw err;
+  }
+
+  if (!updated) {
+    if (newUploaded) deleteUploadedFile(newUploaded);
+    setFlash(req, 'error', 'Gallery item no longer exists.');
+    return res.redirect('/admin/gallery');
   }
 
   if (newUploaded && existing.image && existing.image !== newUploaded) {

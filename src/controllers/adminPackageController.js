@@ -173,8 +173,9 @@ async function updatePackage(req, res) {
     }
   }
 
+  let updated = false;
   try {
-    await packageModel.updatePackage(id, {
+    updated = await packageModel.updatePackage(id, {
       name: String(req.body.name).trim(),
       description: String(req.body.description).trim(),
       pricePerHead: Number(req.body.price_per_head),
@@ -186,6 +187,12 @@ async function updatePackage(req, res) {
   } catch (err) {
     if (newUploadedPath) deleteUploadedFile(newUploadedPath);
     throw err;
+  }
+
+  if (!updated) {
+    if (newUploadedPath) deleteUploadedFile(newUploadedPath);
+    setFlash(req, 'error', 'Package no longer exists.');
+    return res.redirect('/admin/packages');
   }
 
   if (newUploadedPath && existing.image && existing.image !== newUploadedPath) {

@@ -6,6 +6,10 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
+    "test": "node tests/runAll.js",
+    "db:schema": "node database/schemaRunner.js",
+    "db:migrate": "node database/migrations/001_customers_unique_and_enquiry_package_fk.js",
+    "db:seed-demo": "node database/seedDemo.js",
     "db:setup": "node database/setup.js",
     "db:seed-admin": "node database/seedAdmin.js",
     "db:clear-demo": "node database/clearDemo.js",

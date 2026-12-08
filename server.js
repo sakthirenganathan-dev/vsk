@@ -77,6 +77,14 @@ const sessionStore = new MySQLStore(
   pool
 );
 
+pool.on('error', (err) => {
+  console.error('[MySQL Pool Error]', err && err.message ? err.message : err);
+});
+
+sessionStore.on('error', (err) => {
+  console.error('[Session Store Error]', err && err.message ? err.message : err);
+});
+
 app.use(
   session({
     name: 'vks.sid',
