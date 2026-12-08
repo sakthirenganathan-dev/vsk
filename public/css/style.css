@@ -1,0 +1,608 @@
+:root {
+  --vks-maroon: #8B0000;
+  --vks-maroon-dark: #660000;
+  --vks-maroon-soft: #FDF3F3;
+  --vks-gold: #FFD700;
+  --vks-gold-hover: #E6C200;
+  --vks-charcoal: #222222;
+  --vks-muted: #555555;
+  --vks-bg: #F5F5F5;
+  --vks-white: #FFFFFF;
+  --vks-border: #E5E0DC;
+  --vks-whatsapp: #25D366;
+  --vks-whatsapp-text: #0A2E16;
+  --vks-shadow: 0 8px 24px rgba(34, 34, 34, 0.08);
+  --vks-shadow-hover: 0 14px 32px rgba(139, 0, 0, 0.14);
+  --vks-radius: 12px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+  background-color: var(--vks-bg);
+  color: var(--vks-charcoal);
+  line-height: 1.65;
+  overflow-x: hidden;
+  padding-bottom: 84px;
+}
+
+@media (min-width: 992px) {
+  body {
+    padding-bottom: 0;
+  }
+}
+
+h1, h2, h3, h4, h5, .font-display {
+  font-family: 'Playfair Display', Georgia, serif;
+  color: var(--vks-charcoal);
+  letter-spacing: -0.01em;
+}
+
+/* Top announcement bar */
+.vks-topbar {
+  background-color: var(--vks-charcoal);
+  color: #F5F5F5;
+  font-size: 0.82rem;
+  padding: 8px 0;
+}
+
+.vks-topbar a {
+  color: var(--vks-gold);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.vks-topbar a:hover {
+  text-decoration: underline;
+}
+
+/* Navbar */
+.vks-navbar {
+  background-color: var(--vks-white);
+  border-bottom: 2px solid rgba(139, 0, 0, 0.12);
+  box-shadow: 0 4px 16px rgba(34, 34, 34, 0.05);
+}
+
+.vks-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background-color: var(--vks-maroon);
+  color: var(--vks-gold);
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.vks-brand-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--vks-maroon);
+  line-height: 1.1;
+}
+
+.vks-brand-sub {
+  font-size: 0.7rem;
+  color: var(--vks-muted);
+  display: block;
+}
+
+.vks-navbar .nav-link {
+  color: var(--vks-charcoal);
+  font-weight: 500;
+  font-size: 0.9rem;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 10px !important;
+  border-radius: 8px;
+  white-space: nowrap;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.vks-navbar .btn-vks-primary {
+  white-space: nowrap;
+}
+
+.vks-navbar .nav-link:hover,
+.vks-navbar .nav-link.active {
+  color: var(--vks-maroon);
+  background-color: var(--vks-maroon-soft);
+}
+
+.navbar-toggler {
+  min-width: 44px;
+  min-height: 44px;
+  border-color: rgba(139, 0, 0, 0.25);
+}
+
+/* Buttons (min 44px tap targets) */
+.btn-vks-primary {
+  background-color: var(--vks-maroon);
+  border-color: var(--vks-maroon);
+  color: var(--vks-white);
+  min-height: 44px;
+  padding: 10px 22px;
+  font-weight: 600;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-vks-primary:hover,
+.btn-vks-primary:focus {
+  background-color: var(--vks-maroon-dark);
+  border-color: var(--vks-maroon-dark);
+  color: var(--vks-white);
+}
+
+.btn-vks-gold {
+  background-color: var(--vks-gold);
+  border-color: var(--vks-gold);
+  color: var(--vks-charcoal);
+  min-height: 44px;
+  padding: 10px 22px;
+  font-weight: 600;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-vks-gold:hover,
+.btn-vks-gold:focus {
+  background-color: var(--vks-gold-hover);
+  border-color: var(--vks-gold-hover);
+  color: var(--vks-charcoal);
+}
+
+.btn-vks-outline {
+  border: 2px solid var(--vks-maroon);
+  color: var(--vks-maroon);
+  background-color: transparent;
+  min-height: 44px;
+  padding: 8px 20px;
+  font-weight: 600;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-vks-outline:hover {
+  background-color: var(--vks-maroon);
+  color: var(--vks-white);
+}
+
+.btn-vks-whatsapp {
+  background-color: var(--vks-whatsapp);
+  border-color: var(--vks-whatsapp);
+  color: var(--vks-whatsapp-text);
+  min-height: 44px;
+  padding: 10px 22px;
+  font-weight: 600;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-vks-whatsapp:hover,
+.btn-vks-whatsapp:focus {
+  background-color: #1EBE5D;
+  border-color: #1EBE5D;
+  color: var(--vks-whatsapp-text);
+}
+
+/* Hero Section */
+.vks-hero {
+  background-color: var(--vks-maroon);
+  background-image: linear-gradient(135deg, #5C0000 0%, var(--vks-maroon) 58%, #3A0707 100%);
+  color: var(--vks-white);
+  padding: 48px 0;
+  position: relative;
+}
+
+@media (min-width: 992px) {
+  .vks-hero {
+    padding: 72px 0;
+  }
+}
+
+.vks-hero h1 {
+  color: var(--vks-white);
+  font-size: clamp(2rem, 4vw, 3.15rem);
+  line-height: 1.18;
+}
+
+.vks-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: rgba(34, 34, 34, 0.72);
+  color: var(--vks-gold);
+  border: 1px solid rgba(255, 215, 0, 0.45);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.vks-hero-card {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 215, 0, 0.35);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+}
+
+/* Page Header Banner */
+.vks-page-banner {
+  background-color: var(--vks-charcoal);
+  background-image: linear-gradient(135deg, var(--vks-charcoal) 0%, #3E0B0B 60%, var(--vks-maroon) 100%);
+  color: var(--vks-white);
+  padding: 40px 0;
+}
+
+.vks-page-banner h1 {
+  color: var(--vks-white);
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+}
+
+.vks-page-banner .vks-kicker {
+  color: var(--vks-gold);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Cards & Sections (8px spacing rhythm) */
+.vks-section {
+  padding: 48px 0;
+}
+
+@media (min-width: 992px) {
+  .vks-section {
+    padding: 64px 0;
+  }
+}
+
+.vks-section-title {
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  margin-bottom: 8px;
+}
+
+.vks-divider {
+  width: 64px;
+  height: 3px;
+  background-color: var(--vks-maroon);
+  margin-bottom: 16px;
+  border-radius: 2px;
+}
+
+.vks-card {
+  background-color: var(--vks-white);
+  border: 1px solid var(--vks-border);
+  border-radius: var(--vks-radius);
+  box-shadow: var(--vks-shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  overflow: hidden;
+}
+
+.vks-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--vks-shadow-hover);
+}
+
+.vks-dish-img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 10 / 7;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+}
+
+/* Veg / Non-Veg indicator */
+.vks-diet-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+.vks-diet-veg {
+  background-color: #E8F5E9;
+  color: #1B5E20;
+  border: 1px solid #A5D6A7;
+}
+
+.vks-diet-nonveg {
+  background-color: #FFEBEE;
+  color: #8E0000;
+  border: 1px solid #EF9A9A;
+}
+
+/* Dark feature band for gold accents */
+.vks-dark-band {
+  background-color: var(--vks-charcoal);
+  color: #F5F5F5;
+  padding: 48px 0;
+}
+
+.vks-dark-band h2,
+.vks-dark-band h3 {
+  color: var(--vks-white);
+}
+
+.vks-gold-text {
+  color: var(--vks-gold);
+}
+
+/* Accordion (FAQ) */
+.accordion-button {
+  min-height: 52px;
+  font-weight: 600;
+  color: var(--vks-charcoal);
+}
+
+.accordion-button:not(.collapsed) {
+  background-color: var(--vks-maroon-soft);
+  color: var(--vks-maroon);
+  box-shadow: none;
+}
+
+/* Footer */
+.vks-footer {
+  background-color: var(--vks-charcoal);
+  color: #E0E0E0;
+  padding-top: 48px;
+  padding-bottom: 24px;
+}
+
+.vks-footer h5 {
+  color: var(--vks-gold);
+  font-size: 1.05rem;
+  margin-bottom: 16px;
+}
+
+.vks-footer a {
+  color: #E0E0E0;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+}
+
+.vks-footer a:hover {
+  color: var(--vks-gold);
+}
+
+.vks-social-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--vks-gold) !important;
+  transition: background-color 0.15s ease;
+}
+
+.vks-social-btn:hover {
+  background-color: var(--vks-maroon);
+}
+
+/* Floating WhatsApp Button */
+.vks-floating-wa {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1040;
+  background-color: var(--vks-whatsapp);
+  color: var(--vks-whatsapp-text);
+  border-radius: 999px;
+  min-width: 52px;
+  min-height: 52px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.vks-floating-wa:hover,
+.vks-floating-wa:focus {
+  transform: translateY(-2px);
+  background-color: #1EBE5D;
+  color: var(--vks-whatsapp-text);
+}
+
+@media (max-width: 575.98px) {
+  .vks-floating-wa .wa-label {
+    display: none;
+  }
+  .vks-floating-wa {
+    width: 56px;
+    height: 56px;
+    padding: 0;
+  }
+}
+
+.vks-map-frame {
+  border: 0;
+  width: 100%;
+  min-height: 320px;
+  border-radius: var(--vks-radius);
+}
+
+/* Menu Page Filters, Steppers & Sticky Selected Bar */
+.vks-tap-input {
+  min-height: 44px;
+}
+
+.vks-filter-btn,
+.vks-cat-btn {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--vks-border);
+  background-color: var(--vks-white);
+  color: var(--vks-charcoal);
+  font-weight: 500;
+  font-size: 0.88rem;
+}
+
+.vks-filter-btn:hover,
+.vks-cat-btn:hover {
+  border-color: var(--vks-maroon);
+  color: var(--vks-maroon);
+}
+
+.vks-filter-btn.active,
+.vks-cat-btn.active {
+  background-color: var(--vks-maroon);
+  border-color: var(--vks-maroon);
+  color: var(--vks-white);
+}
+
+.vks-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--vks-border);
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: var(--vks-white);
+}
+
+.vks-step-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: var(--vks-maroon-soft);
+  color: var(--vks-maroon);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vks-step-btn:hover,
+.vks-step-btn:focus {
+  background-color: var(--vks-maroon);
+  color: var(--vks-white);
+}
+
+.vks-step-input {
+  width: 60px;
+  min-height: 44px;
+  text-align: center;
+  border: 0;
+  border-left: 1px solid var(--vks-border);
+  border-right: 1px solid var(--vks-border);
+  border-radius: 0;
+  padding: 4px;
+  font-weight: 600;
+  -moz-appearance: textfield;
+}
+
+.vks-step-input::-webkit-outer-spin-button,
+.vks-step-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.vks-summary-sidebar {
+  position: sticky;
+  top: 88px;
+}
+
+.vks-selected-list {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.vks-selected-list-mobile {
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.vks-remove-item-btn {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vks-mobile-sticky-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1035;
+  background-color: var(--vks-white);
+  border-top: 2px solid var(--vks-maroon);
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* Keep floating WhatsApp clear of mobile sticky Selected Items bar on /menu */
+@media (max-width: 991.98px) {
+  body.page-menu {
+    padding-bottom: 168px;
+  }
+
+  body.page-menu .vks-floating-wa {
+    bottom: 108px;
+  }
+}
+
+.vks-hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.vks-gallery-trigger {
+  cursor: pointer;
+}
+
+.vks-gallery-trigger:focus-visible {
+  outline: 3px solid var(--vks-maroon);
+  outline-offset: 2px;
+}
+
+.vks-star-rating {
+  color: #B87400;
+}

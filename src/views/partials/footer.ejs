@@ -1,0 +1,101 @@
+<footer class="vks-footer mt-auto">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-12 col-md-6 col-lg-4">
+        <h5 class="font-display"><%= siteSettings.site_title %></h5>
+        <p class="small mb-2 vks-gold-text"><%= siteSettings.tagline %></p>
+        <p class="small mb-3">
+          Trusted wedding, corporate, and family event caterers in Coimbatore, Tamil Nadu.
+          Authentic South Indian &amp; Kongu flavours served with warmth and hygiene.
+        </p>
+        <div class="d-flex gap-2">
+          <% if (socialLinks.whatsapp) { %>
+            <a class="vks-social-btn" href="<%= whatsappUrl %>" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+              <i class="bi bi-whatsapp" aria-hidden="true"></i>
+            </a>
+          <% } %>
+          <% if (socialLinks.instagram) { %>
+            <a class="vks-social-btn" href="<%= socialLinks.instagram %>" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+              <i class="bi bi-instagram" aria-hidden="true"></i>
+            </a>
+          <% } %>
+          <% if (socialLinks.facebook) { %>
+            <a class="vks-social-btn" href="<%= socialLinks.facebook %>" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+              <i class="bi bi-facebook" aria-hidden="true"></i>
+            </a>
+          <% } %>
+          <% if (socialLinks.youtube) { %>
+            <a class="vks-social-btn" href="<%= socialLinks.youtube %>" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
+              <i class="bi bi-youtube" aria-hidden="true"></i>
+            </a>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-3 col-lg-2">
+        <h5>Explore</h5>
+        <ul class="list-unstyled small mb-0">
+          <li><a href="/">Home</a></li>
+          <li><a href="/about">About Us</a></li>
+          <li><a href="/services">Services</a></li>
+          <li><a href="/menu">Browse Menu</a></li>
+          <li><a href="/packages">Packages</a></li>
+        </ul>
+      </div>
+
+      <div class="col-6 col-md-3 col-lg-2">
+        <h5>Support</h5>
+        <ul class="list-unstyled small mb-0">
+          <li><a href="/gallery">Gallery</a></li>
+          <li><a href="/reviews">Reviews</a></li>
+          <li><a href="/faq">FAQ</a></li>
+          <li><a href="/quote">Get a Quote</a></li>
+          <li><a href="/contact">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <h5>Reach Us — Coimbatore</h5>
+        <ul class="list-unstyled small mb-0">
+          <li class="mb-2">
+            <i class="bi bi-geo-alt-fill vks-gold-text me-2" aria-hidden="true"></i>
+            <span><%= siteSettings.address %></span>
+          </li>
+          <li class="mb-2">
+            <i class="bi bi-telephone-fill vks-gold-text me-2" aria-hidden="true"></i>
+            <a href="tel:<%= siteSettings.phone.replace(/\s+/g, '') %>"><%= siteSettings.phone %></a>
+          </li>
+          <li class="mb-2">
+            <i class="bi bi-envelope-fill vks-gold-text me-2" aria-hidden="true"></i>
+            <a href="mailto:<%= siteSettings.email %>"><%= siteSettings.email %></a>
+          </li>
+          <li>
+            <i class="bi bi-clock-fill vks-gold-text me-2" aria-hidden="true"></i>
+            <span><%= siteSettings.hours %></span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <hr class="border-secondary my-4">
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small">
+      <p class="mb-0">&copy; <%= currentYear %> <%= siteSettings.site_title %>, Coimbatore. All rights reserved.</p>
+      <div class="d-flex gap-3">
+        <a href="/privacy-policy">Privacy Policy</a>
+        <a href="/terms">Terms &amp; Conditions</a>
+        <a href="/sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<%- include('./floating-whatsapp') %>
+
+<script src="/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
+<script src="/js/main.js" defer></script>
+<% if (typeof pageScript !== 'undefined' && pageScript) { %>
+<script src="<%= pageScript %>" defer></script>
+<% } %>
+</body>
+</html>

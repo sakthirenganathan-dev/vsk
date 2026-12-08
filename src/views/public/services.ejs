@@ -1,0 +1,48 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<main>
+  <section class="vks-page-banner">
+    <div class="container">
+      <div class="vks-kicker mb-2">What We Offer</div>
+      <h1 class="fw-bold mb-2">Catering Services</h1>
+      <p class="mb-0 text-light opacity-75">Complete end-to-end food &amp; hospitality solutions across Coimbatore.</p>
+    </div>
+  </section>
+
+  <section class="vks-section">
+    <div class="container">
+      <div class="row g-4">
+        <% services.forEach((svc) => { %>
+          <div class="col-12 col-md-6">
+            <article class="vks-card h-100 p-4 d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-danger bg-opacity-10 text-danger" style="width:52px;height:52px;">
+                  <i class="bi <%= svc.icon %> fs-3" aria-hidden="true"></i>
+                </span>
+                <span class="badge bg-dark text-warning px-3 py-2"><%= svc.badge %></span>
+              </div>
+              <h2 class="h4 fw-bold mb-2"><%= svc.title %></h2>
+              <p class="text-muted small mb-3"><%= svc.summary %></p>
+              <ul class="list-unstyled small flex-grow-1 mb-4">
+                <% svc.highlights.forEach((point) => { %>
+                  <li class="mb-2">
+                    <i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i><%= point %>
+                  </li>
+                <% }); %>
+              </ul>
+              <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+                <a href="/menu" class="btn btn-vks-outline flex-grow-1">Select Dishes</a>
+                <a href="<%= svc.waHref %>" target="_blank" rel="noopener noreferrer" class="btn btn-vks-whatsapp flex-grow-1">
+                  <i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp Enquiry
+                </a>
+              </div>
+            </article>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>

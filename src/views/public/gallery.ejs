@@ -1,0 +1,91 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<main>
+  <section class="vks-page-banner">
+    <div class="container">
+      <div class="vks-kicker mb-2">Events &amp; Presentations</div>
+      <h1 class="fw-bold mb-2">Event Gallery</h1>
+      <p class="mb-0 text-light opacity-75">Highlights from Coimbatore weddings, corporate buffets, and signature culinary spreads.</p>
+    </div>
+  </section>
+
+  <section class="vks-section">
+    <div class="container">
+      <!-- Category Filter -->
+      <div class="d-flex flex-wrap gap-2 mb-4" role="group" aria-label="Gallery category filter">
+        <button type="button" class="btn vks-cat-btn active" data-gallery-cat="all">All Photos</button>
+        <% categories.forEach((cat) => { %>
+          <button type="button" class="btn vks-cat-btn" data-gallery-cat="<%= cat %>"><%= cat %></button>
+        <% }); %>
+      </div>
+
+      <% if (images && images.length > 0) { %>
+        <div class="row g-4" id="galleryGrid">
+          <% images.forEach((img, idx) => { %>
+            <div class="col-12 col-sm-6 col-lg-4 gallery-item-col" data-category="<%= img.category %>">
+              <button
+                type="button"
+                class="vks-card vks-gallery-trigger w-100 text-start p-0 border-0"
+                data-gallery-index="<%= idx %>"
+                data-img-src="<%= img.image %>"
+                data-img-caption="<%= img.caption || 'VKS Catering Event' %>"
+                data-img-category="<%= img.category %>"
+                aria-label="View photo: <%= img.caption || img.category %>"
+              >
+                <img
+                  src="<%= img.image %>"
+                  alt="<%= img.caption || `${img.category} catering setup by VKS Catering` %>"
+                  class="vks-dish-img"
+                  loading="lazy"
+                  width="800"
+                  height="560"
+                >
+                <div class="p-3 d-flex justify-content-between align-items-center gap-2 bg-white">
+                  <div class="min-w-0">
+                    <div class="fw-semibold small text-dark text-truncate"><%= img.caption || 'VKS Catering Event' %></div>
+                    <span class="badge bg-light text-dark border mt-1"><%= img.category %></span>
+                  </div>
+                  <span class="text-danger fs-5 flex-shrink-0" aria-hidden="true"><i class="bi bi-arrows-fullscreen"></i></span>
+                </div>
+              </button>
+            </div>
+          <% }); %>
+        </div>
+      <% } else { %>
+        <div class="vks-card p-5 text-center">
+          <p class="text-muted mb-0">Gallery photos will appear here soon.</p>
+        </div>
+      <% } %>
+    </div>
+  </section>
+</main>
+
+<!-- Keyboard-Accessible Lightbox Modal -->
+<div class="modal fade" id="galleryLightboxModal" tabindex="-1" aria-labelledby="lightboxCaption" aria-modal="true" role="dialog">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content bg-dark text-white border-secondary">
+      <div class="modal-header border-secondary">
+        <div>
+          <span class="badge bg-warning text-dark me-2" id="lightboxCategory">Category</span>
+          <span class="small text-light opacity-75" id="lightboxCounter">1 / 1</span>
+        </div>
+        <button type="button" class="btn-close btn-close-white" style="min-width:44px;min-height:44px;" data-bs-dismiss="modal" aria-label="Close lightbox"></button>
+      </div>
+      <div class="modal-body p-2 p-md-3 text-center">
+        <img id="lightboxImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="VKS Catering gallery preview" class="img-fluid rounded d-none" style="max-height:70vh;width:auto;">
+        <p id="lightboxCaption" class="mt-3 mb-0 small text-light"></p>
+      </div>
+      <div class="modal-footer border-secondary justify-content-between">
+        <button type="button" id="lightboxPrevBtn" class="btn btn-outline-light" style="min-width:100px;min-height:44px;" aria-label="Previous photo">
+          <i class="bi bi-chevron-left" aria-hidden="true"></i> Prev
+        </button>
+        <button type="button" id="lightboxNextBtn" class="btn btn-outline-light" style="min-width:100px;min-height:44px;" aria-label="Next photo">
+          Next <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer', { pageScript: '/js/gallery.js' }) %>

@@ -1,0 +1,97 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<main>
+  <section class="vks-page-banner">
+    <div class="container">
+      <div class="vks-kicker mb-2">Get In Touch</div>
+      <h1 class="fw-bold mb-2">Contact <%= siteSettings.site_title %></h1>
+      <p class="mb-0 text-light opacity-75">We are ready to help plan your upcoming event menu in Coimbatore.</p>
+    </div>
+  </section>
+
+  <section class="vks-section">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-12 col-lg-5">
+          <div class="vks-card p-4 h-100">
+            <h2 class="h4 fw-bold mb-3">Coimbatore Kitchen &amp; Office</h2>
+            <div class="vks-divider"></div>
+
+            <div class="d-flex gap-3 mb-3">
+              <i class="bi bi-geo-alt-fill text-danger fs-5" aria-hidden="true"></i>
+              <div>
+                <div class="fw-semibold small">Address</div>
+                <p class="small text-muted mb-0"><%= siteSettings.address %></p>
+              </div>
+            </div>
+
+            <div class="d-flex gap-3 mb-3">
+              <i class="bi bi-telephone-fill text-danger fs-5" aria-hidden="true"></i>
+              <div>
+                <div class="fw-semibold small">Phone</div>
+                <a class="small text-decoration-none text-dark" href="tel:<%= siteSettings.phone.replace(/\s+/g, '') %>"><%= siteSettings.phone %></a>
+              </div>
+            </div>
+
+            <div class="d-flex gap-3 mb-3">
+              <i class="bi bi-envelope-fill text-danger fs-5" aria-hidden="true"></i>
+              <div>
+                <div class="fw-semibold small">Email</div>
+                <a class="small text-decoration-none text-dark" href="mailto:<%= siteSettings.email %>"><%= siteSettings.email %></a>
+              </div>
+            </div>
+
+            <div class="d-flex gap-3 mb-4">
+              <i class="bi bi-clock-fill text-danger fs-5" aria-hidden="true"></i>
+              <div>
+                <div class="fw-semibold small">Business Hours</div>
+                <p class="small text-muted mb-0"><%= siteSettings.hours %></p>
+              </div>
+            </div>
+
+            <div class="d-grid gap-2 mb-4">
+              <a href="<%= whatsappUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn-vks-whatsapp">
+                <i class="bi bi-whatsapp" aria-hidden="true"></i> Message Us on WhatsApp
+              </a>
+              <a href="/quote" class="btn btn-vks-primary">Request Custom Quote</a>
+            </div>
+
+            <div>
+              <div class="fw-semibold small mb-2">Connect With Us</div>
+              <div class="d-flex gap-2">
+                <% if (socialLinks.instagram) { %>
+                  <a class="btn btn-sm btn-outline-dark d-inline-flex align-items-center justify-content-center" style="min-width:44px;min-height:44px;" href="<%= socialLinks.instagram %>" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                <% } %>
+                <% if (socialLinks.facebook) { %>
+                  <a class="btn btn-sm btn-outline-dark d-inline-flex align-items-center justify-content-center" style="min-width:44px;min-height:44px;" href="<%= socialLinks.facebook %>" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                <% } %>
+                <% if (socialLinks.youtube) { %>
+                  <a class="btn btn-sm btn-outline-dark d-inline-flex align-items-center justify-content-center" style="min-width:44px;min-height:44px;" href="<%= socialLinks.youtube %>" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+                <% } %>
+                <% if (socialLinks.google_map) { %>
+                  <a class="btn btn-sm btn-outline-dark d-inline-flex align-items-center justify-content-center" style="min-width:44px;min-height:44px;" href="<%= socialLinks.google_map %>" target="_blank" rel="noopener noreferrer" aria-label="Google Maps"><i class="bi bi-map"></i></a>
+                <% } %>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-7">
+          <div class="vks-card p-3 h-100">
+            <iframe
+              title="VKS Catering Coimbatore Location Map"
+              class="vks-map-frame h-100"
+              src="<%= siteSettings.map_embed %>"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen
+            ></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>

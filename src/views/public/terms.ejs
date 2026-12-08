@@ -1,0 +1,43 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<main>
+  <section class="vks-page-banner">
+    <div class="container">
+      <div class="vks-kicker mb-2">Legal</div>
+      <h1 class="fw-bold mb-2">Terms &amp; Conditions</h1>
+      <p class="mb-0 text-light opacity-75">Booking guidelines for <%= siteSettings.site_title %>, Coimbatore.</p>
+    </div>
+  </section>
+
+  <section class="vks-section">
+    <div class="container" style="max-width: 860px;">
+      <div class="vks-card p-4 p-lg-5">
+        <h2 class="h4 fw-bold mb-3">1. Estimated Pricing</h2>
+        <p class="text-muted small mb-4">
+          All dish prices, package rates, and menu totals displayed on this website are <strong>approximate estimates</strong>
+          and exclude applicable GST, venue transportation, serving staff charges (if applicable), and special live-counter rentals.
+          A formal final quotation is shared via WhatsApp or email once menu items, guest count, and Coimbatore/outstation venue details are finalised.
+        </p>
+
+        <h2 class="h4 fw-bold mb-3">2. Booking Confirmation &amp; Advance</h2>
+        <p class="text-muted small mb-4">
+          Submitting an enquiry does not automatically reserve an event date. An event booking is confirmed only upon written
+          confirmation from <%= siteSettings.site_title %> and receipt of the agreed advance payment offline.
+        </p>
+
+        <h2 class="h4 fw-bold mb-3">3. Guest Count Revisions</h2>
+        <p class="text-muted small mb-4">
+          Final guaranteed guest counts must be confirmed at least 48 hours prior to the event date (72 hours for large weddings above 300 guests).
+        </p>
+
+        <h2 class="h4 fw-bold mb-3">4. Cancellations &amp; Rescheduling</h2>
+        <p class="text-muted small mb-0">
+          Please notify us as early as possible for any date change or cancellation. Advance refund or adjustment terms depend on notice period and raw material procurement status, as detailed in your confirmed event quotation.
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,237 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<main>
+  <!-- Hero Section -->
+  <section class="vks-hero">
+    <div class="container">
+      <div class="row align-items-center g-4 g-lg-5">
+        <div class="col-12 col-lg-7">
+          <div class="vks-hero-badge mb-3">
+            <i class="bi bi-award-fill" aria-hidden="true"></i>
+            <span>Coimbatore's Trusted Event Caterer</span>
+          </div>
+          <h1 class="fw-bold mb-3"><%= siteSettings.tagline %></h1>
+          <p class="lead text-light opacity-90 mb-4">
+            From grand Kongu banana-leaf wedding feasts to punctual corporate lunches across Coimbatore,
+            VKS Catering crafts fresh, hygienic, unforgettable spreads for every occasion.
+          </p>
+          <div class="d-flex flex-wrap gap-3">
+            <a href="/menu" class="btn btn-vks-gold">
+              <i class="bi bi-journal-text" aria-hidden="true"></i>
+              Browse Full Menu
+            </a>
+            <a href="<%= whatsappUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn-vks-whatsapp">
+              <i class="bi bi-whatsapp" aria-hidden="true"></i>
+              Enquire on WhatsApp
+            </a>
+          </div>
+          <div class="row g-3 mt-4 pt-2 border-top border-light border-opacity-25">
+            <div class="col-4">
+              <div class="h4 fw-bold vks-gold-text mb-0 font-display">100%</div>
+              <div class="small text-light opacity-75">Separate Veg &amp; Non-Veg Kitchens</div>
+            </div>
+            <div class="col-4">
+              <div class="h4 fw-bold vks-gold-text mb-0 font-display">40–2000+</div>
+              <div class="small text-light opacity-75">Flexible Guest Capacity</div>
+            </div>
+            <div class="col-4">
+              <div class="h4 fw-bold vks-gold-text mb-0 font-display">RS Puram</div>
+              <div class="small text-light opacity-75">Serving All Coimbatore</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-5">
+          <div class="vks-hero-card bg-dark">
+            <img
+              src="/images/hero-feast.webp"
+              alt="Traditional VKS Catering feast spread in Coimbatore"
+              class="img-fluid w-100"
+              width="1200"
+              height="800"
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Highlight -->
+  <section class="vks-section">
+    <div class="container">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+        <div>
+          <h2 class="vks-section-title">Catering Services</h2>
+          <div class="vks-divider"></div>
+          <p class="text-muted mb-0">Tailored menus and warm hospitality for every milestone in Coimbatore.</p>
+        </div>
+        <a href="/services" class="btn btn-vks-outline">View All Services</a>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-12 col-md-6 col-lg-3">
+          <article class="vks-card h-100 p-4">
+            <div class="fs-2 text-danger mb-3"><i class="bi bi-hearts" aria-hidden="true"></i></div>
+            <h3 class="h5 fw-bold mb-2">Wedding Feasts</h3>
+            <p class="small text-muted mb-0">Muhurtham breakfast, banana-leaf sadhya, and grand evening reception buffets.</p>
+          </article>
+        </div>
+        <div class="col-12 col-md-6 col-lg-3">
+          <article class="vks-card h-100 p-4">
+            <div class="fs-2 text-danger mb-3"><i class="bi bi-cake2" aria-hidden="true"></i></div>
+            <h3 class="h5 fw-bold mb-2">Birthday &amp; Parties</h3>
+            <p class="small text-muted mb-0">Crowd-pleasing starters, live counters, and family combos from 40 guests upward.</p>
+          </article>
+        </div>
+        <div class="col-12 col-md-6 col-lg-3">
+          <article class="vks-card h-100 p-4">
+            <div class="fs-2 text-danger mb-3"><i class="bi bi-briefcase" aria-hidden="true"></i></div>
+            <h3 class="h5 fw-bold mb-2">Corporate Events</h3>
+            <p class="small text-muted mb-0">On-time executive lunch buffets and meal boxes for offices and conferences.</p>
+          </article>
+        </div>
+        <div class="col-12 col-md-6 col-lg-3">
+          <article class="vks-card h-100 p-4">
+            <div class="fs-2 text-danger mb-3"><i class="bi bi-tree" aria-hidden="true"></i></div>
+            <h3 class="h5 fw-bold mb-2">Outdoor Functions</h3>
+            <p class="small text-muted mb-0">Full mobile kitchen and hot chafing setup for farmhouses, lawns, and festivals.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Signature Dishes (from DB) -->
+  <section class="vks-section bg-white border-top border-bottom">
+    <div class="container">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+        <div>
+          <h2 class="vks-section-title">Popular Menu Highlights</h2>
+          <div class="vks-divider"></div>
+          <p class="text-muted mb-0">Estimated dish rates per plate/serving (excludes GST and transport).</p>
+        </div>
+        <a href="/menu" class="btn btn-vks-primary">Customize Your Menu</a>
+      </div>
+
+      <div class="row g-4">
+        <% featuredItems.forEach((item) => { %>
+          <div class="col-12 col-md-6 col-lg-4">
+            <article class="vks-card h-100 d-flex flex-column">
+              <img
+                src="<%= item.image || '/images/dish-veg-meals.webp' %>"
+                alt="<%= item.name %>"
+                class="vks-dish-img"
+                loading="lazy"
+                width="600"
+                height="420"
+              >
+              <div class="p-4 d-flex flex-column flex-grow-1">
+                <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                  <span class="badge bg-light text-dark border"><%= item.category_name %></span>
+                  <span class="vks-diet-badge <%= item.is_veg ? 'vks-diet-veg' : 'vks-diet-nonveg' %>">
+                    <i class="bi bi-circle-fill" style="font-size:0.55rem;" aria-hidden="true"></i>
+                    <%= item.is_veg ? 'Veg' : 'Non-Veg' %>
+                  </span>
+                </div>
+                <h3 class="h5 fw-bold mb-2"><%= item.name %></h3>
+                <p class="small text-muted flex-grow-1 mb-3"><%= item.description %></p>
+                <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                  <span class="fw-bold fs-5 text-danger">₹<%= Number(item.price).toFixed(0) %> <small class="text-muted fw-normal fs-6">est.</small></span>
+                  <a href="/menu" class="btn btn-sm btn-vks-outline">Select in Menu</a>
+                </div>
+              </div>
+            </article>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <!-- Popular Packages (from DB) -->
+  <section class="vks-section">
+    <div class="container">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+        <div>
+          <h2 class="vks-section-title">Curated Event Packages</h2>
+          <div class="vks-divider"></div>
+          <p class="text-muted mb-0">Flexible per-head packages customizable for your guest count and venue.</p>
+        </div>
+        <a href="/packages" class="btn btn-vks-outline">Compare Packages</a>
+      </div>
+
+      <div class="row g-4">
+        <% packages.forEach((pkg) => { %>
+          <div class="col-12 col-md-6 col-lg-4">
+            <article class="vks-card h-100 d-flex flex-column">
+              <img
+                src="<%= pkg.image || '/images/pkg-wedding.webp' %>"
+                alt="<%= pkg.name %>"
+                class="vks-dish-img"
+                loading="lazy"
+                width="720"
+                height="480"
+              >
+              <div class="p-4 d-flex flex-column flex-grow-1">
+                <h3 class="h5 fw-bold mb-2"><%= pkg.name %></h3>
+                <p class="small text-muted mb-3"><%= pkg.description %></p>
+                <div class="bg-light rounded p-3 mb-3">
+                  <div class="small text-muted">Estimated Rate</div>
+                  <div class="h4 fw-bold text-danger mb-0">₹<%= Number(pkg.price_per_head).toFixed(0) %> <span class="fs-6 fw-normal text-muted">/ guest (min <%= pkg.min_guests %>)</span></div>
+                </div>
+                <a href="/quote" class="btn btn-vks-primary mt-auto">Request Package Quote</a>
+              </div>
+            </article>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <!-- Customer Reviews (from DB) -->
+  <section class="vks-dark-band">
+    <div class="container">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+        <div>
+          <h2 class="vks-section-title">What Coimbatore Families Say</h2>
+          <p class="text-light opacity-75 mb-0">Verified feedback from recent weddings, housewarmings, and corporate events.</p>
+        </div>
+        <a href="/reviews" class="btn btn-vks-gold">Read All Reviews</a>
+      </div>
+
+      <div class="row g-4">
+        <% reviews.forEach((rev) => { %>
+          <div class="col-12 col-md-4">
+            <article class="bg-dark border border-secondary rounded-3 p-4 h-100 d-flex flex-column">
+              <div class="vks-gold-text mb-2" aria-label="<%= rev.rating %> out of 5 stars">
+                <% for (let i = 0; i < rev.rating; i++) { %><i class="bi bi-star-fill me-1" aria-hidden="true"></i><% } %>
+              </div>
+              <p class="small text-light flex-grow-1 mb-3">"<%= rev.review %>"</p>
+              <div class="fw-semibold vks-gold-text small">&mdash; <%= rev.customer_name %></div>
+            </article>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="vks-section">
+    <div class="container">
+      <div class="vks-card p-4 p-lg-5 text-center bg-white">
+        <h2 class="vks-section-title mb-2">Planning an Upcoming Celebration?</h2>
+        <p class="text-muted mx-auto mb-4" style="max-width: 620px;">
+          Pick your favourite dishes or tell us your event date and guest count. Every enquiry is recorded and confirmed directly with our Coimbatore kitchen team on WhatsApp.
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+          <a href="/menu" class="btn btn-vks-primary">Build Menu Enquiry</a>
+          <a href="<%= whatsappUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn-vks-whatsapp">
+            <i class="bi bi-whatsapp" aria-hidden="true"></i> Chat on WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,52 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<main>
+  <section class="vks-page-banner">
+    <div class="container">
+      <div class="vks-kicker mb-2">Legal</div>
+      <h1 class="fw-bold mb-2">Privacy Policy</h1>
+      <p class="mb-0 text-light opacity-75">Effective December 2026 &bull; <%= siteSettings.site_title %></p>
+    </div>
+  </section>
+
+  <section class="vks-section">
+    <div class="container" style="max-width: 860px;">
+      <div class="vks-card p-4 p-lg-5">
+        <h2 class="h4 fw-bold mb-3">1. Information We Collect</h2>
+        <p class="text-muted small mb-4">
+          When you submit a catering enquiry, quote request, or customer review on <strong><%= siteSettings.site_title %></strong>,
+          we collect only the details necessary to prepare your quotation and coordinate your event — such as your name,
+          phone number, optional email address, event type, event date, venue location, guest count, and selected dishes.
+        </p>
+
+        <h2 class="h4 fw-bold mb-3">2. How We Use Your Information</h2>
+        <p class="text-muted small mb-4">
+          Your enquiry details are stored securely in our booking database before redirecting you to WhatsApp so our
+          kitchen and event coordinators can respond accurately, prepare an itemised quotation, and follow up on your booking.
+          We never sell, rent, or trade customer contact details to third parties.
+        </p>
+
+        <h2 class="h4 fw-bold mb-3">3. No Online Payments</h2>
+        <p class="text-muted small mb-4">
+          This website does not process online card, UPI, or net-banking payments and does not store payment credentials.
+        </p>
+
+        <h2 class="h4 fw-bold mb-3">4. Cookies &amp; Security</h2>
+        <p class="text-muted small mb-4">
+          We use essential HTTP-only security session cookies solely for CSRF form protection and administrative access.
+          All form submissions are validated and stored using parameterised database queries.
+        </p>
+
+        <h2 class="h4 fw-bold mb-3">5. Contact for Privacy Requests</h2>
+        <p class="text-muted small mb-0">
+          To update or delete your stored enquiry details, please contact us at
+          <a href="mailto:<%= siteSettings.email %>"><%= siteSettings.email %></a> or call
+          <a href="tel:<%= siteSettings.phone.replace(/\s+/g, '') %>"><%= siteSettings.phone %></a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>

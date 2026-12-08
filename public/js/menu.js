@@ -1,0 +1,427 @@
+'use strict';
+
+document.addEventListener('DOMContentLoaded', () => {
+  const STORAGE_KEY = 'vks_menu_selection_v1';
+  const MAX_QTY = 9999;
+
+  const menuCols = Array.from(document.querySelectorAll('.menu-item-col'));
+  const searchInput = document.getElementById('menuSearchInput');
+  const dietBtns = Array.from(document.querySelectorAll('[data-diet-filter]'));
+  const catBtns = Array.from(document.querySelectorAll('[data-cat-filter]'));
+  const resultCountEl = document.getElementById('menuResultCount');
+  const emptyStateEl = document.getElementById('menuEmptyState');
+  const resetFiltersBtn = document.getElementById('resetMenuFiltersBtn');
+
+  const desktopListEl = document.getElementById('desktopSelectedList');
+  const desktopCountEl = document.getElementById('desktopSummaryCount');
+  const desktopTotalEl = document.getElementById('desktopEstimatedTotal');
+
+  const mobileListEl = document.getElementById('mobileSelectedList');
+  const mobileCountEl = document.getElementById('mobileSummaryCount');
+  const mobileTotalEl = document.getElementById('mobileEstimatedTotal');
+
+  const clearBtns = Array.from(document.querySelectorAll('.clear-selection-btn'));
+  const openModalBtns = Array.from(document.querySelectorAll('.open-enquiry-modal-btn'));
+
+  const enquiryModalEl = document.getElementById('enquiryModal');
+  const successModalEl = document.getElementById('enquirySuccessModal');
+  const enquiryForm = document.getElementById('menuEnquiryForm');
+  const formAlertEl = document.getElementById('enquiryFormAlert');
+  const submitBtn = document.getElementById('submitEnquiryBtn');
+  const submitLabel = document.getElementById('submitEnquiryLabel');
+
+  const modalSummaryItemsEl = document.getElementById('modalSummaryItems');
+  const modalSummaryTotalEl = document.getElementById('modalSummaryTotal');
+  const successEnquiryIdEl = document.getElementById('successEnquiryId');
+  const successTotalEl = document.getElementById('successEstimatedTotal');
+  const successWaLinkEl = document.getElementById('successWhatsAppLink');
+  const popupNoticeEl = document.getElementById('popupFallbackNotice');
+
+  // Build catalog map from rendered DOM items
+  const catalog = new Map();
+  menuCols.forEach((col) => {
+    const id = Number(col.dataset.itemId);
+    catalog.set(id, {
+      id,
+      name: col.dataset.name,
+      price: Number(col.dataset.price),
+      category: col.dataset.category,
+      veg: col.dataset.veg,
+      search: col.dataset.search
+    });
+  });
+
+  // Selection map: itemId -> quantity (1..9999)
+  let selection = new Map();
+  let activeCategory = 'all';
+  let activeDiet = 'all';
+
+  function formatInr(amount) {
+    return '₹' + Number(amount).toLocaleString('en-IN', {
+      maximumFractionDigits: 2,
+      minimumFractionDigits: Number(amount) % 1 === 0 ? 0 : 2
+    });
+  }
+
+  function clampQty(val) {
+    const parsed = parseInt(String(val), 10);
+    if (Number.isNaN(parsed) || parsed <= 0) return 0;
+    return Math.min(parsed, MAX_QTY);
+  }
+
+  function saveSelection() {
+    try {
+      if (selection.size === 0) {
+        window.sessionStorage.removeItem(STORAGE_KEY);
+        return;
+      }
+      const obj = {};
+      selection.forEach((qty, id) => {
+        if (qty > 0) obj[id] = qty;
+      });
+      window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+    } catch (_) {
+      // Ignore sessionStorage restrictions
+    }
+  }
+
+  function loadSelection() {
+    try {
+      const raw = window.sessionStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return;
+      Object.entries(parsed).forEach(([k, v]) => {
+        const id = Number(k);
+        const qty = clampQty(v);
+        if (catalog.has(id) && qty > 0) {
+          selection.set(id, qty);
+        }
+      });
+    } catch (_) {
+      // Ignore malformed storage
+    }
+  }
+
+  function syncStepperInputs() {
+    document.querySelectorAll('.step-qty').forEach((input) => {
+      const id = Number(input.dataset.itemId);
+      const qty = selection.get(id) || 0;
+      if (document.activeElement !== input || input.value === '') {
+        input.value = String(qty);
+      } else {
+        input.value = String(qty);
+      }
+    });
+  }
+
+  function buildSelectedItemRow(item, qty) {
+    const row = document.createElement('div');
+    row.className = 'd-flex align-items-center justify-content-between gap-2 py-2 border-bottom';
+
+    const info = document.createElement('div');
+    info.className = 'min-w-0 flex-grow-1';
+
+    const title = document.createElement('div');
+    title.className = 'fw-semibold small text-truncate';
+    title.textContent = item.name;
+
+    const meta = document.createElement('div');
+    meta.className = 'text-muted';
+    meta.style.fontSize = '0.78rem';
+    meta.textContent = `${qty} × ${formatInr(item.price)} = ${formatInr(item.price * qty)}`;
+
+    info.appendChild(title);
+    info.appendChild(meta);
+
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'btn btn-sm btn-outline-danger vks-remove-item-btn flex-shrink-0';
+    removeBtn.setAttribute('aria-label', `Remove ${item.name}`);
+    removeBtn.innerHTML = '<i class="bi bi-x-lg" aria-hidden="true"></i>';
+    removeBtn.addEventListener('click', () => {
+      setItemQty(item.id, 0);
+    });
+
+    row.appendChild(info);
+    row.appendChild(removeBtn);
+    return row;
+  }
+
+  function renderSummary() {
+    let dishCount = 0;
+    let totalPlates = 0;
+    let totalAmount = 0;
+
+    desktopListEl.innerHTML = '';
+    mobileListEl.innerHTML = '';
+
+    selection.forEach((qty, id) => {
+      const item = catalog.get(id);
+      if (!item || qty <= 0) return;
+      dishCount += 1;
+      totalPlates += qty;
+      totalAmount += item.price * qty;
+
+      desktopListEl.appendChild(buildSelectedItemRow(item, qty));
+      mobileListEl.appendChild(buildSelectedItemRow(item, qty));
+    });
+
+    if (dishCount === 0) {
+      desktopListEl.innerHTML = '<p class="small text-muted mb-0">Add dishes using the + button or quantity box to build your enquiry.</p>';
+      mobileListEl.innerHTML = '<p class="small text-muted mb-0">No items selected yet.</p>';
+    }
+
+    const formattedTotal = formatInr(totalAmount);
+    const labelText = `${dishCount} ${dishCount === 1 ? 'dish' : 'dishes'} (${totalPlates} qty)`;
+
+    desktopCountEl.textContent = dishCount === 0 ? '0 items selected' : labelText;
+    desktopTotalEl.textContent = formattedTotal;
+
+    mobileCountEl.textContent = dishCount === 0 ? '0 items' : labelText;
+    mobileTotalEl.textContent = `Est. Total: ${formattedTotal}`;
+
+    modalSummaryItemsEl.textContent = labelText;
+    modalSummaryTotalEl.textContent = formattedTotal;
+
+    clearBtns.forEach((btn) => btn.classList.toggle('d-none', dishCount === 0));
+    openModalBtns.forEach((btn) => { btn.disabled = dishCount === 0; });
+  }
+
+  function setItemQty(id, nextQty) {
+    const clamped = clampQty(nextQty);
+    if (clamped > 0) {
+      selection.set(id, clamped);
+    } else {
+      selection.delete(id);
+    }
+    saveSelection();
+    syncStepperInputs();
+    renderSummary();
+  }
+
+  function applyFilters() {
+    const term = (searchInput.value || '').trim().toLowerCase();
+    let visibleCount = 0;
+
+    menuCols.forEach((col) => {
+      const matchesCat = activeCategory === 'all' || col.dataset.category === activeCategory;
+      const matchesDiet = activeDiet === 'all' || col.dataset.veg === activeDiet;
+      const matchesSearch = !term || (col.dataset.search || '').includes(term);
+
+      const show = matchesCat && matchesDiet && matchesSearch;
+      col.classList.toggle('d-none', !show);
+      if (show) visibleCount += 1;
+    });
+
+    resultCountEl.textContent = `Showing ${visibleCount} of ${menuCols.length} dishes`;
+    emptyStateEl.classList.toggle('d-none', visibleCount > 0);
+  }
+
+  // Event bindings for filters
+  searchInput.addEventListener('input', applyFilters);
+
+  dietBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeDiet = btn.dataset.dietFilter || 'all';
+      dietBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      applyFilters();
+    });
+  });
+
+  catBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeCategory = btn.dataset.catFilter || 'all';
+      catBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      applyFilters();
+    });
+  });
+
+  if (resetFiltersBtn) {
+    resetFiltersBtn.addEventListener('click', () => {
+      activeCategory = 'all';
+      activeDiet = 'all';
+      searchInput.value = '';
+      dietBtns.forEach((b) => b.classList.toggle('active', b.dataset.dietFilter === 'all'));
+      catBtns.forEach((b) => b.classList.toggle('active', b.dataset.catFilter === 'all'));
+      applyFilters();
+    });
+  }
+
+  // Steppers (-, direct typing, +)
+  document.querySelectorAll('.step-dec').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = Number(btn.dataset.itemId);
+      setItemQty(id, (selection.get(id) || 0) - 1);
+    });
+  });
+
+  document.querySelectorAll('.step-inc').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = Number(btn.dataset.itemId);
+      setItemQty(id, (selection.get(id) || 0) + 1);
+    });
+  });
+
+  document.querySelectorAll('.step-qty').forEach((input) => {
+    input.addEventListener('input', () => {
+      const id = Number(input.dataset.itemId);
+      if (input.value === '') {
+        selection.delete(id);
+        saveSelection();
+        renderSummary();
+        return;
+      }
+      const val = clampQty(input.value);
+      if (val > 0) selection.set(id, val);
+      else selection.delete(id);
+      if (String(val) !== input.value && Number(input.value) > MAX_QTY) {
+        input.value = String(MAX_QTY);
+      }
+      saveSelection();
+      renderSummary();
+    });
+
+    input.addEventListener('blur', () => {
+      const id = Number(input.dataset.itemId);
+      setItemQty(id, input.value);
+    });
+  });
+
+  clearBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selection.clear();
+      saveSelection();
+      syncStepperInputs();
+      renderSummary();
+    });
+  });
+
+  // Modal triggers
+  const bsEnquiryModal = enquiryModalEl && window.bootstrap ? window.bootstrap.Modal.getOrCreateInstance(enquiryModalEl) : null;
+  const bsSuccessModal = successModalEl && window.bootstrap ? window.bootstrap.Modal.getOrCreateInstance(successModalEl) : null;
+
+  function clearFormErrors() {
+    formAlertEl.classList.add('d-none');
+    formAlertEl.textContent = '';
+    enquiryForm.querySelectorAll('.is-invalid').forEach((el) => el.classList.remove('is-invalid'));
+    enquiryForm.querySelectorAll('.invalid-feedback').forEach((el) => { el.textContent = ''; });
+  }
+
+  openModalBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (selection.size === 0) return;
+      clearFormErrors();
+      if (bsEnquiryModal) bsEnquiryModal.show();
+    });
+  });
+
+  // Keep focused input comfortably visible inside modal when mobile keyboard opens
+  if (enquiryForm) {
+    enquiryForm.querySelectorAll('input, select, textarea').forEach((field) => {
+      field.addEventListener('focus', () => {
+        setTimeout(() => {
+          field.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 250);
+      });
+    });
+
+    enquiryForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearFormErrors();
+
+      if (selection.size === 0) {
+        formAlertEl.textContent = 'Please select at least one dish before submitting.';
+        formAlertEl.classList.remove('d-none');
+        return;
+      }
+
+      const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+      const csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
+
+      const itemsPayload = [];
+      selection.forEach((quantity, menu_item_id) => {
+        if (quantity > 0) itemsPayload.push({ menu_item_id, quantity });
+      });
+
+      const payload = {
+        name: document.getElementById('enqName').value.trim(),
+        phone: document.getElementById('enqPhone').value.trim(),
+        event_type: document.getElementById('enqEventType').value,
+        event_date: document.getElementById('enqEventDate').value,
+        location: document.getElementById('enqLocation').value.trim(),
+        guests: document.getElementById('enqGuests').value,
+        notes: document.getElementById('enqNotes').value.trim(),
+        company_website: document.getElementById('enqCompanyWebsite').value,
+        items: itemsPayload
+      };
+
+      submitBtn.disabled = true;
+      submitLabel.textContent = 'Saving Enquiry...';
+
+      try {
+        const res = await fetch('/api/enquiries', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'x-csrf-token': csrfToken
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || !data.ok) {
+          formAlertEl.textContent = data.message || 'Please check your details and try again.';
+          formAlertEl.classList.remove('d-none');
+          if (data.fieldErrors && typeof data.fieldErrors === 'object') {
+            Object.entries(data.fieldErrors).forEach(([field, msg]) => {
+              const inputEl = enquiryForm.querySelector(`[name="${field}"]`);
+              const errEl = enquiryForm.querySelector(`[data-error-for="${field}"]`);
+              if (inputEl) inputEl.classList.add('is-invalid');
+              if (errEl) errEl.textContent = msg;
+            });
+          }
+          return;
+        }
+
+        // Saved to DB before WhatsApp redirect: clear selection & show confirmation
+        selection.clear();
+        saveSelection();
+        syncStepperInputs();
+        renderSummary();
+        enquiryForm.reset();
+
+        if (bsEnquiryModal) bsEnquiryModal.hide();
+
+        successEnquiryIdEl.textContent = `#${data.enquiryId}`;
+        successTotalEl.textContent = formatInr(data.estimatedTotal);
+        successWaLinkEl.href = data.whatsappUrl;
+
+        const opened = window.open(data.whatsappUrl, '_blank', 'noopener,noreferrer');
+        if (!opened || opened.closed) {
+          popupNoticeEl.textContent = 'Your browser blocked the automatic WhatsApp tab. Please tap "Open WhatsApp Message" below to send your enquiry.';
+          popupNoticeEl.classList.add('text-danger', 'fw-semibold');
+        } else {
+          popupNoticeEl.textContent = 'WhatsApp opened in a new tab. You can also reopen it anytime using the button below.';
+          popupNoticeEl.classList.remove('text-danger', 'fw-semibold');
+        }
+
+        if (bsSuccessModal) bsSuccessModal.show();
+      } catch (_) {
+        formAlertEl.textContent = 'Network error while saving your enquiry. Please try again.';
+        formAlertEl.classList.remove('d-none');
+      } finally {
+        submitBtn.disabled = false;
+        submitLabel.textContent = 'Save & Enquire on WhatsApp';
+      }
+    });
+  }
+
+  // Init
+  loadSelection();
+  syncStepperInputs();
+  renderSummary();
+  applyFilters();
+});

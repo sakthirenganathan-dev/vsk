@@ -1,0 +1,40 @@
+{
+  "name": "vks-catering",
+  "version": "1.0.0",
+  "description": "VKS Catering website — Delicious Food, Memorable Moments (Coimbatore, Tamil Nadu, India)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "db:setup": "node database/setup.js",
+    "db:seed-admin": "node database/seedAdmin.js"
+  },
+  "keywords": [
+    "catering",
+    "coimbatore",
+    "vks-catering",
+    "express",
+    "mysql"
+  ],
+  "author": "VKS Catering",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/playfair-display": "^5.3.1",
+    "@fontsource/poppins": "^5.3.1",
+    "bcrypt": "^6.0.0",
+    "bootstrap": "^5.3.9",
+    "bootstrap-icons": "^1.13.2",
+    "csrf-sync": "^4.2.1",
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-mysql-session": "^3.0.3",
+    "express-rate-limit": "^8.7.5",
+    "express-session": "^1.19.0",
+    "express-validator": "^7.3.2",
+    "helmet": "^8.3.0",
+    "multer": "^2.5.0",
+    "mysql2": "^3.26.1",
+    "sharp": "^0.35.6"
+  }
+}

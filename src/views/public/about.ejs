@@ -1,0 +1,70 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<main>
+  <section class="vks-page-banner">
+    <div class="container">
+      <div class="vks-kicker mb-2">Our Story</div>
+      <h1 class="fw-bold mb-2">About <%= siteSettings.site_title %></h1>
+      <p class="mb-0 text-light opacity-75"><%= siteSettings.tagline %> — Crafted in Coimbatore, Tamil Nadu.</p>
+    </div>
+  </section>
+
+  <section class="vks-section">
+    <div class="container">
+      <div class="row g-4 g-lg-5 align-items-center">
+        <div class="col-12 col-lg-6">
+          <div class="vks-card">
+            <img
+              src="/images/about-kitchen.webp"
+              alt="VKS Catering kitchen heritage and hygienic preparation in Coimbatore"
+              class="img-fluid w-100"
+              loading="lazy"
+              width="900"
+              height="650"
+            >
+          </div>
+        </div>
+        <div class="col-12 col-lg-6">
+          <h2 class="vks-section-title">Rooted in Kongu Culinary Hospitality</h2>
+          <div class="vks-divider"></div>
+          <p class="text-muted">
+            Based in RS Puram, Coimbatore, <strong><%= siteSettings.site_title %></strong> brings together authentic South Indian and Kongu recipes, hand-roasted spices, and warm traditional service. Whether it is an early-morning Muhurtham breakfast or a 1,500-guest reception dinner, our team focuses on punctuality, cleanliness, and unforgettable taste.
+          </p>
+          <p class="text-muted mb-4">
+            We source fresh farm vegetables, cold-pressed gingelly oil, pure cow ghee, and aromatic Seeraga Samba rice directly from trusted regional suppliers.
+          </p>
+          <div class="row g-3">
+            <div class="col-12 col-sm-6">
+              <div class="p-3 bg-white border rounded-3 h-100">
+                <h3 class="h6 fw-bold text-danger mb-1"><i class="bi bi-shield-check me-2" aria-hidden="true"></i>Strict Kitchen Hygiene</h3>
+                <p class="small text-muted mb-0">Separate cooking vessels and prep lines for pure vegetarian and non-vegetarian menus.</p>
+              </div>
+            </div>
+            <div class="col-12 col-sm-6">
+              <div class="p-3 bg-white border rounded-3 h-100">
+                <h3 class="h6 fw-bold text-danger mb-1"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>On-Time Setup</h3>
+                <p class="small text-muted mb-0">Dedicated transport and uniformed serving crew arriving ahead of your event schedule.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="vks-section bg-white border-top">
+    <div class="container text-center">
+      <h2 class="vks-section-title">Serving Across Coimbatore &amp; Neighbouring Towns</h2>
+      <p class="text-muted mx-auto mb-4" style="max-width: 660px;">
+        RS Puram, Saibaba Colony, Gandhipuram, Peelamedu, Race Course, Saravanampatti, Singanallur, Pollachi, Mettupalayam, and Tiruppur.
+      </p>
+      <div class="d-flex flex-wrap justify-content-center gap-3">
+        <a href="/services" class="btn btn-vks-primary">Explore Our Services</a>
+        <a href="/contact" class="btn btn-vks-outline">Visit or Call Us</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>
