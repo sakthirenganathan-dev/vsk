@@ -34,7 +34,7 @@
 
                   <div class="bg-light border rounded-3 p-3 mb-3">
                     <div class="small text-muted">Estimated Rate (excl. GST &amp; transport)</div>
-                    <div class="h4 fw-bold text-danger mb-0">
+                    <div class="h4 fw-bold vks-maroon-text mb-0">
                       ₹<%= Number(pkg.price_per_head).toFixed(0) %>
                       <span class="fs-6 fw-normal text-muted">/ guest (min <%= pkg.min_guests %>)</span>
                     </div>
@@ -94,7 +94,7 @@
             <div class="fw-bold text-dark" id="pkgSelectedTitle">Selected Package</div>
             <div class="d-flex justify-content-between align-items-center mt-1">
               <span class="small text-muted" id="pkgRateNote">Rate: ₹0 / guest</span>
-              <span class="fw-bold text-danger" id="pkgEstTotal">Est. ₹0</span>
+              <span class="fw-bold vks-maroon-text" id="pkgEstTotal">Est. ₹0</span>
             </div>
             <div class="text-muted mt-1" style="font-size:0.74rem;">
               Estimated Total (approximate, excludes GST and transport)
@@ -185,7 +185,7 @@
         <p class="mb-2">Enquiry <strong id="pkgSuccessId">#</strong> for <strong id="pkgSuccessName">Package</strong> has been saved.</p>
         <div class="bg-light rounded-3 p-3 mb-3">
           <div class="small text-muted">Estimated Total</div>
-          <div class="h4 fw-bold text-danger mb-1" id="pkgSuccessTotal">₹0</div>
+          <div class="h4 fw-bold vks-maroon-text mb-1" id="pkgSuccessTotal">₹0</div>
           <div class="small text-muted">(approximate, excludes GST and transport)</div>
         </div>
         <p class="small text-muted mb-3" id="pkgPopupNotice">

@@ -3,7 +3,7 @@
 
 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
   <div>
-    <div class="small text-muted"><a href="/admin/enquiries" class="text-decoration-none text-danger">&larr; Back to Enquiries</a></div>
+    <div class="small text-muted"><a href="/admin/enquiries" class="text-decoration-none vks-maroon-text">&larr; Back to Enquiries</a></div>
     <h1 class="h3 fw-bold mb-0">Enquiry #<%= enquiry.id %></h1>
   </div>
 
@@ -63,7 +63,7 @@
           <% if (Number(enquiry.estimated_total) <= 0 || enquiry.source === 'quote') { %>
             <div class="fw-semibold text-muted">Not estimated</div>
           <% } else { %>
-            <div class="h5 fw-bold text-danger mb-0">
+            <div class="h5 fw-bold vks-maroon-text mb-0">
               <%= formatInr(enquiry.estimated_total) %>
               <small class="text-muted fw-normal fs-6">(approximate, excludes GST &amp; transport)</small>
             </div>
@@ -194,7 +194,7 @@
 
           <div class="bg-light rounded p-2 px-3 mb-3 d-flex justify-content-between align-items-center small">
             <span class="text-muted">Calculated Balance:</span>
-            <strong id="bookingBalancePreview" class="text-danger">₹0</strong>
+            <strong id="bookingBalancePreview" class="vks-maroon-text">₹0</strong>
           </div>
 
           <button type="submit" class="btn btn-vks-gold w-100">

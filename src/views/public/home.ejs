@@ -23,9 +23,12 @@
             </a>
             <a href="<%= whatsappUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn-vks-whatsapp">
               <i class="bi bi-whatsapp" aria-hidden="true"></i>
-              Enquire on WhatsApp
+              Quick chat on WhatsApp
             </a>
           </div>
+          <p class="small text-light mt-2 mb-0">
+            For a price quote with event details, use <a href="/quote" class="vks-gold-text fw-semibold">Get a Quote</a>.
+          </p>
           <div class="row g-3 mt-4 pt-2 border-top border-light border-opacity-25">
             <div class="col-4">
               <div class="h4 fw-bold vks-gold-text mb-0 font-display">100%</div>
@@ -137,7 +140,7 @@
                 <h3 class="h5 fw-bold mb-2"><%= item.name %></h3>
                 <p class="small text-muted flex-grow-1 mb-3"><%= item.description %></p>
                 <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                  <span class="fw-bold fs-5 text-danger">₹<%= Number(item.price).toFixed(0) %> <small class="text-muted fw-normal fs-6">est.</small></span>
+                  <span class="fw-bold fs-5 vks-maroon-text">₹<%= Number(item.price).toFixed(0) %> <small class="text-muted fw-normal fs-6">est.</small></span>
                   <a href="/menu" class="btn btn-sm btn-vks-outline">Select in Menu</a>
                 </div>
               </div>
@@ -177,9 +180,9 @@
                 <p class="small text-muted mb-3"><%= pkg.description %></p>
                 <div class="bg-light rounded p-3 mb-3">
                   <div class="small text-muted">Estimated Rate</div>
-                  <div class="h4 fw-bold text-danger mb-0">₹<%= Number(pkg.price_per_head).toFixed(0) %> <span class="fs-6 fw-normal text-muted">/ guest (min <%= pkg.min_guests %>)</span></div>
+                  <div class="h4 fw-bold vks-maroon-text mb-0">₹<%= Number(pkg.price_per_head).toFixed(0) %> <span class="fs-6 fw-normal text-muted">/ guest (min <%= pkg.min_guests %>)</span></div>
                 </div>
-                <a href="/quote" class="btn btn-vks-primary mt-auto">Request Package Quote</a>
+                <a href="/quote?package=<%= pkg.id %>" class="btn btn-vks-primary mt-auto">Request Package Quote</a>
               </div>
             </article>
           </div>
@@ -232,9 +235,12 @@
         <div class="d-flex flex-wrap justify-content-center gap-3">
           <a href="/menu" class="btn btn-vks-primary">Build Menu Enquiry</a>
           <a href="<%= whatsappUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn-vks-whatsapp">
-            <i class="bi bi-whatsapp" aria-hidden="true"></i> Chat on WhatsApp
+            <i class="bi bi-whatsapp" aria-hidden="true"></i> Quick chat on WhatsApp
           </a>
         </div>
+        <p class="small text-muted mt-3 mb-0">
+          For a price quote with event details, use <a href="/quote" class="vks-maroon-text fw-semibold">Get a Quote</a>.
+        </p>
       </div>
     </div>
   </section>

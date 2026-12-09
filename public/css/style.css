@@ -32,13 +32,9 @@ body {
   color: var(--vks-charcoal);
   line-height: 1.65;
   overflow-x: hidden;
-  padding-bottom: 84px;
-}
-
-@media (min-width: 992px) {
-  body {
-    padding-bottom: 0;
-  }
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 h1, h2, h3, h4, h5, .font-display {
@@ -376,6 +372,7 @@ h1, h2, h3, h4, h5, .font-display {
 
 /* Footer */
 .vks-footer {
+  margin-top: auto;
   background-color: var(--vks-charcoal);
   color: #E0E0E0;
   padding-top: 48px;
@@ -575,14 +572,25 @@ h1, h2, h3, h4, h5, .font-display {
   box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.12);
 }
 
-/* Keep floating WhatsApp clear of mobile sticky Selected Items bar on /menu */
+/* Keep floating WhatsApp clear of mobile sticky Selected Items bar on /menu,
+   and hide it completely when the Selected Items drawer is expanded */
 @media (max-width: 991.98px) {
-  body.page-menu {
+  .vks-footer {
+    padding-bottom: 88px;
+  }
+
+  body.page-menu .vks-footer {
     padding-bottom: 168px;
   }
 
   body.page-menu .vks-floating-wa {
     bottom: 108px;
+  }
+
+  body.page-menu.vks-drawer-open .vks-floating-wa {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
   }
 }
 
@@ -604,12 +612,23 @@ h1, h2, h3, h4, h5, .font-display {
   outline-offset: 2px;
 }
 
-.vks-star-rating {
-  color: #B87400;
+.vks-star-rating,
+.vks-amber-icon {
+  color: #945B00;
+}
+
+.btn-check:checked + .btn-outline-dark .vks-amber-icon,
+.btn-outline-dark:hover .vks-amber-icon {
+  color: var(--vks-gold);
 }
 
 .vks-maroon-text {
-  color: var(--vks-maroon);
+  color: var(--vks-maroon) !important;
+}
+
+a.vks-maroon-text:hover,
+a.vks-maroon-text:focus {
+  color: var(--vks-maroon-dark) !important;
 }
 
 /* Accessibility: Skip Link & Consistent 3px High-Contrast :focus-visible Outlines */

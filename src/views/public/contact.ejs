@@ -19,7 +19,7 @@
             <div class="vks-divider"></div>
 
             <div class="d-flex gap-3 mb-3">
-              <i class="bi bi-geo-alt-fill text-danger fs-5" aria-hidden="true"></i>
+              <i class="bi bi-geo-alt-fill vks-maroon-text fs-5" aria-hidden="true"></i>
               <div>
                 <div class="fw-semibold small">Address</div>
                 <p class="small text-muted mb-0"><%= siteSettings.address %></p>
@@ -27,7 +27,7 @@
             </div>
 
             <div class="d-flex gap-3 mb-3">
-              <i class="bi bi-telephone-fill text-danger fs-5" aria-hidden="true"></i>
+              <i class="bi bi-telephone-fill vks-maroon-text fs-5" aria-hidden="true"></i>
               <div>
                 <div class="fw-semibold small">Phone</div>
                 <a class="small text-decoration-none text-dark" href="tel:<%= siteSettings.phone.replace(/\s+/g, '') %>"><%= siteSettings.phone %></a>
@@ -35,7 +35,7 @@
             </div>
 
             <div class="d-flex gap-3 mb-3">
-              <i class="bi bi-envelope-fill text-danger fs-5" aria-hidden="true"></i>
+              <i class="bi bi-envelope-fill vks-maroon-text fs-5" aria-hidden="true"></i>
               <div>
                 <div class="fw-semibold small">Email</div>
                 <a class="small text-decoration-none text-dark" href="mailto:<%= siteSettings.email %>"><%= siteSettings.email %></a>
@@ -43,7 +43,7 @@
             </div>
 
             <div class="d-flex gap-3 mb-4">
-              <i class="bi bi-clock-fill text-danger fs-5" aria-hidden="true"></i>
+              <i class="bi bi-clock-fill vks-maroon-text fs-5" aria-hidden="true"></i>
               <div>
                 <div class="fw-semibold small">Business Hours</div>
                 <p class="small text-muted mb-0"><%= siteSettings.hours %></p>
@@ -52,8 +52,11 @@
 
             <div class="d-grid gap-2 mb-4">
               <a href="<%= whatsappUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn-vks-whatsapp">
-                <i class="bi bi-whatsapp" aria-hidden="true"></i> Message Us on WhatsApp
+                <i class="bi bi-whatsapp" aria-hidden="true"></i> Quick chat on WhatsApp
               </a>
+              <p class="text-muted mb-1" style="font-size:0.78rem;">
+                For a price quote with event details, use <a href="/quote" class="vks-maroon-text fw-semibold">Get a Quote</a>.
+              </p>
               <a href="/quote" class="btn btn-vks-primary">Request Custom Quote</a>
             </div>
 

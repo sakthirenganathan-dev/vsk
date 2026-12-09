@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const openModalBtns = Array.from(document.querySelectorAll('.open-enquiry-modal-btn'));
 
   const enquiryModalEl = document.getElementById('enquiryModal');
+  const mobileCollapseEl = document.getElementById('mobileSelectedCollapse');
   const successModalEl = document.getElementById('enquirySuccessModal');
   const enquiryForm = document.getElementById('menuEnquiryForm');
   const formAlertEl = document.getElementById('enquiryFormAlert');
@@ -297,6 +298,19 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Toggle body class so floating WhatsApp button hides while mobile drawer is expanded
+  if (mobileCollapseEl) {
+    mobileCollapseEl.addEventListener('show.bs.collapse', () => {
+      document.body.classList.add('vks-drawer-open');
+    });
+    mobileCollapseEl.addEventListener('shown.bs.collapse', () => {
+      document.body.classList.add('vks-drawer-open');
+    });
+    mobileCollapseEl.addEventListener('hidden.bs.collapse', () => {
+      document.body.classList.remove('vks-drawer-open');
+    });
+  }
+
   // Modal triggers
   const bsEnquiryModal = enquiryModalEl && window.bootstrap ? window.bootstrap.Modal.getOrCreateInstance(enquiryModalEl) : null;
   const bsSuccessModal = successModalEl && window.bootstrap ? window.bootstrap.Modal.getOrCreateInstance(successModalEl) : null;
@@ -416,10 +430,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const opened = window.open(data.whatsappUrl, '_blank', 'noopener,noreferrer');
         if (!opened || opened.closed) {
           popupNoticeEl.textContent = 'Your browser blocked the automatic WhatsApp tab. Please tap "Open WhatsApp Message" below to send your enquiry.';
-          popupNoticeEl.classList.add('text-danger', 'fw-semibold');
+          popupNoticeEl.classList.remove('text-muted');
+          popupNoticeEl.classList.add('vks-maroon-text', 'fw-semibold');
         } else {
           popupNoticeEl.textContent = 'WhatsApp opened in a new tab. You can also reopen it anytime using the button below.';
-          popupNoticeEl.classList.remove('text-danger', 'fw-semibold');
+          popupNoticeEl.classList.remove('vks-maroon-text', 'fw-semibold');
+          popupNoticeEl.classList.add('text-muted');
         }
 
         if (bsSuccessModal) bsSuccessModal.show();
