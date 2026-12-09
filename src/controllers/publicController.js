@@ -210,16 +210,6 @@ function renderRobots(req, res) {
   );
 }
 
-function renderPhase2Preview(req, res) {
-  res.render('public/phase2-preview', {
-    pageTitle: `${req.path.replace('/', '').toUpperCase() || 'Section'} — ${res.locals.siteSettings.site_title}`,
-    metaDescription: 'Interactive menu ordering, packages, gallery, reviews, and quote calculator launching in Phase 2.',
-    canonicalPath: req.path,
-    jsonLd: null,
-    sectionName: req.path.replace(/^\//, '').replace(/-/g, ' ')
-  });
-}
-
 async function renderMenu(req, res) {
   const [categories, menuItems] = await Promise.all([
     categoryModel.getActiveCategories(),

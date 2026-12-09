@@ -551,7 +551,9 @@ async function testReviewRateLimiter() {
     await runPhaseATests();
     const { runPhaseBTests } = require('./phaseBTests');
     await runPhaseBTests();
-    console.log('\nALL ROUND 1, ROUND 2, RE-AUDIT, PHASE A & PHASE B REGRESSION TESTS PASSED.');
+    const { runPhaseCTests } = require('./phaseCTests');
+    await runPhaseCTests();
+    console.log('\nALL ROUND 1, ROUND 2, RE-AUDIT, PHASE A, PHASE B & PHASE C REGRESSION TESTS PASSED.');
     await pool.end();
     process.exit(0);
   } catch (err) {

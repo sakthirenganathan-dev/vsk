@@ -81,7 +81,7 @@
                 data-price="<%= Number(item.price) %>"
                 data-search="<%= `${item.name} ${item.description} ${item.category_name}`.toLowerCase() %>"
               >
-                <article class="vks-card h-100 d-flex flex-column">
+                <article class="vks-card vks-card-interactive h-100 d-flex flex-column">
                   <img
                     src="<%= item.image || '/images/dish-veg-meals.webp' %>"
                     alt="<%= item.name %>"

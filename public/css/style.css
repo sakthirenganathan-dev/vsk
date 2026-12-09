@@ -301,11 +301,14 @@ h1, h2, h3, h4, h5, .font-display {
   border: 1px solid var(--vks-border);
   border-radius: var(--vks-radius);
   box-shadow: var(--vks-shadow);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
   overflow: hidden;
 }
 
-.vks-card:hover {
+.vks-card-interactive {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vks-card-interactive:hover {
   transform: translateY(-3px);
   box-shadow: var(--vks-shadow-hover);
 }
@@ -759,4 +762,23 @@ textarea:focus-visible,
 .vks-floating-wa:focus-visible {
   outline: 3px solid var(--vks-gold) !important;
   outline-offset: 2px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .vks-card-interactive:hover,
+  .vks-floating-wa:hover,
+  .vks-floating-wa:focus {
+    transform: none !important;
+  }
 }

@@ -19,7 +19,7 @@
           <% packages.forEach((pkg) => { %>
             <% const inclusionsList = String(pkg.inclusions || '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean); %>
             <div class="col-12 col-md-6 col-lg-4">
-              <article class="vks-card h-100 d-flex flex-column">
+              <article class="vks-card vks-card-interactive h-100 d-flex flex-column">
                 <img
                   src="<%= pkg.image || '/images/pkg-wedding.webp' %>"
                   alt="<%= pkg.name %>"

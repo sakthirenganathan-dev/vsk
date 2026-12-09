@@ -75,28 +75,28 @@
 
       <div class="row g-4">
         <div class="col-12 col-md-6 col-lg-3">
-          <article class="vks-card h-100 p-4">
+          <article class="vks-card vks-card-interactive h-100 p-4">
             <div class="fs-2 text-danger mb-3"><i class="bi bi-hearts" aria-hidden="true"></i></div>
             <h3 class="h5 fw-bold mb-2">Wedding Feasts</h3>
             <p class="small text-muted mb-0">Muhurtham breakfast, banana-leaf sadhya, and grand evening reception buffets.</p>
           </article>
         </div>
         <div class="col-12 col-md-6 col-lg-3">
-          <article class="vks-card h-100 p-4">
+          <article class="vks-card vks-card-interactive h-100 p-4">
             <div class="fs-2 text-danger mb-3"><i class="bi bi-cake2" aria-hidden="true"></i></div>
             <h3 class="h5 fw-bold mb-2">Birthday &amp; Parties</h3>
             <p class="small text-muted mb-0">Crowd-pleasing starters, live counters, and family combos from 40 guests upward.</p>
           </article>
         </div>
         <div class="col-12 col-md-6 col-lg-3">
-          <article class="vks-card h-100 p-4">
+          <article class="vks-card vks-card-interactive h-100 p-4">
             <div class="fs-2 text-danger mb-3"><i class="bi bi-briefcase" aria-hidden="true"></i></div>
             <h3 class="h5 fw-bold mb-2">Corporate Events</h3>
             <p class="small text-muted mb-0">On-time executive lunch buffets and meal boxes for offices and conferences.</p>
           </article>
         </div>
         <div class="col-12 col-md-6 col-lg-3">
-          <article class="vks-card h-100 p-4">
+          <article class="vks-card vks-card-interactive h-100 p-4">
             <div class="fs-2 text-danger mb-3"><i class="bi bi-tree" aria-hidden="true"></i></div>
             <h3 class="h5 fw-bold mb-2">Outdoor Functions</h3>
             <p class="small text-muted mb-0">Full mobile kitchen and hot chafing setup for farmhouses, lawns, and festivals.</p>
@@ -121,7 +121,7 @@
       <div class="row g-4">
         <% featuredItems.forEach((item) => { %>
           <div class="col-12 col-md-6 col-lg-4">
-            <article class="vks-card h-100 d-flex flex-column">
+            <article class="vks-card vks-card-interactive h-100 d-flex flex-column">
               <img
                 src="<%= item.image || '/images/dish-veg-meals.webp' %>"
                 alt="<%= item.name %>"
@@ -167,7 +167,7 @@
       <div class="row g-4">
         <% packages.forEach((pkg) => { %>
           <div class="col-12 col-md-6 col-lg-4">
-            <article class="vks-card h-100 d-flex flex-column">
+            <article class="vks-card vks-card-interactive h-100 d-flex flex-column">
               <img
                 src="<%= pkg.image || '/images/pkg-wedding.webp' %>"
                 alt="<%= pkg.name %>"
