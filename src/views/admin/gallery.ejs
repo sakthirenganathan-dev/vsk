@@ -67,6 +67,9 @@
             <label for="galMultiFiles" class="form-label small fw-semibold">Select Images (up to 10, max 2 MB each) <span class="text-danger">*</span></label>
             <input type="file" class="form-control vks-tap-input" id="galMultiFiles" name="images" multiple required accept="image/jpeg,image/png,image/webp">
             <div class="form-text">JPEG, PNG, or WebP only. Converted to WebP (max 1200px).</div>
+            <div id="galSelectionInfo" class="small fw-semibold mt-2 d-none" aria-live="polite" aria-atomic="true"></div>
+            <div id="galSelectionWarn" class="alert alert-warning vks-maroon-text small py-2 px-3 mt-2 mb-0 d-none" role="alert"></div>
+            <div id="galPreviewStrip" class="vks-gal-preview-strip d-none mt-2" aria-label="Selected photo previews"></div>
           </div>
 
           <div class="mb-3">

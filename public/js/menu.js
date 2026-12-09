@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const menuCols = Array.from(document.querySelectorAll('.menu-item-col'));
   const searchInput = document.getElementById('menuSearchInput');
+  const searchClearBtn = document.getElementById('menuSearchClearBtn');
   const dietBtns = Array.from(document.querySelectorAll('[data-diet-filter]'));
   const catBtns = Array.from(document.querySelectorAll('[data-cat-filter]'));
   const resultCountEl = document.getElementById('menuResultCount');
@@ -185,7 +186,12 @@ document.addEventListener('DOMContentLoaded', () => {
     modalSummaryItemsEl.textContent = labelText;
     modalSummaryTotalEl.textContent = formattedTotal;
 
-    clearBtns.forEach((btn) => btn.classList.toggle('d-none', dishCount === 0));
+    clearBtns.forEach((btn) => {
+      btn.classList.toggle('d-none', dishCount === 0);
+      if (dishCount === 0 && typeof resetClearConfirm === 'function') {
+        resetClearConfirm(btn);
+      }
+    });
     openModalBtns.forEach((btn) => { btn.disabled = dishCount === 0; });
   }
 
@@ -201,7 +207,13 @@ document.addEventListener('DOMContentLoaded', () => {
     renderSummary();
   }
 
+  function syncSearchClearButton() {
+    if (!searchClearBtn) return;
+    searchClearBtn.classList.toggle('d-none', !searchInput.value);
+  }
+
   function applyFilters() {
+    syncSearchClearButton();
     const term = (searchInput.value || '').trim().toLowerCase();
     let visibleCount = 0;
 
@@ -221,6 +233,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Event bindings for filters
   searchInput.addEventListener('input', applyFilters);
+
+  if (searchClearBtn) {
+    searchClearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      applyFilters();
+      searchInput.focus();
+    });
+  }
 
   dietBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -289,8 +309,31 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  const clearConfirmTimers = new WeakMap();
+
+  function resetClearConfirm(btn) {
+    const t = clearConfirmTimers.get(btn);
+    if (t) {
+      clearTimeout(t);
+      clearConfirmTimers.delete(btn);
+    }
+    delete btn.dataset.confirmClear;
+    btn.textContent = 'Clear All';
+  }
+
   clearBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (btn.dataset.confirmClear !== '1') {
+        btn.dataset.confirmClear = '1';
+        btn.textContent = 'Tap again to clear';
+        const timerId = setTimeout(() => {
+          resetClearConfirm(btn);
+        }, 3000);
+        clearConfirmTimers.set(btn, timerId);
+        return;
+      }
+
+      clearBtns.forEach(resetClearConfirm);
       selection.clear();
       saveSelection();
       syncStepperInputs();

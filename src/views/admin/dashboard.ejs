@@ -61,8 +61,8 @@
           Total Revenue
           <button
             type="button"
-            class="btn btn-link p-0 text-warning text-decoration-none"
-            style="min-width:24px;min-height:24px;"
+            class="btn btn-link p-0 text-warning text-decoration-none d-inline-flex align-items-center justify-content-center"
+            style="min-width:44px;min-height:44px;"
             data-bs-toggle="tooltip"
             data-bs-placement="top"
             title="Sum of total_amount for bookings with status confirmed or completed (excludes cancelled)"
@@ -85,8 +85,8 @@
           Collected (advance)
           <button
             type="button"
-            class="btn btn-link p-0 vks-maroon-text text-decoration-none"
-            style="min-width:24px;min-height:24px;"
+            class="btn btn-link p-0 vks-maroon-text text-decoration-none d-inline-flex align-items-center justify-content-center"
+            style="min-width:44px;min-height:44px;"
             data-bs-toggle="tooltip"
             data-bs-placement="top"
             title="Sum of advance_amount received for confirmed and completed bookings (Total Revenue is full order value; Collected is advance received so far)."
@@ -110,7 +110,7 @@
       </div>
       <div class="d-flex justify-content-between align-items-end">
         <div class="h3 fw-bold mb-0 font-display" id="dashboardPendingReviews"><%= stats.pendingReviews %></div>
-        <a href="/admin/reviews?status=pending" class="small fw-semibold text-decoration-none vks-maroon-text">Moderate &rarr;</a>
+        <a href="/admin/reviews?status=pending" class="small fw-semibold text-decoration-none vks-maroon-text vks-tap-link">Moderate &rarr;</a>
       </div>
     </div>
   </div>
@@ -120,7 +120,7 @@
 <div class="vks-card p-3 p-md-4">
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="h5 fw-bold mb-0">Recent Enquiries (Latest 8)</h2>
-    <a href="/admin/enquiries" class="small fw-semibold text-decoration-none vks-maroon-text">View All &rarr;</a>
+    <a href="/admin/enquiries" class="small fw-semibold text-decoration-none vks-maroon-text vks-tap-link">View All &rarr;</a>
   </div>
 
   <% if (recentEnquiries && recentEnquiries.length > 0) { %>

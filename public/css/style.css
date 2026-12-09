@@ -173,6 +173,7 @@ h1, h2, h3, h4, h5, .font-display {
   border: 2px solid var(--vks-maroon);
   color: var(--vks-maroon);
   background-color: transparent;
+  min-width: 44px;
   min-height: 44px;
   padding: 8px 20px;
   font-weight: 600;
@@ -391,7 +392,8 @@ h1, h2, h3, h4, h5, .font-display {
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-width: 44px;
+  min-height: 44px;
 }
 
 .vks-footer a:hover {
@@ -463,6 +465,65 @@ h1, h2, h3, h4, h5, .font-display {
 
 /* Menu Page Filters, Steppers & Sticky Selected Bar */
 .vks-tap-input {
+  min-height: 44px;
+}
+
+.vks-search-group .form-control::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.vks-search-clear-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border-color: #ced4da;
+  border-left: 0;
+  background-color: var(--vks-white);
+  color: var(--vks-charcoal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vks-search-clear-btn:hover,
+.vks-search-clear-btn:focus {
+  background-color: var(--vks-maroon-soft);
+  color: var(--vks-maroon);
+}
+
+.vks-cat-strip {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 767.98px) {
+  .vks-cat-strip {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+
+  .vks-cat-strip .vks-cat-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}
+
+/* Minimum 44x44px tap targets for close buttons and inline/back links */
+.btn-close {
+  min-width: 44px;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+
+.vks-tap-link {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
   min-height: 44px;
 }
 

@@ -13,11 +13,16 @@
   <section class="vks-section">
     <div class="container">
       <!-- Category Filter -->
-      <div class="d-flex flex-wrap gap-2 mb-4" role="group" aria-label="Gallery category filter">
-        <button type="button" class="btn vks-cat-btn active" data-gallery-cat="all">All Photos</button>
-        <% categories.forEach((cat) => { %>
-          <button type="button" class="btn vks-cat-btn" data-gallery-cat="<%= cat %>"><%= cat %></button>
-        <% }); %>
+      <div class="d-flex flex-column flex-md-row gap-2 align-items-start align-items-md-center justify-content-between mb-4">
+        <div class="d-flex flex-wrap gap-2" role="group" aria-label="Gallery category filter">
+          <button type="button" class="btn vks-cat-btn active" data-gallery-cat="all">All Photos</button>
+          <% categories.forEach((cat) => { %>
+            <button type="button" class="btn vks-cat-btn" data-gallery-cat="<%= cat %>"><%= cat %></button>
+          <% }); %>
+        </div>
+        <div class="small text-muted" id="galleryResultCount" aria-live="polite" aria-atomic="true">
+          Showing <%= images ? images.length : 0 %> of <%= images ? images.length : 0 %> photos
+        </div>
       </div>
 
       <% if (images && images.length > 0) { %>
@@ -68,7 +73,7 @@
       <div class="modal-header border-secondary">
         <div>
           <span class="badge bg-warning text-dark me-2" id="lightboxCategory">Category</span>
-          <span class="small text-light opacity-75" id="lightboxCounter">1 / 1</span>
+          <span class="small text-light opacity-75" id="lightboxCounter" aria-live="polite" aria-atomic="true">1 / 1</span>
         </div>
         <button type="button" class="btn-close btn-close-white" style="min-width:44px;min-height:44px;" data-bs-dismiss="modal" aria-label="Close lightbox"></button>
       </div>

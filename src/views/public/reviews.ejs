@@ -71,10 +71,10 @@
             <div class="invalid-feedback" data-error-for="customer_name"></div>
           </div>
 
-          <div class="mb-3">
-            <span class="form-label fw-semibold small d-block">Rating <span class="text-danger">*</span></span>
-            <div class="d-flex flex-wrap gap-2" role="radiogroup" aria-label="Star rating">
-              <% for (let r = 5; r >= 1; r--) { %>
+          <fieldset class="mb-3">
+            <legend class="form-label fw-semibold small float-none w-auto px-0 mb-2">Rating <span class="text-danger">*</span></legend>
+            <div class="d-flex flex-wrap gap-2">
+              <% for (let r = 1; r <= 5; r++) { %>
                 <div class="form-check form-check-inline m-0">
                   <input class="btn-check" type="radio" name="rating" id="revStar<%= r %>" value="<%= r %>" <%= r === 5 ? 'checked' : '' %>>
                   <label class="btn btn-outline-dark d-inline-flex align-items-center justify-content-center" style="min-width:64px;min-height:44px;" for="revStar<%= r %>">
@@ -84,7 +84,7 @@
               <% } %>
             </div>
             <div class="invalid-feedback d-block" data-error-for="rating"></div>
-          </div>
+          </fieldset>
 
           <div class="mb-4">
             <label for="revMessage" class="form-label fw-semibold small">Your Review <span class="text-danger">*</span></label>

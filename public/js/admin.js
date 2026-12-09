@@ -41,6 +41,93 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Gallery multi-upload count, thumbnail preview strip, and inline warnings (never clears inputs)
+  const galMultiFiles = document.getElementById('galMultiFiles');
+  const galSelectionInfo = document.getElementById('galSelectionInfo');
+  const galSelectionWarn = document.getElementById('galSelectionWarn');
+  const galPreviewStrip = document.getElementById('galPreviewStrip');
+  let galObjectUrls = [];
+
+  if (galMultiFiles && galSelectionInfo && galSelectionWarn && galPreviewStrip) {
+    const clearGalleryPreview = () => {
+      galObjectUrls.forEach((u) => URL.revokeObjectURL(u));
+      galObjectUrls = [];
+      galPreviewStrip.innerHTML = '';
+      galPreviewStrip.classList.add('d-none');
+      galSelectionInfo.textContent = '';
+      galSelectionInfo.classList.add('d-none');
+      galSelectionWarn.textContent = '';
+      galSelectionWarn.classList.add('d-none');
+    };
+
+    galMultiFiles.addEventListener('change', () => {
+      galObjectUrls.forEach((u) => URL.revokeObjectURL(u));
+      galObjectUrls = [];
+      galPreviewStrip.innerHTML = '';
+
+      const files = Array.from(galMultiFiles.files || []);
+      if (files.length === 0) {
+        clearGalleryPreview();
+        return;
+      }
+
+      const maxFiles = 10;
+      const maxBytes = 2 * 1024 * 1024;
+      const oversizedFiles = files.filter((f) => f.size > maxBytes);
+
+      galSelectionInfo.textContent = `${files.length} file${files.length === 1 ? '' : 's'} selected`;
+      galSelectionInfo.classList.remove('d-none');
+
+      const warnings = [];
+      if (files.length > maxFiles) {
+        warnings.push(`You selected ${files.length} files, exceeding the limit of ${maxFiles} files per upload.`);
+      }
+      if (oversizedFiles.length > 0) {
+        const names = oversizedFiles.map((f) => `${f.name} (${(f.size / (1024 * 1024)).toFixed(1)} MB)`).join(', ');
+        warnings.push(`Exceeds 2 MB per-file limit: ${names}.`);
+      }
+
+      if (warnings.length > 0) {
+        galSelectionWarn.textContent = warnings.join(' ');
+        galSelectionWarn.classList.remove('d-none');
+      } else {
+        galSelectionWarn.textContent = '';
+        galSelectionWarn.classList.add('d-none');
+      }
+
+      files.forEach((file) => {
+        const thumbCard = document.createElement('div');
+        thumbCard.className = 'vks-gal-preview-thumb';
+
+        if (file.type && file.type.startsWith('image/')) {
+          const objUrl = URL.createObjectURL(file);
+          galObjectUrls.push(objUrl);
+          const img = document.createElement('img');
+          img.src = objUrl;
+          img.alt = file.name;
+          thumbCard.appendChild(img);
+        } else {
+          const fallback = document.createElement('div');
+          fallback.className = 'small text-muted p-1 text-center text-truncate w-100';
+          fallback.textContent = file.name;
+          thumbCard.appendChild(fallback);
+        }
+
+        if (file.size > maxBytes) {
+          thumbCard.classList.add('border-danger');
+          const badge = document.createElement('span');
+          badge.className = 'vks-gal-size-badge';
+          badge.textContent = '>2MB';
+          thumbCard.appendChild(badge);
+        }
+
+        galPreviewStrip.appendChild(thumbCard);
+      });
+
+      galPreviewStrip.classList.remove('d-none');
+    });
+  }
+
   // Accessible confirmation modal for delete/archive forms
   const confirmModalEl = document.getElementById('adminConfirmModal');
   const confirmMsgEl = document.getElementById('adminConfirmMessage');

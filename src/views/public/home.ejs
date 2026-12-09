@@ -27,7 +27,7 @@
             </a>
           </div>
           <p class="small text-light mt-2 mb-0">
-            For a price quote with event details, use <a href="/quote" class="vks-gold-text fw-semibold">Get a Quote</a>.
+            For a price quote with event details, use <a href="/quote" class="vks-gold-text fw-semibold vks-tap-link">Get a Quote</a>.
           </p>
           <div class="row g-3 mt-4 pt-2 border-top border-light border-opacity-25">
             <div class="col-4">
@@ -53,6 +53,7 @@
               class="img-fluid w-100"
               width="1200"
               height="800"
+              fetchpriority="high"
             >
           </div>
         </div>
@@ -172,8 +173,8 @@
                 alt="<%= pkg.name %>"
                 class="vks-dish-img"
                 loading="lazy"
-                width="720"
-                height="480"
+                width="600"
+                height="420"
               >
               <div class="p-4 d-flex flex-column flex-grow-1">
                 <h3 class="h5 fw-bold mb-2"><%= pkg.name %></h3>
@@ -239,7 +240,7 @@
           </a>
         </div>
         <p class="small text-muted mt-3 mb-0">
-          For a price quote with event details, use <a href="/quote" class="vks-maroon-text fw-semibold">Get a Quote</a>.
+          For a price quote with event details, use <a href="/quote" class="vks-maroon-text fw-semibold vks-tap-link">Get a Quote</a>.
         </p>
       </div>
     </div>

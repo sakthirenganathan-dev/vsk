@@ -19,7 +19,7 @@
         <div class="row g-3 align-items-center">
           <div class="col-12 col-lg-5">
             <label for="menuSearchInput" class="visually-hidden">Search dishes</label>
-            <div class="input-group">
+            <div class="input-group vks-search-group">
               <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted" aria-hidden="true"></i></span>
               <input
                 type="search"
@@ -28,6 +28,14 @@
                 placeholder="Search dishes (e.g. Biryani, Meals, Jamun)..."
                 autocomplete="off"
               >
+              <button
+                type="button"
+                id="menuSearchClearBtn"
+                class="btn vks-search-clear-btn d-none"
+                aria-label="Clear dish search"
+              >
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+              </button>
             </div>
           </div>
 
@@ -44,14 +52,14 @@
           </div>
 
           <div class="col-12">
-            <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between pt-2 border-top">
-              <div class="d-flex flex-wrap gap-2" role="group" aria-label="Category filter">
+            <div class="d-flex flex-column flex-md-row gap-2 align-items-stretch align-items-md-center justify-content-between pt-2 border-top">
+              <div class="d-flex flex-md-wrap gap-2 vks-cat-strip" role="group" aria-label="Category filter">
                 <button type="button" class="btn vks-cat-btn active" data-cat-filter="all">All Categories</button>
                 <% categories.forEach((cat) => { %>
                   <button type="button" class="btn vks-cat-btn" data-cat-filter="<%= cat.slug %>"><%= cat.name %></button>
                 <% }); %>
               </div>
-              <div class="small text-muted" id="menuResultCount">
+              <div class="small text-muted flex-shrink-0" id="menuResultCount" aria-live="polite" aria-atomic="true">
                 Showing <%= menuItems.length %> of <%= menuItems.length %> dishes
               </div>
             </div>
@@ -135,7 +143,7 @@
             <% }); %>
           </div>
 
-          <div id="menuEmptyState" class="vks-card p-5 text-center d-none">
+          <div id="menuEmptyState" class="vks-card p-5 text-center d-none" aria-live="polite" aria-atomic="true">
             <i class="bi bi-search fs-1 text-muted d-block mb-2" aria-hidden="true"></i>
             <h2 class="h5 fw-bold mb-2">No dishes match your filter</h2>
             <p class="small text-muted mb-3">Try clearing your search or switching category/diet filters.</p>
@@ -162,7 +170,7 @@
 
             <div class="bg-light rounded-3 p-3 mb-3">
               <div class="small text-muted">Estimated Total</div>
-              <div class="h4 fw-bold vks-maroon-text mb-1" id="desktopEstimatedTotal">₹0</div>
+              <div class="h4 fw-bold vks-maroon-text mb-1" id="desktopEstimatedTotal" aria-live="polite" aria-atomic="true">₹0</div>
               <div class="small text-muted" style="font-size:0.75rem;">
                 (approximate, excludes GST and transport)
               </div>
@@ -212,7 +220,7 @@
       >
         <span>
           <span class="d-block fw-bold small text-dark" id="mobileSummaryCount">0 items</span>
-          <span class="d-block vks-maroon-text fw-bold" style="font-size:0.85rem;" id="mobileEstimatedTotal">Est. Total: ₹0</span>
+          <span class="d-block vks-maroon-text fw-bold" style="font-size:0.85rem;" id="mobileEstimatedTotal" aria-live="polite" aria-atomic="true">Est. Total: ₹0</span>
           <span class="d-block text-muted" style="font-size:0.68rem;">(approximate, excludes GST &amp; transport)</span>
         </span>
         <i class="bi bi-chevron-up ms-2" aria-hidden="true"></i>

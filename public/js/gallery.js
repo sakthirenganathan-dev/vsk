@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const lightboxCaption = document.getElementById('lightboxCaption');
   const lightboxCat = document.getElementById('lightboxCategory');
   const lightboxCounter = document.getElementById('lightboxCounter');
+  const galleryResultCount = document.getElementById('galleryResultCount');
   const prevBtn = document.getElementById('lightboxPrevBtn');
   const nextBtn = document.getElementById('lightboxNextBtn');
 
@@ -20,6 +21,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function refreshVisibleTriggers() {
     visibleTriggers = Array.from(document.querySelectorAll('.gallery-item-col:not(.d-none) .vks-gallery-trigger'));
+    if (galleryResultCount) {
+      galleryResultCount.textContent = `Showing ${visibleTriggers.length} of ${galleryCols.length} photos`;
+    }
   }
 
   function showSlide(index) {

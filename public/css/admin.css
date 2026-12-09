@@ -118,6 +118,50 @@
   -webkit-overflow-scrolling: touch;
 }
 
+.vks-admin-table-wrap .btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.vks-gal-preview-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vks-gal-preview-thumb {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border: 1px solid #E5E0DC;
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: #F8F9FA;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vks-gal-preview-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.vks-gal-size-badge {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  background-color: #8B0000;
+  color: #FFFFFF;
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 4px;
+  line-height: 1.2;
+}
+
 .vks-admin-login-wrap {
   min-height: 100vh;
   background: linear-gradient(135deg, #222222 0%, #4E0808 60%, #8B0000 100%);
@@ -160,5 +204,17 @@
     color: #555555;
     text-align: left;
     flex-shrink: 0;
+  }
+  .vks-mobile-cards tbody td[data-label="Dish"],
+  .vks-mobile-cards tbody td[data-label="Package"],
+  .vks-mobile-cards tbody td[data-label="Actions"] {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: left;
+    gap: 8px;
+  }
+  .vks-mobile-cards tbody td[data-label="Actions"] > div {
+    justify-content: flex-start !important;
+    width: 100%;
   }
 }
