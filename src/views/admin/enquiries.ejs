@@ -75,7 +75,6 @@
             <th>Event &amp; Location</th>
             <th>Event Date</th>
             <th>Guests</th>
-            <th>Est. Total</th>
             <th>Source</th>
             <th>Status</th>
             <th class="text-end">Action</th>
@@ -95,13 +94,6 @@
               </td>
               <td data-label="Event Date"><%= enq.event_date || 'TBD' %></td>
               <td data-label="Guests"><%= enq.guests %></td>
-              <td data-label="Est. Total">
-                <% if (Number(enq.estimated_total) <= 0 || enq.source === 'quote') { %>
-                  <span class="text-muted small">Not estimated</span>
-                <% } else { %>
-                  <span class="fw-semibold"><%= formatInr(enq.estimated_total) %></span>
-                <% } %>
-              </td>
               <td data-label="Source"><span class="badge bg-light text-dark border text-capitalize"><%= enq.source %></span></td>
               <td data-label="Status"><span class="vks-status-badge vks-status-<%= enq.status %>"><%= enq.status %></span></td>
               <td data-label="Action" class="text-md-end">

@@ -3,7 +3,7 @@
 
 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
   <div>
-    <div class="small text-muted"><a href="/admin/packages" class="text-decoration-none vks-maroon-text vks-tap-link">&larr; Back to Packages</a></div>
+    <div class="small text-muted"><a href="/admin/packages" class="text-decoration-none vks-accent-text vks-tap-link">&larr; Back to Packages</a></div>
     <h1 class="h3 fw-bold mb-0"><%= isEdit ? `Edit Package: ${pkg.name}` : 'Add Package' %></h1>
   </div>
 </div>
@@ -32,17 +32,12 @@
         <textarea class="form-control" id="pkgFormDesc" name="description" rows="2" required minlength="5" maxlength="400"><%= pkg.description %></textarea>
       </div>
 
-      <div class="col-6 col-md-4">
-        <label for="pkgFormRate" class="form-label small fw-semibold">Price / Head (₹) <span class="text-danger">*</span></label>
-        <input type="number" step="0.01" min="0.01" class="form-control vks-tap-input" id="pkgFormRate" name="price_per_head" value="<%= pkg.price_per_head %>" required placeholder="350">
-      </div>
-
-      <div class="col-6 col-md-4">
+      <div class="col-12 col-md-6">
         <label for="pkgFormMin" class="form-label small fw-semibold">Min Guests <span class="text-danger">*</span></label>
         <input type="number" min="1" max="10000" class="form-control vks-tap-input" id="pkgFormMin" name="min_guests" value="<%= pkg.min_guests %>" required>
       </div>
 
-      <div class="col-12 col-md-4">
+      <div class="col-12 col-md-6">
         <label for="pkgFormStatus" class="form-label small fw-semibold">Status</label>
         <select class="form-select vks-tap-input" id="pkgFormStatus" name="status" required>
           <option value="active" <%= pkg.status === 'active' ? 'selected' : '' %>>Active</option>

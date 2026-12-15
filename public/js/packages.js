@@ -6,8 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('packageEnquiryForm');
   const pkgIdInput = document.getElementById('pkgIdInput');
   const pkgTitleEl = document.getElementById('pkgSelectedTitle');
-  const pkgRateEl = document.getElementById('pkgRateNote');
-  const pkgEstEl = document.getElementById('pkgEstTotal');
+  const pkgMinEl = document.getElementById('pkgMinNote');
   const pkgGuestsInput = document.getElementById('pkgGuests');
   const alertEl = document.getElementById('pkgFormAlert');
   const submitBtn = document.getElementById('pkgSubmitBtn');
@@ -15,7 +14,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const successIdEl = document.getElementById('pkgSuccessId');
   const successNameEl = document.getElementById('pkgSuccessName');
-  const successTotalEl = document.getElementById('pkgSuccessTotal');
   const successWaEl = document.getElementById('pkgSuccessWaLink');
   const popupNoticeEl = document.getElementById('pkgPopupNotice');
 
@@ -23,20 +21,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const bsModal = window.bootstrap ? window.bootstrap.Modal.getOrCreateInstance(modalEl) : null;
   const bsSuccessModal = successModalEl && window.bootstrap ? window.bootstrap.Modal.getOrCreateInstance(successModalEl) : null;
-
-  let currentPkgRate = 0;
-
-  function formatInr(amount) {
-    return '₹' + Number(amount).toLocaleString('en-IN', {
-      maximumFractionDigits: 2,
-      minimumFractionDigits: Number(amount) % 1 === 0 ? 0 : 2
-    });
-  }
-
-  function updateEstimate() {
-    const guests = Math.max(0, parseInt(pkgGuestsInput.value || '0', 10) || 0);
-    pkgEstEl.textContent = `Est. ${formatInr(currentPkgRate * guests)}`;
-  }
 
   function clearErrors() {
     alertEl.classList.add('d-none');
@@ -50,20 +34,18 @@ document.addEventListener('DOMContentLoaded', () => {
       clearErrors();
       const id = btn.dataset.pkgId;
       const name = btn.dataset.pkgName;
-      currentPkgRate = Number(btn.dataset.pkgPrice) || 0;
       const minGuests = Math.max(1, Number(btn.dataset.pkgMin) || 50);
 
       pkgIdInput.value = id;
       pkgTitleEl.textContent = name;
-      pkgRateEl.textContent = `Rate: ${formatInr(currentPkgRate)} / guest (min ${minGuests})`;
+      if (pkgMinEl) {
+        pkgMinEl.textContent = `Minimum guests: ${minGuests}`;
+      }
       pkgGuestsInput.value = String(minGuests);
-      updateEstimate();
 
       if (bsModal) bsModal.show();
     });
   });
-
-  pkgGuestsInput.addEventListener('input', updateEstimate);
 
   form.querySelectorAll('input, select, textarea').forEach((field) => {
     field.addEventListener('focus', () => {
@@ -142,17 +124,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
       successIdEl.textContent = `#${data.enquiryId}`;
       successNameEl.textContent = data.packageName || 'Selected Package';
-      successTotalEl.textContent = formatInr(data.estimatedTotal);
       successWaEl.href = data.whatsappUrl;
 
       const opened = window.open(data.whatsappUrl, '_blank', 'noopener,noreferrer');
       if (!opened || opened.closed) {
         popupNoticeEl.textContent = 'Your browser blocked the automatic WhatsApp tab. Please tap "Open WhatsApp Message" below.';
         popupNoticeEl.classList.remove('text-muted');
-        popupNoticeEl.classList.add('vks-maroon-text', 'fw-semibold');
+        popupNoticeEl.classList.add('vks-accent-text', 'fw-semibold');
       } else {
         popupNoticeEl.textContent = 'WhatsApp opened in a new tab. You can also reopen it anytime below.';
-        popupNoticeEl.classList.remove('vks-maroon-text', 'fw-semibold');
+        popupNoticeEl.classList.remove('vks-accent-text', 'fw-semibold');
         popupNoticeEl.classList.add('text-muted');
       }
 

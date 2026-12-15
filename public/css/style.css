@@ -1,18 +1,24 @@
 :root {
-  --vks-maroon: #8B0000;
-  --vks-maroon-dark: #660000;
-  --vks-maroon-soft: #FDF3F3;
-  --vks-gold: #FFD700;
-  --vks-gold-hover: #E6C200;
-  --vks-charcoal: #222222;
-  --vks-muted: #555555;
-  --vks-bg: #F5F5F5;
+  /* Palette sampled from VKS Catering business card & WCAG AA variants */
+  --vks-orange-raw: #E43C0F;
+  --vks-orange: #C8320A;
+  --vks-orange-dark: #A12606;
+  --vks-orange-soft: #FFF2EC;
+  --vks-amber: #F69E00;
+  --vks-amber-hover: #E08F00;
+  --vks-amber-text: #8F5B00;
+  --vks-green: #2D4430;
+  --vks-green-dark: #1E2E20;
+  --vks-green-soft: #EDF3ED;
+  --vks-charcoal: #1F2A20;
+  --vks-muted: #505B51;
+  --vks-bg: #FAF8F4;
   --vks-white: #FFFFFF;
-  --vks-border: #E5E0DC;
+  --vks-border: #E4DDD4;
   --vks-whatsapp: #25D366;
   --vks-whatsapp-text: #0A2E16;
-  --vks-shadow: 0 8px 24px rgba(34, 34, 34, 0.08);
-  --vks-shadow-hover: 0 14px 32px rgba(139, 0, 0, 0.14);
+  --vks-shadow: 0 8px 24px rgba(31, 42, 32, 0.08);
+  --vks-shadow-hover: 0 14px 32px rgba(45, 68, 48, 0.14);
   --vks-radius: 12px;
 }
 
@@ -39,66 +45,76 @@ body {
 
 h1, h2, h3, h4, h5, .font-display {
   font-family: 'Playfair Display', Georgia, serif;
-  color: var(--vks-charcoal);
+  color: var(--vks-green);
   letter-spacing: -0.01em;
 }
 
 /* Top announcement bar */
 .vks-topbar {
-  background-color: var(--vks-charcoal);
-  color: #F5F5F5;
+  background-color: var(--vks-green-dark);
+  color: #F4F7F4;
   font-size: 0.82rem;
   padding: 8px 0;
 }
 
 .vks-topbar a {
-  color: var(--vks-gold);
+  color: var(--vks-amber);
   text-decoration: none;
   font-weight: 500;
 }
 
 .vks-topbar a:hover {
   text-decoration: underline;
+  color: #FFB636;
 }
 
-/* Navbar */
+/* Navbar (Clean White Card Header) */
 .vks-navbar {
   background-color: var(--vks-white);
-  border-bottom: 2px solid rgba(139, 0, 0, 0.12);
-  box-shadow: 0 4px 16px rgba(34, 34, 34, 0.05);
+  border-bottom: 2px solid rgba(45, 68, 48, 0.14);
+  box-shadow: 0 4px 16px rgba(31, 42, 32, 0.06);
 }
 
-.vks-brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  background-color: var(--vks-maroon);
-  color: var(--vks-gold);
-  font-family: 'Playfair Display', Georgia, serif;
-  font-weight: 700;
-  font-size: 1.15rem;
-  flex-shrink: 0;
-}
-
-.vks-brand-title {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-weight: 700;
-  font-size: 1.25rem;
-  color: var(--vks-maroon);
-  line-height: 1.1;
-}
-
-.vks-brand-sub {
-  font-size: 0.7rem;
-  color: var(--vks-muted);
+.vks-nav-logo {
+  height: 50px;
+  width: auto;
   display: block;
 }
 
+@media (min-width: 992px) {
+  .vks-nav-logo {
+    height: 58px;
+  }
+}
+
+.vks-footer-logo {
+  height: 68px;
+  width: auto;
+  display: block;
+}
+
+.vks-login-logo {
+  height: 108px;
+  width: auto;
+  display: block;
+}
+
+.vks-error-logo {
+  height: 84px;
+  width: auto;
+  display: block;
+}
+
+.vks-logo-tile {
+  background-color: var(--vks-white);
+  border-radius: 12px;
+  padding: 8px 14px;
+  display: inline-block;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+}
+
 .vks-navbar .nav-link {
-  color: var(--vks-charcoal);
+  color: var(--vks-green);
   font-weight: 500;
   font-size: 0.9rem;
   min-height: 44px;
@@ -116,20 +132,20 @@ h1, h2, h3, h4, h5, .font-display {
 
 .vks-navbar .nav-link:hover,
 .vks-navbar .nav-link.active {
-  color: var(--vks-maroon);
-  background-color: var(--vks-maroon-soft);
+  color: var(--vks-orange);
+  background-color: var(--vks-orange-soft);
 }
 
 .navbar-toggler {
   min-width: 44px;
   min-height: 44px;
-  border-color: rgba(139, 0, 0, 0.25);
+  border-color: rgba(45, 68, 48, 0.3);
 }
 
 /* Buttons (min 44px tap targets) */
 .btn-vks-primary {
-  background-color: var(--vks-maroon);
-  border-color: var(--vks-maroon);
+  background-color: var(--vks-orange);
+  border-color: var(--vks-orange);
   color: var(--vks-white);
   min-height: 44px;
   padding: 10px 22px;
@@ -143,15 +159,15 @@ h1, h2, h3, h4, h5, .font-display {
 
 .btn-vks-primary:hover,
 .btn-vks-primary:focus {
-  background-color: var(--vks-maroon-dark);
-  border-color: var(--vks-maroon-dark);
+  background-color: var(--vks-orange-dark);
+  border-color: var(--vks-orange-dark);
   color: var(--vks-white);
 }
 
-.btn-vks-gold {
-  background-color: var(--vks-gold);
-  border-color: var(--vks-gold);
-  color: var(--vks-charcoal);
+.btn-vks-amber {
+  background-color: var(--vks-amber);
+  border-color: var(--vks-amber);
+  color: var(--vks-green-dark);
   min-height: 44px;
   padding: 10px 22px;
   font-weight: 600;
@@ -162,16 +178,16 @@ h1, h2, h3, h4, h5, .font-display {
   gap: 8px;
 }
 
-.btn-vks-gold:hover,
-.btn-vks-gold:focus {
-  background-color: var(--vks-gold-hover);
-  border-color: var(--vks-gold-hover);
-  color: var(--vks-charcoal);
+.btn-vks-amber:hover,
+.btn-vks-amber:focus {
+  background-color: var(--vks-amber-hover);
+  border-color: var(--vks-amber-hover);
+  color: var(--vks-green-dark);
 }
 
 .btn-vks-outline {
-  border: 2px solid var(--vks-maroon);
-  color: var(--vks-maroon);
+  border: 2px solid var(--vks-green);
+  color: var(--vks-green);
   background-color: transparent;
   min-width: 44px;
   min-height: 44px;
@@ -184,8 +200,10 @@ h1, h2, h3, h4, h5, .font-display {
   gap: 8px;
 }
 
-.btn-vks-outline:hover {
-  background-color: var(--vks-maroon);
+.btn-vks-outline:hover,
+.btn-vks-outline:focus {
+  background-color: var(--vks-green);
+  border-color: var(--vks-green);
   color: var(--vks-white);
 }
 
@@ -210,34 +228,81 @@ h1, h2, h3, h4, h5, .font-display {
   color: var(--vks-whatsapp-text);
 }
 
-/* Hero Section */
+/* Hero Section — Card-echoed White / Warm Off-White with Corner Swooshes */
 .vks-hero {
-  background-color: var(--vks-maroon);
-  background-image: linear-gradient(135deg, #5C0000 0%, var(--vks-maroon) 58%, #3A0707 100%);
-  color: var(--vks-white);
-  padding: 48px 0;
+  background-color: var(--vks-bg);
+  background-image: linear-gradient(155deg, var(--vks-white) 0%, var(--vks-bg) 62%, #F3EDE2 100%);
+  color: var(--vks-charcoal);
+  padding: 44px 0 48px;
   position: relative;
+  overflow: hidden;
+  border-bottom: 2px solid var(--vks-border);
+}
+
+.vks-hero > .container,
+.vks-page-banner > .container {
+  position: relative;
+  z-index: 1;
+}
+
+/* Top-left orange & amber card swoosh */
+.vks-hero::before,
+.vks-page-banner::before {
+  content: '';
+  position: absolute;
+  top: -70px;
+  left: -80px;
+  width: 260px;
+  height: 180px;
+  border-radius: 0 0 85% 0;
+  background: linear-gradient(135deg, rgba(228, 60, 15, 0.16) 0%, rgba(246, 158, 0, 0.22) 65%, transparent 100%);
+  border-right: 4px solid rgba(246, 158, 0, 0.35);
+  border-bottom: 4px solid rgba(228, 60, 15, 0.22);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Bottom-right dark green & amber card swoosh */
+.vks-hero::after,
+.vks-page-banner::after {
+  content: '';
+  position: absolute;
+  bottom: -85px;
+  right: -75px;
+  width: 300px;
+  height: 200px;
+  border-radius: 85% 0 0 0;
+  background: linear-gradient(315deg, rgba(45, 68, 48, 0.16) 0%, rgba(246, 158, 0, 0.16) 70%, transparent 100%);
+  border-top: 4px solid rgba(246, 158, 0, 0.35);
+  border-left: 4px solid rgba(45, 68, 48, 0.18);
+  pointer-events: none;
+  z-index: 0;
 }
 
 @media (min-width: 992px) {
   .vks-hero {
-    padding: 72px 0;
+    padding: 64px 0;
   }
 }
 
 .vks-hero h1 {
-  color: var(--vks-white);
-  font-size: clamp(2rem, 4vw, 3.15rem);
+  color: var(--vks-green);
+  font-size: clamp(2rem, 4vw, 3.1rem);
   line-height: 1.18;
+}
+
+.vks-hero-lead {
+  color: #364438;
+  font-size: 1.05rem;
 }
 
 .vks-hero-badge {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background-color: rgba(34, 34, 34, 0.72);
-  color: var(--vks-gold);
-  border: 1px solid rgba(255, 215, 0, 0.45);
+  background-color: var(--vks-orange-soft);
+  color: var(--vks-orange);
+  border: 1px solid rgba(200, 50, 10, 0.28);
   padding: 6px 14px;
   border-radius: 999px;
   font-size: 0.82rem;
@@ -247,29 +312,45 @@ h1, h2, h3, h4, h5, .font-display {
 .vks-hero-card {
   border-radius: 16px;
   overflow: hidden;
-  border: 2px solid rgba(255, 215, 0, 0.35);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+  border: 2px solid rgba(246, 158, 0, 0.45);
+  box-shadow: 0 18px 40px rgba(45, 68, 48, 0.18);
+  background-color: var(--vks-green);
 }
 
-/* Page Header Banner */
+.vks-trust-chip {
+  background-color: var(--vks-white);
+  border: 1px solid var(--vks-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  box-shadow: 0 4px 12px rgba(31, 42, 32, 0.05);
+}
+
+/* Page Header Banner (Light Warm Off-White with Corner Swooshes) */
 .vks-page-banner {
-  background-color: var(--vks-charcoal);
-  background-image: linear-gradient(135deg, var(--vks-charcoal) 0%, #3E0B0B 60%, var(--vks-maroon) 100%);
-  color: var(--vks-white);
-  padding: 40px 0;
+  background-color: var(--vks-bg);
+  background-image: linear-gradient(155deg, var(--vks-white) 0%, var(--vks-bg) 68%, #F2ECE0 100%);
+  color: var(--vks-charcoal);
+  padding: 38px 0;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 2px solid var(--vks-border);
 }
 
 .vks-page-banner h1 {
-  color: var(--vks-white);
+  color: var(--vks-green);
   font-size: clamp(1.75rem, 3.5vw, 2.5rem);
 }
 
 .vks-page-banner .vks-kicker {
-  color: var(--vks-gold);
-  font-weight: 600;
+  color: var(--vks-orange);
+  font-weight: 700;
   font-size: 0.85rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
+}
+
+.vks-banner-sub {
+  color: #3E4C40;
 }
 
 /* Cards & Sections (8px spacing rhythm) */
@@ -285,13 +366,14 @@ h1, h2, h3, h4, h5, .font-display {
 
 .vks-section-title {
   font-size: clamp(1.6rem, 3vw, 2.25rem);
+  color: var(--vks-green);
   margin-bottom: 8px;
 }
 
 .vks-divider {
   width: 64px;
   height: 3px;
-  background-color: var(--vks-maroon);
+  background: linear-gradient(90deg, var(--vks-orange-raw) 0%, var(--vks-amber) 100%);
   margin-bottom: 16px;
   border-radius: 2px;
 }
@@ -311,6 +393,12 @@ h1, h2, h3, h4, h5, .font-display {
 .vks-card-interactive:hover {
   transform: translateY(-3px);
   box-shadow: var(--vks-shadow-hover);
+}
+
+.vks-dark-card {
+  background-color: var(--vks-green-dark) !important;
+  color: var(--vks-white) !important;
+  border-color: rgba(246, 158, 0, 0.28) !important;
 }
 
 .vks-dish-img {
@@ -340,15 +428,16 @@ h1, h2, h3, h4, h5, .font-display {
 }
 
 .vks-diet-nonveg {
-  background-color: #FFEBEE;
-  color: #8E0000;
-  border: 1px solid #EF9A9A;
+  background-color: #FFF2EC;
+  color: #9E2405;
+  border: 1px solid #F5B8A5;
 }
 
-/* Dark feature band for gold accents */
+/* Dark green feature band for golden-amber highlights */
 .vks-dark-band {
-  background-color: var(--vks-charcoal);
-  color: #F5F5F5;
+  background-color: var(--vks-green);
+  background-image: linear-gradient(135deg, var(--vks-green-dark) 0%, var(--vks-green) 100%);
+  color: #F4F7F4;
   padding: 48px 0;
 }
 
@@ -357,41 +446,59 @@ h1, h2, h3, h4, h5, .font-display {
   color: var(--vks-white);
 }
 
-.vks-gold-text {
-  color: var(--vks-gold);
+.vks-dark-review-card {
+  background-color: rgba(18, 30, 20, 0.55);
+  border: 1px solid rgba(246, 158, 0, 0.28);
+  border-radius: 12px;
+}
+
+/* High-contrast golden amber on dark green / forest surfaces (4.95:1 to 6.69:1) */
+.vks-highlight-text {
+  color: var(--vks-amber) !important;
+}
+
+/* High-contrast burnt orange on white / off-white / soft-orange surfaces (4.89:1 to 5.36:1) */
+.vks-accent-text {
+  color: var(--vks-orange) !important;
+}
+
+a.vks-accent-text:hover,
+a.vks-accent-text:focus {
+  color: var(--vks-orange-dark) !important;
 }
 
 /* Accordion (FAQ) */
 .accordion-button {
   min-height: 52px;
   font-weight: 600;
-  color: var(--vks-charcoal);
+  color: var(--vks-green);
 }
 
 .accordion-button:not(.collapsed) {
-  background-color: var(--vks-maroon-soft);
-  color: var(--vks-maroon);
+  background-color: var(--vks-orange-soft);
+  color: var(--vks-orange);
   box-shadow: none;
 }
 
-/* Footer */
+/* Footer (Business card bottom dark green band) */
 .vks-footer {
   margin-top: auto;
-  background-color: var(--vks-charcoal);
-  color: #E0E0E0;
+  background-color: var(--vks-green);
+  color: #EDF2EE;
   padding-top: 48px;
   padding-bottom: 24px;
+  border-top: 4px solid var(--vks-amber);
 }
 
 .vks-footer h5,
 .vks-footer h2 {
-  color: var(--vks-gold);
+  color: var(--vks-amber);
   font-size: 1.05rem;
   margin-bottom: 16px;
 }
 
 .vks-footer a {
-  color: #E0E0E0;
+  color: #F4F7F4;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -400,7 +507,7 @@ h1, h2, h3, h4, h5, .font-display {
 }
 
 .vks-footer a:hover {
-  color: var(--vks-gold);
+  color: var(--vks-amber);
 }
 
 .vks-social-btn {
@@ -410,16 +517,17 @@ h1, h2, h3, h4, h5, .font-display {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.1);
-  color: var(--vks-gold) !important;
+  background-color: rgba(255, 255, 255, 0.12);
+  color: var(--vks-amber) !important;
   transition: background-color 0.15s ease;
 }
 
 .vks-social-btn:hover {
-  background-color: var(--vks-maroon);
+  background-color: var(--vks-orange);
+  color: var(--vks-white) !important;
 }
 
-/* Floating WhatsApp Button */
+/* Floating WhatsApp Button (distinct WhatsApp green) */
 .vks-floating-wa {
   position: fixed;
   right: 16px;
@@ -482,7 +590,7 @@ h1, h2, h3, h4, h5, .font-display {
   border-color: #ced4da;
   border-left: 0;
   background-color: var(--vks-white);
-  color: var(--vks-charcoal);
+  color: var(--vks-green);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -490,8 +598,8 @@ h1, h2, h3, h4, h5, .font-display {
 
 .vks-search-clear-btn:hover,
 .vks-search-clear-btn:focus {
-  background-color: var(--vks-maroon-soft);
-  color: var(--vks-maroon);
+  background-color: var(--vks-orange-soft);
+  color: var(--vks-orange);
 }
 
 .vks-cat-strip {
@@ -537,21 +645,21 @@ h1, h2, h3, h4, h5, .font-display {
   border-radius: 999px;
   border: 1px solid var(--vks-border);
   background-color: var(--vks-white);
-  color: var(--vks-charcoal);
+  color: var(--vks-green);
   font-weight: 500;
   font-size: 0.88rem;
 }
 
 .vks-filter-btn:hover,
 .vks-cat-btn:hover {
-  border-color: var(--vks-maroon);
-  color: var(--vks-maroon);
+  border-color: var(--vks-orange);
+  color: var(--vks-orange);
 }
 
 .vks-filter-btn.active,
 .vks-cat-btn.active {
-  background-color: var(--vks-maroon);
-  border-color: var(--vks-maroon);
+  background-color: var(--vks-orange);
+  border-color: var(--vks-orange);
   color: var(--vks-white);
 }
 
@@ -570,8 +678,8 @@ h1, h2, h3, h4, h5, .font-display {
   padding: 0;
   border: 0;
   border-radius: 0;
-  background-color: var(--vks-maroon-soft);
-  color: var(--vks-maroon);
+  background-color: var(--vks-orange-soft);
+  color: var(--vks-orange);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -579,7 +687,7 @@ h1, h2, h3, h4, h5, .font-display {
 
 .vks-step-btn:hover,
 .vks-step-btn:focus {
-  background-color: var(--vks-maroon);
+  background-color: var(--vks-orange);
   color: var(--vks-white);
 }
 
@@ -632,7 +740,7 @@ h1, h2, h3, h4, h5, .font-display {
   bottom: 0;
   z-index: 1035;
   background-color: var(--vks-white);
-  border-top: 2px solid var(--vks-maroon);
+  border-top: 2px solid var(--vks-orange);
   box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.12);
 }
 
@@ -672,27 +780,24 @@ h1, h2, h3, h4, h5, .font-display {
 }
 
 .vks-gallery-trigger:focus-visible {
-  outline: 3px solid var(--vks-maroon);
+  outline: 3px solid var(--vks-orange);
   outline-offset: 2px;
 }
 
+/* Accessible darker amber on light backgrounds (5.73:1 on white) */
 .vks-star-rating,
 .vks-amber-icon {
-  color: #945B00;
+  color: var(--vks-amber-text);
 }
 
 .btn-check:checked + .btn-outline-dark .vks-amber-icon,
 .btn-outline-dark:hover .vks-amber-icon {
-  color: var(--vks-gold);
+  color: var(--vks-amber);
 }
 
-.vks-maroon-text {
-  color: var(--vks-maroon) !important;
-}
-
-a.vks-maroon-text:hover,
-a.vks-maroon-text:focus {
-  color: var(--vks-maroon-dark) !important;
+.vks-modal-header-brand {
+  background-color: var(--vks-green);
+  color: var(--vks-white);
 }
 
 /* Accessibility: Skip Link & Consistent 3px High-Contrast :focus-visible Outlines */
@@ -701,7 +806,7 @@ a.vks-maroon-text:focus {
   top: -120px;
   left: 12px;
   z-index: 2000;
-  background-color: var(--vks-charcoal);
+  background-color: var(--vks-green-dark);
   color: var(--vks-white);
   padding: 12px 20px;
   min-height: 44px;
@@ -710,7 +815,7 @@ a.vks-maroon-text:focus {
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-  border: 2px solid var(--vks-gold);
+  border: 2px solid var(--vks-amber);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
@@ -718,7 +823,7 @@ a.vks-maroon-text:focus {
 .vks-skip-link:focus-visible {
   top: 12px;
   color: var(--vks-white);
-  outline: 3px solid var(--vks-gold);
+  outline: 3px solid var(--vks-amber);
   outline-offset: 2px;
 }
 
@@ -743,15 +848,14 @@ textarea:focus-visible,
 .vks-gallery-trigger:focus-visible,
 #galleryLightboxModal button:focus-visible,
 #galleryLightboxModal .btn-close:focus-visible {
-  outline: 3px solid var(--vks-maroon) !important;
+  outline: 3px solid var(--vks-green) !important;
   outline-offset: 2px !important;
 }
 
 .vks-topbar a:focus-visible,
 .vks-footer a:focus-visible,
-.vks-hero a:focus-visible,
-.vks-hero button:focus-visible,
-.vks-page-banner a:focus-visible,
+.vks-dark-band a:focus-visible,
+.vks-dark-card a:focus-visible,
 .vks-admin-sidebar a:focus-visible,
 .vks-admin-sidebar button:focus-visible,
 .vks-admin-sidebar-mobile a:focus-visible,
@@ -760,7 +864,7 @@ textarea:focus-visible,
 #galleryLightboxModal .btn-close:focus-visible,
 .btn-vks-primary:focus-visible,
 .vks-floating-wa:focus-visible {
-  outline: 3px solid var(--vks-gold) !important;
+  outline: 3px solid var(--vks-amber) !important;
   outline-offset: 2px !important;
 }
 

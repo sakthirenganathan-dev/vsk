@@ -1,12 +1,23 @@
 <footer class="vks-footer mt-auto">
+  <% const footerPhones = (typeof sitePhones !== 'undefined' && Array.isArray(sitePhones) && sitePhones.length) ? sitePhones : [{ tel: '+91' + String(siteSettings.phone || '').replace(/\D/g, '').slice(-10), display: siteSettings.phone }]; %>
   <div class="container">
     <div class="row g-4">
       <div class="col-12 col-md-6 col-lg-4">
-        <h2 class="h5 font-display"><%= siteSettings.site_title %></h2>
-        <p class="small mb-2 vks-gold-text"><%= siteSettings.tagline %></p>
+        <a href="/" class="vks-logo-tile mb-3" aria-label="<%= siteSettings.site_title %> Home">
+          <img
+            src="/images/logo-full.webp"
+            srcset="/images/logo-full.webp 1x, /images/logo-full-2x.webp 2x"
+            width="262"
+            height="173"
+            alt="VKS Catering logo"
+            class="vks-footer-logo"
+            loading="lazy"
+          >
+        </a>
+        <p class="small mb-2 vks-highlight-text fw-semibold"><%= siteSettings.tagline %></p>
         <p class="small mb-3">
-          Trusted wedding, corporate, and family event caterers in Coimbatore, Tamil Nadu.
-          Authentic South Indian &amp; Kongu flavours served with warmth and hygiene.
+          Premium Taste | Perfect Service | Memorable Events.
+          Trusted wedding, corporate, and family event caterers across Coimbatore, Tamil Nadu.
         </p>
         <div class="d-flex gap-2">
           <% if (socialLinks.whatsapp) { %>
@@ -57,30 +68,34 @@
       <div class="col-12 col-lg-4">
         <h2 class="h5">Reach Us — Coimbatore</h2>
         <ul class="list-unstyled small mb-0">
-          <li class="mb-2">
-            <i class="bi bi-geo-alt-fill vks-gold-text me-2" aria-hidden="true"></i>
+          <li class="mb-2 d-flex align-items-start">
+            <i class="bi bi-geo-alt-fill vks-highlight-text me-2 mt-1" aria-hidden="true"></i>
             <span><%= siteSettings.address %></span>
           </li>
-          <li class="mb-2">
-            <i class="bi bi-telephone-fill vks-gold-text me-2" aria-hidden="true"></i>
-            <a href="tel:<%= siteSettings.phone.replace(/\s+/g, '') %>"><%= siteSettings.phone %></a>
+          <li class="mb-1 d-flex align-items-start">
+            <i class="bi bi-telephone-fill vks-highlight-text me-2 mt-2" aria-hidden="true"></i>
+            <div class="d-flex flex-wrap column-gap-3 row-gap-0">
+              <% footerPhones.forEach((p) => { %>
+                <a class="vks-tap-link" href="tel:<%= p.tel %>"><%= p.display %></a>
+              <% }); %>
+            </div>
           </li>
-          <li class="mb-2">
-            <i class="bi bi-envelope-fill vks-gold-text me-2" aria-hidden="true"></i>
-            <a href="mailto:<%= siteSettings.email %>"><%= siteSettings.email %></a>
+          <li class="mb-1 d-flex align-items-center">
+            <i class="bi bi-envelope-fill vks-highlight-text me-2" aria-hidden="true"></i>
+            <a class="vks-tap-link" href="mailto:<%= siteSettings.email %>"><%= siteSettings.email %></a>
           </li>
-          <li>
-            <i class="bi bi-clock-fill vks-gold-text me-2" aria-hidden="true"></i>
+          <li class="d-flex align-items-center mt-1">
+            <i class="bi bi-clock-fill vks-highlight-text me-2" aria-hidden="true"></i>
             <span><%= siteSettings.hours %></span>
           </li>
         </ul>
       </div>
     </div>
 
-    <hr class="border-secondary my-4">
+    <hr class="border-light border-opacity-25 my-4">
 
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small">
-      <p class="mb-0">&copy; <%= currentYear %> <%= siteSettings.site_title %>, Coimbatore. All rights reserved.</p>
+      <p class="mb-0">&copy; <%= currentYear %> <%= siteSettings.site_title %>, Coimbatore. Premium Taste | Perfect Service | Memorable Events.</p>
       <div class="d-flex gap-3">
         <a href="/privacy-policy">Privacy Policy</a>
         <a href="/terms">Terms &amp; Conditions</a>

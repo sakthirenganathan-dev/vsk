@@ -1,13 +1,14 @@
 <a href="#mainContent" class="vks-skip-link">Skip to main content</a>
+<% const navPhones = (typeof sitePhones !== 'undefined' && Array.isArray(sitePhones) && sitePhones.length) ? sitePhones : [{ tel: '+91' + String(siteSettings.phone || '').replace(/\D/g, '').slice(-10), display: siteSettings.phone }]; %>
 <div class="vks-topbar d-none d-md-block">
   <div class="container d-flex justify-content-between align-items-center">
     <div>
-      <i class="bi bi-geo-alt-fill vks-gold-text me-1" aria-hidden="true"></i>
-      <span>Coimbatore, Tamil Nadu &bull; <%= siteSettings.hours %></span>
+      <i class="bi bi-geo-alt-fill vks-highlight-text me-1" aria-hidden="true"></i>
+      <span>Ondipudur, Coimbatore &bull; <%= siteSettings.hours %></span>
     </div>
     <div class="d-flex align-items-center gap-3">
-      <a href="tel:<%= siteSettings.phone.replace(/\s+/g, '') %>">
-        <i class="bi bi-telephone-fill me-1" aria-hidden="true"></i><%= siteSettings.phone %>
+      <a href="tel:<%= navPhones[0].tel %>">
+        <i class="bi bi-telephone-fill me-1" aria-hidden="true"></i><%= navPhones[0].display %>
       </a>
       <a href="mailto:<%= siteSettings.email %>">
         <i class="bi bi-envelope-fill me-1" aria-hidden="true"></i><%= siteSettings.email %>
@@ -19,12 +20,15 @@
 <header class="sticky-top">
   <nav class="navbar navbar-expand-lg vks-navbar" aria-label="Main Navigation">
     <div class="container">
-      <a class="navbar-brand d-flex align-items-center gap-2 py-1" href="/">
-        <span class="vks-brand-mark" aria-hidden="true">VKS</span>
-        <span>
-          <span class="vks-brand-title d-block"><%= siteSettings.site_title %></span>
-          <span class="vks-brand-sub"><%= siteSettings.tagline %></span>
-        </span>
+      <a class="navbar-brand d-flex align-items-center gap-2 py-1" href="/" aria-label="<%= siteSettings.site_title %> — Home">
+        <img
+          src="/images/logo-full.webp"
+          srcset="/images/logo-full.webp 1x, /images/logo-full-2x.webp 2x"
+          width="262"
+          height="173"
+          alt="VKS Catering logo"
+          class="vks-nav-logo"
+        >
       </a>
 
       <button

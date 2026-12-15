@@ -1,8 +1,8 @@
 # VKS Catering — Production Website & Admin Platform
 
-**"Delicious Food, Memorable Moments"** — Coimbatore, Tamil Nadu, India.
+**"Delicious Moments, Perfectly Served"** — 1, Pattaiyam Thottam, Nesavalar Colony Road, Ondipudur, Coimbatore - 641016, Tamil Nadu, India.
 
-A mobile-first Node.js + Express 5 + MySQL web application where catering customers browse dishes, calculate live estimates, submit event details (persisted to MySQL before redirecting to a prefilled WhatsApp message), request quotes, explore packages/gallery/reviews/FAQs, and where the business owner manages everything via a secure `/admin` panel.
+A mobile-first Node.js + Express 5 + MySQL web application where catering customers browse dishes with quantities, request quotes, explore packages/gallery/reviews/FAQs, and submit event details (persisted to MySQL before redirecting to WhatsApp so the owner shares personalised quotations directly), while the business owner manages everything via a secure `/admin` panel (including optional private payment tracking on bookings).
 
 ---
 
@@ -45,7 +45,7 @@ A mobile-first Node.js + Express 5 + MySQL web application where catering custom
      ```bash
      npm run db:setup
      ```
-     Or seed sample rows alone in development via `npm run db:seed-demo` (`INSERT IGNORE` preserves existing settings, prices, and WhatsApp number).
+     Or seed sample rows alone in development via `npm run db:seed-demo` (`INSERT IGNORE` preserves existing settings and WhatsApp number).
 5. **Start the server**:
    ```bash
    npm start

@@ -80,13 +80,14 @@ const validateBookingUpdate = [
     .withMessage('Guests must be between 1 and 10,000.')
     .toInt(),
   body('total_amount')
+    .optional({ values: 'falsy' })
     .trim()
     .matches(/^\d+(?:\.\d{1,2})?$/)
     .withMessage('Total amount must be a valid INR amount (at most 2 decimal places).')
     .custom((val) => {
       const n = Number(val);
-      if (!Number.isFinite(n) || n < 0.01 || n > 100000000) {
-        throw new Error('Total amount must be at least ₹0.01.');
+      if (!Number.isFinite(n) || n < 0 || n > 100000000) {
+        throw new Error('Total amount must be ₹0 or greater.');
       }
       return true;
     })
@@ -100,7 +101,10 @@ const validateBookingUpdate = [
     .withMessage('Advance amount must be ₹0 or greater.')
     .toFloat()
     .custom((adv, { req }) => {
-      const total = Number(req.body.total_amount);
+      const rawTotal = req.body.total_amount;
+      const total = rawTotal === undefined || rawTotal === null || String(rawTotal).trim() === ''
+        ? 0
+        : Number(rawTotal);
       if (!Number.isNaN(total) && Number(adv) > total) {
         throw new Error('Advance amount cannot exceed total amount.');
       }
@@ -122,8 +126,9 @@ async function updateBooking(req, res) {
     return res.redirect(`/admin/bookings/${id}`);
   }
 
-  const totalAmount = Number(req.body.total_amount);
-  const advanceAmount = req.body.advance_amount === '' || req.body.advance_amount === undefined
+  const rawTotal = req.body.total_amount;
+  const totalAmount = rawTotal === '' || rawTotal === undefined || rawTotal === null ? 0 : Number(rawTotal);
+  const advanceAmount = req.body.advance_amount === '' || req.body.advance_amount === undefined || req.body.advance_amount === null
     ? 0
     : Number(req.body.advance_amount);
 

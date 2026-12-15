@@ -15,11 +15,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const desktopListEl = document.getElementById('desktopSelectedList');
   const desktopCountEl = document.getElementById('desktopSummaryCount');
-  const desktopTotalEl = document.getElementById('desktopEstimatedTotal');
 
   const mobileListEl = document.getElementById('mobileSelectedList');
   const mobileCountEl = document.getElementById('mobileSummaryCount');
-  const mobileTotalEl = document.getElementById('mobileEstimatedTotal');
 
   const clearBtns = Array.from(document.querySelectorAll('.clear-selection-btn'));
   const openModalBtns = Array.from(document.querySelectorAll('.open-enquiry-modal-btn'));
@@ -33,20 +31,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const submitLabel = document.getElementById('submitEnquiryLabel');
 
   const modalSummaryItemsEl = document.getElementById('modalSummaryItems');
-  const modalSummaryTotalEl = document.getElementById('modalSummaryTotal');
   const successEnquiryIdEl = document.getElementById('successEnquiryId');
-  const successTotalEl = document.getElementById('successEstimatedTotal');
   const successWaLinkEl = document.getElementById('successWhatsAppLink');
   const popupNoticeEl = document.getElementById('popupFallbackNotice');
 
-  // Build catalog map from rendered DOM items
+  // Build catalog map from rendered DOM items (no pricing on customer side)
   const catalog = new Map();
   menuCols.forEach((col) => {
     const id = Number(col.dataset.itemId);
     catalog.set(id, {
       id,
       name: col.dataset.name,
-      price: Number(col.dataset.price),
       category: col.dataset.category,
       veg: col.dataset.veg,
       search: col.dataset.search
@@ -57,13 +52,6 @@ document.addEventListener('DOMContentLoaded', () => {
   let selection = new Map();
   let activeCategory = 'all';
   let activeDiet = 'all';
-
-  function formatInr(amount) {
-    return '₹' + Number(amount).toLocaleString('en-IN', {
-      maximumFractionDigits: 2,
-      minimumFractionDigits: Number(amount) % 1 === 0 ? 0 : 2
-    });
-  }
 
   function clampQty(val) {
     const parsed = parseInt(String(val), 10);
@@ -77,11 +65,11 @@ document.addEventListener('DOMContentLoaded', () => {
         window.sessionStorage.removeItem(STORAGE_KEY);
         return;
       }
-      const obj = {};
+      const itemsObj = {};
       selection.forEach((qty, id) => {
-        if (qty > 0) obj[id] = qty;
+        if (qty > 0) itemsObj[id] = qty;
       });
-      window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+      window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 2, items: itemsObj }));
     } catch (_) {
       // Ignore sessionStorage restrictions
     }
@@ -92,14 +80,36 @@ document.addEventListener('DOMContentLoaded', () => {
       const raw = window.sessionStorage.getItem(STORAGE_KEY);
       if (!raw) return;
       const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== 'object') return;
-      Object.entries(parsed).forEach(([k, v]) => {
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
+
+      // Ignore legacy/tampered payloads that include price or total fields
+      if (Object.prototype.hasOwnProperty.call(parsed, 'price') ||
+          Object.prototype.hasOwnProperty.call(parsed, 'total') ||
+          Object.prototype.hasOwnProperty.call(parsed, 'estimatedTotal')) {
+        window.sessionStorage.removeItem(STORAGE_KEY);
+        return;
+      }
+
+      const sourceMap = parsed.version === 2 && parsed.items && typeof parsed.items === 'object'
+        ? parsed.items
+        : parsed;
+
+      let hadLegacyPriceEntry = false;
+      Object.entries(sourceMap).forEach(([k, v]) => {
+        if (v && typeof v === 'object') {
+          hadLegacyPriceEntry = true;
+          return;
+        }
         const id = Number(k);
         const qty = clampQty(v);
         if (catalog.has(id) && qty > 0) {
           selection.set(id, qty);
         }
       });
+
+      if (hadLegacyPriceEntry && selection.size === 0) {
+        window.sessionStorage.removeItem(STORAGE_KEY);
+      }
     } catch (_) {
       // Ignore malformed storage
     }
@@ -131,7 +141,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const meta = document.createElement('div');
     meta.className = 'text-muted';
     meta.style.fontSize = '0.78rem';
-    meta.textContent = `${qty} × ${formatInr(item.price)} = ${formatInr(item.price * qty)}`;
+    meta.textContent = `Qty: ${qty} ${qty === 1 ? 'serving' : 'servings'}`;
 
     info.appendChild(title);
     info.appendChild(meta);
@@ -153,7 +163,6 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderSummary() {
     let dishCount = 0;
     let totalPlates = 0;
-    let totalAmount = 0;
 
     desktopListEl.innerHTML = '';
     mobileListEl.innerHTML = '';
@@ -163,7 +172,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!item || qty <= 0) return;
       dishCount += 1;
       totalPlates += qty;
-      totalAmount += item.price * qty;
 
       desktopListEl.appendChild(buildSelectedItemRow(item, qty));
       mobileListEl.appendChild(buildSelectedItemRow(item, qty));
@@ -174,17 +182,13 @@ document.addEventListener('DOMContentLoaded', () => {
       mobileListEl.innerHTML = '<p class="small text-muted mb-0">No items selected yet.</p>';
     }
 
-    const formattedTotal = formatInr(totalAmount);
     const labelText = `${dishCount} ${dishCount === 1 ? 'dish' : 'dishes'} (${totalPlates} qty)`;
 
     desktopCountEl.textContent = dishCount === 0 ? '0 items selected' : labelText;
-    desktopTotalEl.textContent = formattedTotal;
-
     mobileCountEl.textContent = dishCount === 0 ? '0 items' : labelText;
-    mobileTotalEl.textContent = `Est. Total: ${formattedTotal}`;
-
-    modalSummaryItemsEl.textContent = labelText;
-    modalSummaryTotalEl.textContent = formattedTotal;
+    if (modalSummaryItemsEl) {
+      modalSummaryItemsEl.textContent = labelText;
+    }
 
     clearBtns.forEach((btn) => {
       btn.classList.toggle('d-none', dishCount === 0);
@@ -467,17 +471,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (bsEnquiryModal) bsEnquiryModal.hide();
 
         successEnquiryIdEl.textContent = `#${data.enquiryId}`;
-        successTotalEl.textContent = formatInr(data.estimatedTotal);
         successWaLinkEl.href = data.whatsappUrl;
 
         const opened = window.open(data.whatsappUrl, '_blank', 'noopener,noreferrer');
         if (!opened || opened.closed) {
           popupNoticeEl.textContent = 'Your browser blocked the automatic WhatsApp tab. Please tap "Open WhatsApp Message" below to send your enquiry.';
           popupNoticeEl.classList.remove('text-muted');
-          popupNoticeEl.classList.add('vks-maroon-text', 'fw-semibold');
+          popupNoticeEl.classList.add('vks-accent-text', 'fw-semibold');
         } else {
           popupNoticeEl.textContent = 'WhatsApp opened in a new tab. You can also reopen it anytime using the button below.';
-          popupNoticeEl.classList.remove('vks-maroon-text', 'fw-semibold');
+          popupNoticeEl.classList.remove('vks-accent-text', 'fw-semibold');
           popupNoticeEl.classList.add('text-muted');
         }
 

@@ -9,6 +9,7 @@ const faqModel = require('../models/faqModel');
 const { buildWhatsAppUrl } = require('../utils/whatsapp');
 const { ALLOWED_EVENT_TYPES, getTodayIstDateString } = require('./enquiryController');
 const { config } = require('../config/env');
+const { buildPhoneLinks } = require('../middleware/settings');
 
 function buildLocalBusinessSchema(siteSettings, socialLinks, reviewStats = null) {
   const sameAs = [
@@ -18,22 +19,25 @@ function buildLocalBusinessSchema(siteSettings, socialLinks, reviewStats = null)
     socialLinks.google_map
   ].filter(Boolean);
 
+  const phonesList = buildPhoneLinks(siteSettings).map((p) => p.tel);
+
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'FoodEstablishment',
     name: siteSettings.site_title,
     description: `${siteSettings.tagline}. Traditional South Indian & Kongu wedding, corporate, and event catering in Coimbatore, Tamil Nadu.`,
     url: config.baseUrl,
-    telephone: siteSettings.phone,
+    logo: `${config.baseUrl}/images/logo-full-2x.webp`,
+    image: `${config.baseUrl}/images/og-image.webp`,
+    telephone: phonesList.length > 1 ? phonesList : (phonesList[0] || siteSettings.phone),
     email: siteSettings.email,
     servesCuisine: ['South Indian', 'Kongu Cuisine', 'North Indian', 'Biryani'],
-    priceRange: '₹₹',
     address: {
       '@type': 'PostalAddress',
       streetAddress: siteSettings.address,
-      addressLocality: 'Coimbatore',
+      addressLocality: 'Ondipudur, Coimbatore',
       addressRegion: 'Tamil Nadu',
-      postalCode: '641002',
+      postalCode: '641016',
       addressCountry: 'IN'
     },
     openingHours: siteSettings.hours,
@@ -114,7 +118,7 @@ async function renderServices(req, res) {
       badge: 'Punctual',
       icon: 'bi-briefcase',
       summary: 'Hygienic buffet spreads and executive meal boxes delivered on time for IT parks, Codissia expos, college fests, and seminars.',
-      highlights: ['On-schedule delivery across Coimbatore', 'Balanced South & North Indian menus', 'GST invoice & transparent per-head billing'],
+      highlights: ['On-schedule delivery across Coimbatore', 'Balanced South & North Indian menus', 'Custom corporate catering plans & billing'],
       waHref: buildWhatsAppUrl(waNum, { plainMessage: 'Hello VKS Catering, I would like to enquire about Corporate Catering.' })
     },
     {
@@ -140,7 +144,7 @@ async function renderServices(req, res) {
 async function renderContact(req, res) {
   res.render('public/contact', {
     pageTitle: `Contact Us — ${res.locals.siteSettings.site_title} Coimbatore`,
-    metaDescription: 'Contact VKS Catering in RS Puram, Coimbatore for catering enquiries, tasting appointments, phone, email, hours, and directions.',
+    metaDescription: 'Contact VKS Catering in Ondipudur, Coimbatore for catering enquiries, tasting appointments, phone numbers, email, hours, and directions.',
     canonicalPath: '/contact',
     jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks)
   });
@@ -150,7 +154,7 @@ async function renderFaq(req, res) {
   const faqs = await faqModel.getActiveFaqs();
   res.render('public/faq', {
     pageTitle: `Frequently Asked Questions — ${res.locals.siteSettings.site_title}`,
-    metaDescription: 'Answers to common questions about VKS Catering bookings, minimum guest count, estimate pricing, veg/non-veg kitchens, and Coimbatore service areas.',
+    metaDescription: 'Answers to common questions about VKS Catering bookings, minimum guest count, custom WhatsApp quotations, veg/non-veg kitchens, and Coimbatore service areas.',
     canonicalPath: '/faq',
     jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks),
     faqs
@@ -169,7 +173,7 @@ async function renderPrivacy(req, res) {
 async function renderTerms(req, res) {
   res.render('public/terms', {
     pageTitle: `Terms & Conditions — ${res.locals.siteSettings.site_title}`,
-    metaDescription: 'Terms and conditions for VKS Catering event bookings, estimated pricing, GST, transport, and cancellations.',
+    metaDescription: 'Terms and conditions for VKS Catering event bookings, WhatsApp quotations, confirmations, and cancellations.',
     canonicalPath: '/terms',
     jsonLd: null
   });
@@ -217,8 +221,8 @@ async function renderMenu(req, res) {
   ]);
 
   res.render('public/menu', {
-    pageTitle: `Catering Menu & Estimate Builder — ${res.locals.siteSettings.site_title} Coimbatore`,
-    metaDescription: 'Browse VKS Catering dishes in Coimbatore — Breakfast, Starters, Veg Meals, Biryani, Sweets. Select quantities for an instant estimate and WhatsApp enquiry.',
+    pageTitle: `Catering Menu & Dish Selector — ${res.locals.siteSettings.site_title} Coimbatore`,
+    metaDescription: 'Browse VKS Catering dishes in Coimbatore — Breakfast, Starters, Veg Meals, Biryani, Sweets. Choose dishes and quantities to send your WhatsApp enquiry for a custom quotation.',
     canonicalPath: '/menu',
     bodyClass: 'page-menu',
     jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks),
@@ -234,7 +238,7 @@ async function renderPackages(req, res) {
 
   res.render('public/packages', {
     pageTitle: `Catering Packages — ${res.locals.siteSettings.site_title} Coimbatore`,
-    metaDescription: 'Explore VKS Catering wedding, corporate, and celebration catering packages in Coimbatore with per-head estimates and WhatsApp booking enquiry.',
+    metaDescription: 'Explore VKS Catering wedding, corporate, and celebration catering packages in Coimbatore with tailored WhatsApp quotation enquiries.',
     canonicalPath: '/packages',
     jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks),
     packages,

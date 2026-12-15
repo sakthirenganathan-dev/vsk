@@ -5,7 +5,6 @@ const menuItemModel = require('../models/menuItemModel');
 const categoryModel = require('../models/categoryModel');
 const { processAndSaveImage, deleteUploadedFile } = require('../middleware/upload');
 const { setFlash } = require('../middleware/flash');
-const { formatInr } = require('./adminDashboardController');
 
 const DEFAULT_MENU_IMAGE = '/images/dish-veg-meals.webp';
 const MEAL_TYPES = ['breakfast', 'lunch', 'starters', 'sweets', 'all_day'];
@@ -67,8 +66,7 @@ async function listMenu(req, res) {
       page: result.page,
       totalPages: result.totalPages,
       total: result.total
-    },
-    formatInr
+    }
   });
 }
 
@@ -87,7 +85,6 @@ async function renderAddForm(req, res) {
       category_id: categories[0] ? categories[0].id : '',
       name: '',
       description: '',
-      price: '',
       is_veg: 1,
       meal_type: 'lunch',
       status: 'active',
@@ -127,14 +124,6 @@ const validateMenuItem = [
   body('name').trim().isLength({ min: 2, max: 140 }).withMessage('Dish name must be between 2 and 140 characters.'),
   body('category_id').isInt({ min: 1 }).withMessage('Please select a valid category.').toInt(),
   body('description').trim().isLength({ min: 5, max: 320 }).withMessage('Description must be between 5 and 320 characters.'),
-  body('price')
-    .trim()
-    .matches(/^\d+(?:\.\d{1,2})?$/)
-    .withMessage('Price must be a valid INR amount with up to 2 decimal places.')
-    .custom((v) => {
-      if (Number(v) <= 0 || Number(v) > 1000000) throw new Error('Price must be greater than ₹0.');
-      return true;
-    }),
   body('is_veg').isIn(['0', '1']).withMessage('Please choose Veg or Non-Veg.'),
   body('meal_type').trim().isIn(MEAL_TYPES).withMessage('Invalid meal type.'),
   body('status').trim().isIn(ITEM_STATUSES).withMessage('Invalid status.'),
@@ -155,7 +144,6 @@ async function renderFormWithError(req, res, { isEdit, existingItem, formError }
       category_id: Number(req.body.category_id) || (existingItem && existingItem.category_id) || '',
       name: req.body.name || '',
       description: req.body.description || '',
-      price: req.body.price || '',
       is_veg: req.body.is_veg === '0' ? 0 : 1,
       meal_type: req.body.meal_type || 'lunch',
       status: req.body.status || 'active',
@@ -200,7 +188,6 @@ async function createMenu(req, res) {
       categoryId: Number(req.body.category_id),
       name: String(req.body.name).trim(),
       description: String(req.body.description).trim(),
-      price: Number(req.body.price),
       image: imagePath,
       isVeg: req.body.is_veg === '1',
       mealType: String(req.body.meal_type).trim(),
@@ -264,7 +251,6 @@ async function updateMenu(req, res) {
       categoryId: Number(req.body.category_id),
       name: String(req.body.name).trim(),
       description: String(req.body.description).trim(),
-      price: Number(req.body.price),
       image: nextImagePath,
       isVeg: req.body.is_veg === '1',
       mealType: String(req.body.meal_type).trim(),

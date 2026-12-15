@@ -100,7 +100,6 @@ function testUx04SearchClearAndTwoTapClearAll() {
     dataset: {
       itemId: '1',
       name: 'Chicken Biryani',
-      price: '180',
       category: 'lunch',
       veg: 'nonveg',
       search: 'chicken biryani lunch'
@@ -382,8 +381,8 @@ async function testPhaseBRenderedPages() {
     assert(menuRes.body.includes('id="menuSearchClearBtn"'));
     assert(menuRes.body.includes('class="d-flex flex-md-wrap gap-2 vks-cat-strip"'));
     assert(/id="menuResultCount"[^>]*aria-live="polite"[^>]*aria-atomic="true"/.test(menuRes.body));
-    assert(/id="desktopEstimatedTotal"[^>]*aria-live="polite"[^>]*aria-atomic="true"/.test(menuRes.body));
-    assert(/id="mobileEstimatedTotal"[^>]*aria-live="polite"[^>]*aria-atomic="true"/.test(menuRes.body));
+    assert(/id="desktopSummaryCount"[^>]*aria-live="polite"[^>]*aria-atomic="true"/.test(menuRes.body));
+    assert(/id="mobileSummaryCount"[^>]*aria-live="polite"[^>]*aria-atomic="true"/.test(menuRes.body));
     assert(/id="menuEmptyState"[^>]*aria-live="polite"[^>]*aria-atomic="true"/.test(menuRes.body));
 
     // UX-06B on /gallery

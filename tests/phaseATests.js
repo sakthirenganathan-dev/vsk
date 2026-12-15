@@ -184,21 +184,22 @@ async function testUx01FooterAndDrawerFab() {
 }
 
 function testUx02ContrastAndTemplates() {
-  // Verify exact WCAG AA contrast thresholds programmatically
-  assert(contrastRatio('#8B0000', '#FFFFFF') >= 4.5);
-  assert(contrastRatio('#8B0000', '#F8F9FA') >= 4.5);
-  assert(contrastRatio('#8B0000', '#F5F5F5') >= 4.5);
-  assert(contrastRatio('#8B0000', '#FCEBEE') >= 4.5);
-  assert(contrastRatio('#945B00', '#FFFFFF') >= 4.5);
-  assert(contrastRatio('#945B00', '#F8F9FA') >= 4.5);
-  assert(contrastRatio('#FFD700', '#212529') >= 4.5);
-  assert(contrastRatio('#FFD700', '#222222') >= 4.5);
+  // Verify exact WCAG AA contrast thresholds programmatically for the VKS Business Card Palette
+  assert(contrastRatio('#2D4430', '#FFFFFF') >= 4.5);
+  assert(contrastRatio('#2D4430', '#FAF8F4') >= 4.5);
+  assert(contrastRatio('#C8320A', '#FFFFFF') >= 4.5);
+  assert(contrastRatio('#C8320A', '#FAF8F4') >= 4.5);
+  assert(contrastRatio('#C8320A', '#FFF2EC') >= 4.5);
+  assert(contrastRatio('#8F5B00', '#FFFFFF') >= 4.5);
+  assert(contrastRatio('#8F5B00', '#F8F9FA') >= 4.5);
+  assert(contrastRatio('#F69E00', '#2D4430') >= 4.5);
+  assert(contrastRatio('#F69E00', '#1E2E20') >= 4.5);
 
-  // Client JS files must use vks-maroon-text instead of text-danger for popup notice styling
+  // Client JS files must use vks-accent-text instead of text-danger for popup notice styling
   for (const jsRel of ['public/js/menu.js', 'public/js/quote.js', 'public/js/packages.js']) {
     const src = fs.readFileSync(path.join(ROOT, jsRel), 'utf8');
     assert(!src.includes("'text-danger'") && !src.includes('"text-danger"'), `${jsRel} still references text-danger`);
-    assert(src.includes('vks-maroon-text'), `${jsRel} should use vks-maroon-text`);
+    assert(src.includes('vks-accent-text'), `${jsRel} should use vks-accent-text`);
   }
 
   // Review form uses accessible .vks-amber-icon instead of .text-warning on light buttons
@@ -228,14 +229,14 @@ async function testPhaseARenderedPages() {
       assert(/href="\/quote\?package=\d+"/.test(homeRes.body), 'Home package button must link to /quote?package=<id>');
     }
     assert(homeRes.body.includes('Quick chat on WhatsApp'), 'Home must label direct wa.me links as Quick chat on WhatsApp');
-    assert(homeRes.body.includes('For a price quote with event details, use'), 'Home must show Quick chat hint');
+    assert(homeRes.body.includes('Need a custom menu proposal'), 'Home must show Quick chat hint');
     assert(!homeRes.body.includes('text-warning'), 'Home must not render low-contrast text-warning');
 
     for (const p of ['/services', '/contact', '/faq']) {
       const r = await httpGet(port, p);
       assert.strictEqual(r.status, 200, `${p} returned ${r.status}`);
       assert(r.body.includes('Quick chat on WhatsApp'), `${p} must label direct wa.me links as Quick chat on WhatsApp`);
-      assert(r.body.includes('For a price quote with event details, use'), `${p} must include Quick chat hint`);
+      assert(r.body.includes('Need a custom menu proposal'), `${p} must include Quick chat hint`);
     }
 
     const menuRes = await httpGet(port, '/menu');
@@ -245,12 +246,12 @@ async function testPhaseARenderedPages() {
     assert(menuRes.body.includes('id="menuEnquiryForm"'), '/menu must preserve #menuEnquiryForm');
     assert(menuRes.body.includes('Enquire on WhatsApp'), '/menu must preserve Enquire on WhatsApp DB-saving button');
     assert(
-      /class="[^"]*vks-maroon-text[^"]*"[^>]*id="desktopEstimatedTotal"/.test(menuRes.body),
-      '/menu desktop total must use vks-maroon-text'
+      /class="[^"]*text-muted[^"]*"[^>]*id="desktopSummaryCount"/.test(menuRes.body),
+      '/menu desktop summary count must be present'
     );
     assert(
-      /class="[^"]*vks-maroon-text[^"]*"[^>]*id="mobileEstimatedTotal"/.test(menuRes.body),
-      '/menu mobile total must use vks-maroon-text'
+      /class="[^"]*text-dark[^"]*"[^>]*id="mobileSummaryCount"/.test(menuRes.body),
+      '/menu mobile summary count must be present'
     );
     assert(!menuRes.body.includes('text-warning'), '/menu must not use text-warning');
 
@@ -302,13 +303,13 @@ async function testPhaseARenderedPages() {
       formError: null
     });
     assert(!menuFormHtml.includes('text-warning'), '/admin/menu/new must not use text-warning on light card');
-    assert(menuFormHtml.includes('vks-maroon-text'), '/admin/menu/new must use vks-maroon-text');
+    assert(menuFormHtml.includes('vks-accent-text'), '/admin/menu/new must use vks-accent-text');
 
     const bookingsHtml = await renderView('admin/bookings', {
       bookings: [{
         id: 1,
         customer_name: 'Tester',
-        customer_phone: '9842255511',
+        customer_phone: '8124754600',
         event_date: new Date('2026-12-25'),
         location: 'Coimbatore',
         guests: 100,
@@ -322,7 +323,7 @@ async function testPhaseARenderedPages() {
       pagination: { page: 1, total: 1, totalPages: 1 },
       sums: { totalAmount: 10000, advanceAmount: 4000, balanceAmount: 6000 }
     });
-    assert(bookingsHtml.includes('vks-maroon-text'), '/admin/bookings must use vks-maroon-text for balance totals');
+    assert(bookingsHtml.includes('vks-accent-text'), '/admin/bookings must use vks-accent-text for balance totals');
     assert(!bookingsHtml.includes('text-danger'), '/admin/bookings must replace text-danger on light card');
 
     for (const adminView of ['dashboard.ejs', 'menu.ejs', 'menu-form.ejs', 'package-form.ejs', 'enquiry-detail.ejs', 'booking-detail.ejs', 'bookings.ejs']) {

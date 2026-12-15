@@ -5,7 +5,7 @@ const { query } = require('../config/db');
 async function getActivePackages(limit = 10) {
   const safeLimit = Math.max(1, Math.min(Number(limit) || 10, 50));
   return query(
-    `SELECT id, name, description, price_per_head, min_guests, inclusions, image
+    `SELECT id, name, description, min_guests, inclusions, image
      FROM packages
      WHERE status = ?
      ORDER BY id ASC
@@ -16,7 +16,7 @@ async function getActivePackages(limit = 10) {
 
 async function listAdminPackages() {
   return query(
-    `SELECT p.id, p.name, p.description, p.price_per_head, p.min_guests, p.inclusions, p.image, p.status,
+    `SELECT p.id, p.name, p.description, p.min_guests, p.inclusions, p.image, p.status,
             (SELECT COUNT(*) FROM enquiries e WHERE e.package_id = p.id) AS ref_count
      FROM packages p
      ORDER BY p.id DESC`
@@ -25,7 +25,7 @@ async function listAdminPackages() {
 
 async function getPackageById(id) {
   const rows = await query(
-    `SELECT p.id, p.name, p.description, p.price_per_head, p.min_guests, p.inclusions, p.image, p.status,
+    `SELECT p.id, p.name, p.description, p.min_guests, p.inclusions, p.image, p.status,
             (SELECT COUNT(*) FROM enquiries e WHERE e.package_id = p.id) AS ref_count
      FROM packages p
      WHERE p.id = ?
@@ -35,21 +35,21 @@ async function getPackageById(id) {
   return rows[0] || null;
 }
 
-async function createPackage({ name, description, pricePerHead, minGuests, inclusions, image, status }) {
+async function createPackage({ name, description, minGuests, inclusions, image, status }) {
   const res = await query(
     `INSERT INTO packages (name, description, price_per_head, min_guests, inclusions, image, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [name, description, Number(pricePerHead), Number(minGuests), inclusions, image, status]
+     VALUES (?, ?, NULL, ?, ?, ?, ?)`,
+    [name, description, Number(minGuests), inclusions, image, status]
   );
   return res.insertId;
 }
 
-async function updatePackage(id, { name, description, pricePerHead, minGuests, inclusions, image, status }) {
+async function updatePackage(id, { name, description, minGuests, inclusions, image, status }) {
   const res = await query(
     `UPDATE packages
-     SET name = ?, description = ?, price_per_head = ?, min_guests = ?, inclusions = ?, image = ?, status = ?
+     SET name = ?, description = ?, min_guests = ?, inclusions = ?, image = ?, status = ?
      WHERE id = ?`,
-    [name, description, Number(pricePerHead), Number(minGuests), inclusions, image, status, Number(id)]
+    [name, description, Number(minGuests), inclusions, image, status, Number(id)]
   );
   return res.affectedRows > 0;
 }

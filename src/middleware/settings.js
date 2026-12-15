@@ -6,15 +6,67 @@ const { config } = require('../config/env');
 
 const DEFAULT_SETTINGS = {
   site_title: 'VKS Catering',
-  tagline: 'Delicious Food, Memorable Moments',
-  whatsapp_number: '919842255511',
-  phone: '+91 98422 55511',
+  tagline: 'Delicious Moments, Perfectly Served',
+  whatsapp_number: '918124754600',
+  phone: '81247 54600',
+  phone_2: '73737 34339',
+  phone_3: '63837 56965',
   email: 'bookings@vkscatering.in',
-  address: '42, Diwan Bahadur Road, RS Puram, Coimbatore, Tamil Nadu 641002',
+  address: '1, Pattaiyam Thottam, Nesavalar Colony Road, Ondipudur, Coimbatore - 641016.',
   hours: 'Mon - Sun: 7:00 AM - 10:00 PM',
-  map_embed: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15665.120266070586!2d76.9422!3d11.0098!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba859af2f971cb5%3A0x2fc1c81e183ed282!2sR.S.%20Puram%2C%20Coimbatore%2C%20Tamil%20Nadu!5e0!3m2!1sen!2sin!4v1700000000000',
-  gst_note: 'All totals are estimates excluding GST and transport charges.'
+  map_embed: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15666.284!2d77.0585!3d11.0067!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba857f6d9e0f2b5%3A0x606b6a56e35c3e12!2sOndipudur%2C%20Coimbatore%2C%20Tamil%20Nadu%20641016!5e0!3m2!1sen!2sin!4v1700000000000'
 };
+
+/**
+ * Format an Indian 10-digit mobile number into { tel: '+91XXXXXXXXXX', display: 'XXXXX XXXXX' }.
+ * @param {string} raw
+ * @returns {{ tel: string, display: string, digits10: string }|null}
+ */
+function parseIndianPhoneEntry(raw) {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return null;
+
+  let digits = trimmed.replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) {
+    digits = digits.slice(2);
+  } else if (digits.length === 11 && digits.startsWith('0')) {
+    digits = digits.slice(1);
+  }
+
+  if (/^[6-9]\d{9}$/.test(digits)) {
+    return {
+      tel: `+91${digits}`,
+      display: `${digits.slice(0, 5)} ${digits.slice(5)}`,
+      digits10: digits
+    };
+  }
+
+  return {
+    tel: trimmed.replace(/\s+/g, ''),
+    display: trimmed,
+    digits10: digits
+  };
+}
+
+/**
+ * Build deduplicated list of phone link objects from siteSettings (phone, phone_2, phone_3).
+ * @param {object} siteSettings
+ * @returns {Array<{ tel: string, display: string, digits10: string }>}
+ */
+function buildPhoneLinks(siteSettings = {}) {
+  const rawList = [siteSettings.phone, siteSettings.phone_2, siteSettings.phone_3];
+  const seen = new Set();
+  const result = [];
+
+  for (const raw of rawList) {
+    const parsed = parseIndianPhoneEntry(raw);
+    if (!parsed || !parsed.tel || seen.has(parsed.tel)) continue;
+    seen.add(parsed.tel);
+    result.push(parsed);
+  }
+
+  return result;
+}
 
 /**
  * Load site settings and social links into res.locals for every request.
@@ -31,6 +83,7 @@ async function loadSiteContext(req, res, next) {
     mergedSettings.whatsapp_number = waNumber;
 
     res.locals.siteSettings = mergedSettings;
+    res.locals.sitePhones = buildPhoneLinks(mergedSettings);
     res.locals.socialLinks = socialLinks || {};
     res.locals.whatsappUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent('Hello VKS Catering, I would like to enquire about catering.')}`;
     res.locals.currentPath = req.path;
@@ -42,4 +95,9 @@ async function loadSiteContext(req, res, next) {
   }
 }
 
-module.exports = { loadSiteContext, DEFAULT_SETTINGS };
+module.exports = {
+  loadSiteContext,
+  DEFAULT_SETTINGS,
+  parseIndianPhoneEntry,
+  buildPhoneLinks
+};

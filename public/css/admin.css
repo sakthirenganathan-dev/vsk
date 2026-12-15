@@ -1,7 +1,7 @@
-/* VKS Catering Admin Panel — Dark Charcoal Sidebar & Responsive Controls */
+/* VKS Catering Admin Panel — Dark Green Sidebar & Orange Active Controls */
 
 .vks-admin-body {
-  background-color: #F5F5F5;
+  background-color: var(--vks-bg, #FAF8F4);
   padding-bottom: 0 !important;
   min-height: 100vh;
 }
@@ -16,20 +16,46 @@
 .vks-admin-sidebar {
   width: 260px;
   flex-shrink: 0;
-  background-color: #222222;
-  color: #EAEAEA;
+  background-color: var(--vks-green, #2D4430);
+  color: #F2F5F2;
   display: flex;
   flex-direction: column;
 }
 
 .vks-admin-sidebar-mobile {
-  background-color: #222222 !important;
-  color: #EAEAEA;
+  background-color: var(--vks-green, #2D4430) !important;
+  color: #F2F5F2;
   max-width: 280px;
 }
 
+.vks-admin-sidebar-head {
+  background-color: var(--vks-green-dark, #1E2E20);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.vks-admin-logo-tile {
+  background-color: #FFFFFF;
+  border-radius: 10px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+}
+
+.vks-admin-logo-tile img {
+  height: 48px;
+  width: auto;
+  display: block;
+}
+
+.vks-admin-section-label {
+  color: #C7D6C9;
+  font-size: 0.7rem;
+}
+
 .vks-admin-nav .nav-link {
-  color: #D8D8D8;
+  color: #EDF2EE;
   min-height: 44px;
   display: flex;
   align-items: center;
@@ -43,18 +69,18 @@
 }
 
 .vks-admin-nav .nav-link:hover {
-  background-color: rgba(255, 255, 255, 0.08);
-  color: #FFD700;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--vks-amber, #F69E00);
 }
 
 .vks-admin-nav .nav-link.active {
-  background-color: #8B0000;
-  color: #FFD700;
+  background-color: var(--vks-orange, #C8320A);
+  color: #FFFFFF;
   font-weight: 600;
 }
 
 .vks-admin-nav .nav-link.disabled {
-  color: #8A8A8A;
+  color: #9EB0A1;
   opacity: 0.72;
   cursor: not-allowed;
   pointer-events: none;
@@ -69,15 +95,15 @@
 
 .vks-admin-topbar {
   background-color: #FFFFFF;
-  border-bottom: 1px solid #E5E0DC;
+  border-bottom: 1px solid var(--vks-border, #E4DDD4);
   padding: 10px 16px;
 }
 
 .vks-kpi-card {
   background-color: #FFFFFF;
-  border: 1px solid #E5E0DC;
+  border: 1px solid var(--vks-border, #E4DDD4);
   border-radius: 12px;
-  box-shadow: 0 4px 16px rgba(34, 34, 34, 0.05);
+  box-shadow: 0 4px 16px rgba(31, 42, 32, 0.05);
   padding: 18px;
   height: 100%;
 }
@@ -92,7 +118,17 @@
   font-size: 1.25rem;
 }
 
-/* Status badges with high contrast */
+.vks-kpi-icon-accent {
+  background-color: var(--vks-orange-soft, #FFF2EC);
+  color: var(--vks-orange, #C8320A);
+}
+
+.vks-kpi-icon-green {
+  background-color: var(--vks-green-soft, #EDF3ED);
+  color: var(--vks-green, #2D4430);
+}
+
+/* Status badges with high WCAG AA contrast */
 .vks-status-badge {
   display: inline-flex;
   align-items: center;
@@ -104,11 +140,11 @@
   white-space: nowrap;
 }
 
-.vks-status-new { background-color: #FFE8E8; color: #8B0000; border: 1px solid #F5B7B7; }
+.vks-status-new { background-color: #FFF2EC; color: #9E2405; border: 1px solid #F5B8A5; }
 .vks-status-contacted { background-color: #E3F2FD; color: #0D47A1; border: 1px solid #90CAF9; }
 .vks-status-pending { background-color: #FFF3CD; color: #664D03; border: 1px solid #FFE69C; }
 .vks-status-confirmed { background-color: #E8F5E9; color: #1B5E20; border: 1px solid #A5D6A7; }
-.vks-status-completed { background-color: #222222; color: #FFD700; border: 1px solid #222222; }
+.vks-status-completed { background-color: #1E2E20; color: #F69E00; border: 1px solid #1E2E20; }
 .vks-status-lost,
 .vks-status-cancelled { background-color: #EEEEEE; color: #4A4A4A; border: 1px solid #CCCCCC; }
 
@@ -133,10 +169,10 @@
   position: relative;
   width: 64px;
   height: 64px;
-  border: 1px solid #E5E0DC;
+  border: 1px solid var(--vks-border, #E4DDD4);
   border-radius: 8px;
   overflow: hidden;
-  background-color: #F8F9FA;
+  background-color: #FAF8F4;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -153,7 +189,7 @@
   position: absolute;
   bottom: 2px;
   right: 2px;
-  background-color: #8B0000;
+  background-color: var(--vks-orange, #C8320A);
   color: #FFFFFF;
   font-size: 0.62rem;
   font-weight: 700;
@@ -164,7 +200,7 @@
 
 .vks-admin-login-wrap {
   min-height: 100vh;
-  background: linear-gradient(135deg, #222222 0%, #4E0808 60%, #8B0000 100%);
+  background: linear-gradient(135deg, #1E2E20 0%, #2D4430 68%, #3B553E 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -179,7 +215,7 @@
   .vks-mobile-cards tbody tr {
     display: block;
     background: #FFFFFF;
-    border: 1px solid #E5E0DC;
+    border: 1px solid var(--vks-border, #E4DDD4);
     border-radius: 10px;
     margin-bottom: 12px;
     padding: 8px 12px;
@@ -190,7 +226,7 @@
     align-items: center;
     gap: 12px;
     border: 0;
-    border-bottom: 1px solid #F1ECE8;
+    border-bottom: 1px solid #F1ECE6;
     padding: 8px 0;
     font-size: 0.86rem;
     text-align: right;
@@ -201,7 +237,7 @@
   .vks-mobile-cards tbody td::before {
     content: attr(data-label);
     font-weight: 600;
-    color: #555555;
+    color: #505B51;
     text-align: left;
     flex-shrink: 0;
   }

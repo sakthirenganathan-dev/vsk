@@ -62,7 +62,7 @@ async function createMenuEnquiryTransaction(payload) {
 
     const placeholders = itemIds.map(() => '?').join(', ');
     const [dbItems] = await conn.execute(
-      `SELECT m.id, m.name, m.price
+      `SELECT m.id, m.name
        FROM menu_items m
        INNER JOIN categories c ON c.id = m.category_id
        WHERE m.id IN (${placeholders}) AND m.status = ? AND c.status = ?`,
@@ -76,23 +76,17 @@ async function createMenuEnquiryTransaction(payload) {
     }
 
     const dbMap = new Map(dbItems.map((row) => [Number(row.id), row]));
-    let estimatedTotal = 0;
     const snapshotItems = [];
 
     for (const id of itemIds) {
       const dbRow = dbMap.get(id);
       const quantity = qtyById.get(id);
-      const unitPrice = Number(dbRow.price);
-      estimatedTotal += unitPrice * quantity;
       snapshotItems.push({
         menuItemId: id,
         itemName: dbRow.name,
-        quantity,
-        unitPrice
+        quantity
       });
     }
-
-    estimatedTotal = Math.round(estimatedTotal * 100) / 100;
 
     // Atomic upsert on UNIQUE(phone) + row lock for serialization
     const customerId = await upsertCustomerByPhone(conn, {
@@ -104,7 +98,7 @@ async function createMenuEnquiryTransaction(payload) {
     // Double-submit guard: identical (phone, items, event_date) within 60 seconds
     const incomingKey = buildCanonicalItemsKey(snapshotItems);
     const [recentCandidates] = await conn.execute(
-      `SELECT id, event_type, event_date, location, guests, message, estimated_total
+      `SELECT id, event_type, event_date, location, guests, message
        FROM enquiries
        WHERE customer_id = ? AND source = 'menu' AND event_date <=> ?
          AND created_at >= (NOW() - INTERVAL 60 SECOND)
@@ -115,7 +109,7 @@ async function createMenuEnquiryTransaction(payload) {
 
     for (const cand of recentCandidates) {
       const [candItems] = await conn.execute(
-        `SELECT menu_item_id AS menuItemId, item_name AS itemName, quantity, unit_price AS unitPrice
+        `SELECT menu_item_id AS menuItemId, item_name AS itemName, quantity
          FROM enquiry_items
          WHERE enquiry_id = ?
          ORDER BY id ASC`,
@@ -126,7 +120,6 @@ async function createMenuEnquiryTransaction(payload) {
           deduplicated: true,
           enquiryId: cand.id,
           customerId,
-          estimatedTotal: Number(cand.estimated_total),
           snapshotItems: candItems,
           existingEnquiry: cand
         };
@@ -136,7 +129,7 @@ async function createMenuEnquiryTransaction(payload) {
     const [enqResult] = await conn.execute(
       `INSERT INTO enquiries
         (customer_id, package_id, event_type, event_date, location, guests, message, estimated_total, status, source)
-       VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       VALUES (?, NULL, ?, ?, ?, ?, ?, NULL, ?, ?)`,
       [
         customerId,
         payload.eventType,
@@ -144,7 +137,6 @@ async function createMenuEnquiryTransaction(payload) {
         payload.location,
         payload.guests,
         payload.notes || null,
-        estimatedTotal,
         'new',
         'menu'
       ]
@@ -156,8 +148,8 @@ async function createMenuEnquiryTransaction(payload) {
       await conn.execute(
         `INSERT INTO enquiry_items
           (enquiry_id, menu_item_id, item_name, quantity, unit_price)
-         VALUES (?, ?, ?, ?, ?)`,
-        [enquiryId, snap.menuItemId, snap.itemName, snap.quantity, snap.unitPrice]
+         VALUES (?, ?, ?, ?, NULL)`,
+        [enquiryId, snap.menuItemId, snap.itemName, snap.quantity]
       );
     }
 
@@ -165,7 +157,6 @@ async function createMenuEnquiryTransaction(payload) {
       deduplicated: false,
       enquiryId,
       customerId,
-      estimatedTotal,
       snapshotItems
     };
   });
@@ -178,11 +169,10 @@ async function createMenuEnquiryTransaction(payload) {
 async function createQuoteEnquiryTransaction(payload) {
   return withTransaction(async (conn) => {
     let packageDetails = null;
-    let estimatedTotal = 0;
 
     if (payload.packageId) {
       const [pkgRows] = await conn.execute(
-        'SELECT id, name, price_per_head, min_guests FROM packages WHERE id = ? AND status = ? LIMIT 1',
+        'SELECT id, name, min_guests FROM packages WHERE id = ? AND status = ? LIMIT 1',
         [payload.packageId, 'active']
       );
       if (pkgRows.length === 0) {
@@ -191,7 +181,6 @@ async function createQuoteEnquiryTransaction(payload) {
         });
       }
       packageDetails = pkgRows[0];
-      estimatedTotal = Math.round(Number(packageDetails.price_per_head) * payload.guests * 100) / 100;
     }
 
     const customerId = await upsertCustomerByPhone(conn, {
@@ -208,7 +197,7 @@ async function createQuoteEnquiryTransaction(payload) {
 
     // Double-submit guard: require truly identical submission (phone, source, package_id, event_date, event_type, location, guests, message) within 60s
     const [recentQuote] = await conn.execute(
-      `SELECT id, event_type, event_date, location, guests, message, estimated_total, package_id
+      `SELECT id, event_type, event_date, location, guests, message, package_id
        FROM enquiries
        WHERE customer_id = ?
          AND source = ?
@@ -230,7 +219,6 @@ async function createQuoteEnquiryTransaction(payload) {
         deduplicated: true,
         enquiryId: existing.id,
         customerId,
-        estimatedTotal: Number(existing.estimated_total),
         packageDetails,
         existingEnquiry: existing
       };
@@ -239,7 +227,7 @@ async function createQuoteEnquiryTransaction(payload) {
     const [enqResult] = await conn.execute(
       `INSERT INTO enquiries
         (customer_id, package_id, event_type, event_date, location, guests, message, estimated_total, status, source)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)`,
       [
         customerId,
         pkgId,
@@ -248,7 +236,6 @@ async function createQuoteEnquiryTransaction(payload) {
         payload.location,
         payload.guests,
         storedMessage,
-        estimatedTotal,
         'new',
         source
       ]
@@ -258,7 +245,6 @@ async function createQuoteEnquiryTransaction(payload) {
       deduplicated: false,
       enquiryId: enqResult.insertId,
       customerId,
-      estimatedTotal,
       packageDetails
     };
   });
@@ -299,7 +285,7 @@ async function getDashboardStats(todayIst) {
 async function getRecentEnquiries(limit = 8) {
   const safeLimit = Math.max(1, Math.min(Number(limit) || 8, 50));
   return query(
-    `SELECT e.id, e.event_type, e.event_date, e.guests, e.estimated_total, e.status, e.source, e.created_at,
+    `SELECT e.id, e.event_type, e.event_date, e.guests, e.status, e.source, e.created_at,
             c.name AS customer_name, c.phone AS customer_phone
      FROM enquiries e
      INNER JOIN customers c ON c.id = e.customer_id
@@ -368,7 +354,7 @@ async function listEnquiries({
   const totalPages = Math.max(1, Math.ceil(total / safeLimit));
 
   const rows = await query(
-    `SELECT e.id, e.event_type, e.event_date, e.location, e.guests, e.estimated_total, e.status, e.source, e.created_at,
+    `SELECT e.id, e.event_type, e.event_date, e.location, e.guests, e.status, e.source, e.created_at,
             c.name AS customer_name, c.phone AS customer_phone
      FROM enquiries e
      INNER JOIN customers c ON c.id = e.customer_id
@@ -390,7 +376,7 @@ async function listEnquiries({
 async function getEnquiryById(id) {
   const rows = await query(
     `SELECT e.id, e.customer_id, e.event_type, e.event_date, e.location, e.guests,
-            e.message, e.notes, e.estimated_total, e.status, e.source, e.created_at,
+            e.message, e.notes, e.status, e.source, e.created_at,
             c.name AS customer_name, c.phone AS customer_phone, c.email AS customer_email
      FROM enquiries e
      INNER JOIN customers c ON c.id = e.customer_id
@@ -403,7 +389,7 @@ async function getEnquiryById(id) {
 
   const [items, bookings] = await Promise.all([
     query(
-      `SELECT id, menu_item_id, item_name, quantity, unit_price
+      `SELECT id, menu_item_id, item_name, quantity
        FROM enquiry_items
        WHERE enquiry_id = ?
        ORDER BY id ASC`,

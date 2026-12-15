@@ -6,7 +6,7 @@
     <div class="container">
       <div class="vks-kicker mb-2">Custom Event Quotation</div>
       <h1 class="fw-bold mb-2">Get a Quote</h1>
-      <p class="mb-0 text-light opacity-75">
+      <p class="mb-0 vks-banner-sub">
         Tell us your event date, guest count, and Coimbatore venue — saved securely before opening WhatsApp.
       </p>
     </div>
@@ -18,7 +18,7 @@
         <div class="col-12 col-lg-8">
           <div class="vks-card p-4 p-lg-5">
             <h2 class="h4 fw-bold mb-1">Event &amp; Contact Details</h2>
-            <p class="small text-muted mb-4">All enquiries are recorded in our system first, then opened as a prefilled WhatsApp message.</p>
+            <p class="small text-muted mb-4">All enquiries are recorded in our system first, then opened as a prefilled WhatsApp message. We will send your quotation on WhatsApp.</p>
 
             <div id="quoteFormAlert" class="alert alert-danger d-none small" role="alert"></div>
 
@@ -65,7 +65,7 @@
                 </div>
 
                 <div class="col-12 col-md-6">
-                  <label for="quoteGuests" class="form-label fw-semibold small">Estimated Guests <span class="text-danger">*</span></label>
+                  <label for="quoteGuests" class="form-label fw-semibold small">Guest Count <span class="text-danger">*</span></label>
                   <input type="number" class="form-control vks-tap-input" id="quoteGuests" name="guests" min="1" max="10000" value="150" required inputmode="numeric">
                   <div class="invalid-feedback" data-error-for="guests"></div>
                 </div>
@@ -83,7 +83,7 @@
                       <option value="">Custom Menu / No Specific Package</option>
                       <% packages.forEach((pkg) => { %>
                         <option value="<%= pkg.id %>" <%= preselectedPkgId === pkg.id ? 'selected' : '' %>>
-                          <%= pkg.name %> (Est. ₹<%= Number(pkg.price_per_head).toFixed(0) %>/guest, min <%= pkg.min_guests %>)
+                          <%= pkg.name %> (min <%= pkg.min_guests %> guests)
                         </option>
                       <% }); %>
                     </select>
@@ -112,19 +112,19 @@
           <div class="vks-card p-4 mb-4">
             <h2 class="h5 fw-bold mb-3">Why Request a Custom Quote?</h2>
             <ul class="list-unstyled small text-muted mb-0">
-              <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Tailored Veg &amp; Non-Veg combinations for your budget</li>
-              <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Clear itemised pricing with GST &amp; transport breakdown</li>
-              <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Tasting sessions available in RS Puram for weddings</li>
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Tailored Veg &amp; Non-Veg menu options for your event</li>
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Personalised quotation shared directly on WhatsApp</li>
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Tasting sessions available at Ondipudur for weddings</li>
               <li><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>No online payment required to enquire</li>
             </ul>
           </div>
 
-          <div class="vks-card p-4 bg-dark text-white">
-            <h2 class="h5 fw-bold vks-gold-text mb-2">Prefer Selecting Specific Dishes?</h2>
+          <div class="vks-card vks-dark-card p-4">
+            <h2 class="h5 fw-bold vks-highlight-text mb-2">Prefer Selecting Specific Dishes?</h2>
             <p class="small text-light opacity-75 mb-3">
-              Use our interactive Menu Builder to pick dishes with quantities and see an instant estimate.
+              Use our interactive Menu page to choose dishes with quantities and send your list on WhatsApp.
             </p>
-            <a href="/menu" class="btn btn-vks-gold w-100">Open Menu Builder</a>
+            <a href="/menu" class="btn btn-vks-amber w-100">Browse Dishes</a>
           </div>
         </aside>
       </div>

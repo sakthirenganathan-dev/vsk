@@ -66,15 +66,13 @@ async function testPackagesJsErrorResponses() {
     packageEnquiryForm: makeMockElement(),
     pkgIdInput: makeMockElement('1'),
     pkgSelectedTitle: makeMockElement(),
-    pkgRateNote: makeMockElement(),
-    pkgEstTotal: makeMockElement(),
+    pkgMinNote: makeMockElement(),
     pkgGuests: makeMockElement('75'),
     pkgFormAlert: makeMockElement(),
     pkgSubmitBtn: makeMockElement(),
     pkgSubmitLabel: makeMockElement('Save & Enquire on WhatsApp'),
     pkgSuccessId: makeMockElement(),
     pkgSuccessName: makeMockElement(),
-    pkgSuccessTotal: makeMockElement(),
     pkgSuccessWaLink: makeMockElement(),
     pkgPopupNotice: makeMockElement(),
     pkgName: makeMockElement('Tester'),
@@ -202,7 +200,7 @@ async function testQuoteDoubleSubmitIncludesGuestsAndDetails(port) {
     const j500Dup = JSON.parse(sub500Dup.body);
 
     assert.notStrictEqual(j50.enquiryId, j500.enquiryId);
-    assert.strictEqual(j500.estimatedTotal, j50.estimatedTotal * 10);
+    assert.strictEqual(typeof j50.estimatedTotal, 'undefined', 'API must not expose estimatedTotal');
     assert.strictEqual(j500Dup.deduplicated, true);
     assert.strictEqual(j500Dup.enquiryId, j500.enquiryId);
     assert.strictEqual(j500Dup.whatsappUrl, j500.whatsappUrl);

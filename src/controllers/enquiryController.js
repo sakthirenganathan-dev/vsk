@@ -66,7 +66,7 @@ const validateMenuEnquiry = [
     .withMessage('Please enter the event location or area in/around Coimbatore.'),
   body('guests')
     .isInt({ min: 1, max: 10000 })
-    .withMessage('Estimated guest count must be between 1 and 10,000.')
+    .withMessage('Guest count must be between 1 and 10,000.')
     .toInt(),
   body('notes')
     .optional({ values: 'falsy' })
@@ -86,15 +86,7 @@ const validateMenuEnquiry = [
     .toInt()
 ];
 
-function formatInr(amount) {
-  return Number(amount).toLocaleString('en-IN', {
-    maximumFractionDigits: 2,
-    minimumFractionDigits: Number(amount) % 1 === 0 ? 0 : 2
-  });
-}
-
 async function createEnquiry(req, res) {
-  // Honeypot check (hidden field must stay blank)
   const hpVal = req.body && typeof req.body.company_website === 'string' ? req.body.company_website.trim() : '';
   if (hpVal.length > 0) {
     return res.status(400).json({
@@ -107,8 +99,7 @@ async function createEnquiry(req, res) {
   if (!errors.isEmpty()) {
     const fieldErrors = {};
     for (const err of errors.array({ onlyFirstError: true })) {
-      const key = err.path.startsWith('items') ? 'items' : err.path;
-      if (!fieldErrors[key]) fieldErrors[key] = err.msg;
+      if (!fieldErrors[err.path]) fieldErrors[err.path] = err.msg;
     }
     return res.status(400).json({
       ok: false,
@@ -138,7 +129,6 @@ async function createEnquiry(req, res) {
     });
 
     const itemLines = saved.snapshotItems.map((it) => `- ${it.itemName} x ${it.quantity}`);
-    const formattedTotal = formatInr(saved.estimatedTotal);
     const evDate = saved.deduplicated && saved.existingEnquiry ? (saved.existingEnquiry.event_date || cleanEventDate) : cleanEventDate;
     const evLoc = saved.deduplicated && saved.existingEnquiry ? (saved.existingEnquiry.location || cleanLocation) : cleanLocation;
     const evGuests = saved.deduplicated && saved.existingEnquiry ? (saved.existingEnquiry.guests || cleanGuests) : cleanGuests;
@@ -146,7 +136,6 @@ async function createEnquiry(req, res) {
 
     const whatsappUrl = buildWhatsAppUrl(res.locals.siteSettings.whatsapp_number, {
       itemLines,
-      estimatedTotalText: `Estimated Total: ₹${formattedTotal} (approximate, excludes GST and transport)`,
       eventSummaryLine: `Event Date: ${evDate} / Location: ${evLoc} / Guests: ${evGuests} / Name: ${cleanName}`,
       notes: evNotes
     });
@@ -155,7 +144,6 @@ async function createEnquiry(req, res) {
       ok: true,
       deduplicated: Boolean(saved.deduplicated),
       enquiryId: saved.enquiryId,
-      estimatedTotal: saved.estimatedTotal,
       whatsappUrl
     });
   } catch (err) {
@@ -211,7 +199,7 @@ const validateQuoteEnquiry = [
     .withMessage('Please enter the event location or area in/around Coimbatore.'),
   body('guests')
     .isInt({ min: 1, max: 10000 })
-    .withMessage('Estimated guest count must be between 1 and 10,000.')
+    .withMessage('Guest count must be between 1 and 10,000.')
     .toInt(),
   body('package_id')
     .optional({ values: 'falsy' })
@@ -296,8 +284,7 @@ async function createQuoteEnquiry(req, res) {
     };
 
     if (saved.packageDetails) {
-      waParts.packageLine = `Selected Package: ${saved.packageDetails.name} (Est. ₹${formatInr(saved.packageDetails.price_per_head)}/guest)`;
-      waParts.estimatedTotalText = `Estimated Total: ₹${formatInr(saved.estimatedTotal)} (approximate, excludes GST and transport)`;
+      waParts.packageLine = `Selected Package: ${saved.packageDetails.name}`;
     }
 
     const whatsappUrl = buildWhatsAppUrl(res.locals.siteSettings.whatsapp_number, waParts);
@@ -306,7 +293,6 @@ async function createQuoteEnquiry(req, res) {
       ok: true,
       deduplicated: Boolean(saved.deduplicated),
       enquiryId: saved.enquiryId,
-      estimatedTotal: saved.estimatedTotal,
       packageName: saved.packageDetails ? saved.packageDetails.name : null,
       whatsappUrl
     });

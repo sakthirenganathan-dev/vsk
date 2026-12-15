@@ -6,8 +6,8 @@
     <div class="container">
       <div class="vks-kicker mb-2">Curated Event Menus</div>
       <h1 class="fw-bold mb-2">Catering Packages</h1>
-      <p class="mb-0 text-light opacity-75">
-        Transparent per-head estimates tailored for weddings, receptions, and corporate events in Coimbatore.
+      <p class="mb-0 vks-banner-sub">
+        Customisable catering packages tailored for weddings, receptions, and corporate events in Coimbatore.
       </p>
     </div>
   </section>
@@ -33,11 +33,11 @@
                   <p class="small text-muted mb-3"><%= pkg.description %></p>
 
                   <div class="bg-light border rounded-3 p-3 mb-3">
-                    <div class="small text-muted">Estimated Rate (excl. GST &amp; transport)</div>
-                    <div class="h4 fw-bold vks-maroon-text mb-0">
-                      ₹<%= Number(pkg.price_per_head).toFixed(0) %>
-                      <span class="fs-6 fw-normal text-muted">/ guest (min <%= pkg.min_guests %>)</span>
+                    <div class="small text-muted">Minimum Guests</div>
+                    <div class="h5 fw-bold vks-accent-text mb-0">
+                      <%= pkg.min_guests %>+ guests
                     </div>
+                    <div class="small text-muted mt-1">We will send your quotation on WhatsApp.</div>
                   </div>
 
                   <h3 class="h6 fw-bold mb-2">Package Inclusions</h3>
@@ -54,7 +54,6 @@
                     class="btn btn-vks-whatsapp w-100 open-package-modal-btn"
                     data-pkg-id="<%= pkg.id %>"
                     data-pkg-name="<%= pkg.name %>"
-                    data-pkg-price="<%= Number(pkg.price_per_head) %>"
                     data-pkg-min="<%= pkg.min_guests %>"
                   >
                     <i class="bi bi-whatsapp" aria-hidden="true"></i>
@@ -79,9 +78,9 @@
 <div class="modal fade" id="packageEnquiryModal" tabindex="-1" aria-labelledby="pkgModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content">
-      <div class="modal-header bg-dark text-white">
+      <div class="modal-header vks-modal-header-brand">
         <div>
-          <h2 class="modal-title h5 fw-bold vks-gold-text mb-0" id="pkgModalLabel">Package Enquiry</h2>
+          <h2 class="modal-title h5 fw-bold vks-highlight-text mb-0" id="pkgModalLabel">Package Enquiry</h2>
           <small class="text-light opacity-75" id="pkgModalSub">Saved to our system before opening WhatsApp</small>
         </div>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -92,12 +91,9 @@
         <div class="modal-body">
           <div class="bg-light border rounded-3 p-3 mb-3">
             <div class="fw-bold text-dark" id="pkgSelectedTitle">Selected Package</div>
-            <div class="d-flex justify-content-between align-items-center mt-1">
-              <span class="small text-muted" id="pkgRateNote">Rate: ₹0 / guest</span>
-              <span class="fw-bold vks-maroon-text" id="pkgEstTotal">Est. ₹0</span>
-            </div>
-            <div class="text-muted mt-1" style="font-size:0.74rem;">
-              Estimated Total (approximate, excludes GST and transport)
+            <div class="small text-muted mt-1" id="pkgMinNote">Minimum guests: 50</div>
+            <div class="small vks-accent-text mt-1">
+              We will send your quotation on WhatsApp.
             </div>
           </div>
 
@@ -141,7 +137,7 @@
           <div class="row g-3 mb-3">
             <div class="col-12 col-sm-7">
               <label for="pkgLocation" class="form-label fw-semibold small">Location / Venue <span class="text-danger">*</span></label>
-              <input type="text" class="form-control vks-tap-input" id="pkgLocation" name="location" required minlength="2" maxlength="180" placeholder="e.g. RS Puram, Coimbatore">
+              <input type="text" class="form-control vks-tap-input" id="pkgLocation" name="location" required minlength="2" maxlength="180" placeholder="e.g. Ondipudur, Coimbatore">
               <div class="invalid-feedback" data-error-for="location"></div>
             </div>
 
@@ -182,12 +178,7 @@
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body text-center p-4">
-        <p class="mb-2">Enquiry <strong id="pkgSuccessId">#</strong> for <strong id="pkgSuccessName">Package</strong> has been saved.</p>
-        <div class="bg-light rounded-3 p-3 mb-3">
-          <div class="small text-muted">Estimated Total</div>
-          <div class="h4 fw-bold vks-maroon-text mb-1" id="pkgSuccessTotal">₹0</div>
-          <div class="small text-muted">(approximate, excludes GST and transport)</div>
-        </div>
+        <p class="mb-3">Enquiry <strong id="pkgSuccessId">#</strong> for <strong id="pkgSuccessName">Package</strong> has been saved. We will send your quotation on WhatsApp.</p>
         <p class="small text-muted mb-3" id="pkgPopupNotice">
           If WhatsApp did not open automatically, tap the button below.
         </p>

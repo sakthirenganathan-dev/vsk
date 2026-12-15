@@ -207,26 +207,26 @@ async function testDbSetupSafety() {
   assert.strictEqual(devAbort.status, 0);
   assert(devAbort.stdout.includes('Type YES to confirm') && devAbort.stdout.includes('Aborted'), 'db:setup must require YES');
 
-  // 3) Verify schemaRunner + seedDemo (with YES) preserve modified price & whatsapp_number
-  const { query, pool } = require('../src/config/db');
-  const [origItem] = await query('SELECT id, price FROM menu_items WHERE id = 1');
+  // 3) Verify schemaRunner + seedDemo (with YES) preserve modified dish name & whatsapp_number
+  const { query } = require('../src/config/db');
+  const [origItem] = await query('SELECT id, name FROM menu_items WHERE id = 1');
   const [origWa] = await query('SELECT value FROM settings WHERE `key` = ?', ['whatsapp_number']);
 
   assert(origItem && origWa, 'Expected seeded menu item #1 and whatsapp_number for overwrite check');
 
   try {
-    await query('UPDATE menu_items SET price = ? WHERE id = 1', [999.00]);
+    await query('UPDATE menu_items SET name = ? WHERE id = 1', ['Custom Dish Override Name']);
     await query('UPDATE settings SET value = ? WHERE `key` = ?', ['919999988888', 'whatsapp_number']);
 
     const devConfirm = runScript('database/setup.js', { NODE_ENV: 'development' }, 'YES\n');
     assert.strictEqual(devConfirm.status, 0, `db:setup with YES failed: ${devConfirm.stderr}`);
 
-    const [afterItem] = await query('SELECT price FROM menu_items WHERE id = 1');
+    const [afterItem] = await query('SELECT name FROM menu_items WHERE id = 1');
     const [afterWa] = await query('SELECT value FROM settings WHERE `key` = ?', ['whatsapp_number']);
-    assert.strictEqual(Number(afterItem.price), 999, 'seed.sql must NOT overwrite modified dish price');
+    assert.strictEqual(afterItem.name, 'Custom Dish Override Name', 'seed.sql must NOT overwrite modified dish row');
     assert.strictEqual(afterWa.value, '919999988888', 'seed.sql must NOT overwrite modified whatsapp_number');
   } finally {
-    await query('UPDATE menu_items SET price = ? WHERE id = 1', [origItem.price]);
+    await query('UPDATE menu_items SET name = ? WHERE id = 1', [origItem.name]);
     await query('UPDATE settings SET value = ? WHERE `key` = ?', [origWa.value, 'whatsapp_number']);
   }
 
@@ -380,7 +380,7 @@ async function testProxyAndProductionFlags() {
 function testWhatsAppBuilder() {
   const { buildWhatsAppUrl } = require('../src/utils/whatsapp');
 
-  const manyItems = Array.from({ length: 80 }, (_, idx) => `- Dish Item #${idx + 1} x 50 = ₹5,000`);
+  const manyItems = Array.from({ length: 80 }, (_, idx) => `- Dish Item #${idx + 1} x 50`);
   const cases = [
     { label: '1000 emoji', notes: '🍛'.repeat(1000), itemLines: manyItems.slice(0, 5) },
     { label: '1000 Tamil chars', notes: 'தமிழ்நன்றி'.repeat(100), itemLines: manyItems.slice(0, 5) },
@@ -398,7 +398,6 @@ function testWhatsAppBuilder() {
       itemLines: c.itemLines,
       packageLine: 'Package: Kongu Heritage Veg Feast',
       eventTypeLine: 'Event Type: Wedding',
-      estimatedTotalText: 'Estimated Total: ₹2,50,000 (approximate, excludes GST and transport)',
       eventSummaryLine: 'Event: Wedding on 2027-01-15 for 500 guests at Codissia Hall, Coimbatore',
       notes: c.notes
     });
@@ -406,6 +405,7 @@ function testWhatsAppBuilder() {
     assert(url.startsWith('https://wa.me/919842255511?text='), `${c.label}: invalid wa.me prefix`);
     assert(url.length <= 1800, `${c.label}: URL length ${url.length} exceeds 1800`);
     const decoded = decodeURIComponent(url.split('?text=')[1]);
+    assert(!decoded.includes('₹') && !decoded.includes('Estimated Total'), `${c.label}: must not include price or total`);
     assert(decoded.includes('Package: Kongu Heritage Veg Feast'), `${c.label}: must preserve package line`);
     assert(decoded.includes('Event Type: Wedding'), `${c.label}: must preserve event type line`);
     assert(!/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(decoded), `${c.label}: unpaired surrogate found`);
@@ -553,7 +553,11 @@ async function testReviewRateLimiter() {
     await runPhaseBTests();
     const { runPhaseCTests } = require('./phaseCTests');
     await runPhaseCTests();
-    console.log('\nALL ROUND 1, ROUND 2, RE-AUDIT, PHASE A, PHASE B & PHASE C REGRESSION TESTS PASSED.');
+    const { runRebrandTests } = require('./rebrandTests');
+    await runRebrandTests();
+    const { runNoPricingTests } = require('./noPricingTests');
+    await runNoPricingTests();
+    console.log('\nALL ROUND 1, ROUND 2, RE-AUDIT, PHASE A, PHASE B, PHASE C, REBRAND & NO-PRICING REGRESSION TESTS PASSED.');
     await pool.end();
     process.exit(0);
   } catch (err) {

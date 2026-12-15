@@ -4,7 +4,6 @@ const { body, validationResult } = require('express-validator');
 const packageModel = require('../models/packageModel');
 const { processAndSaveImage, deleteUploadedFile } = require('../middleware/upload');
 const { setFlash } = require('../middleware/flash');
-const { formatInr } = require('./adminDashboardController');
 
 const DEFAULT_PACKAGE_IMAGE = '/images/pkg-wedding.webp';
 const PACKAGE_STATUSES = ['active', 'inactive'];
@@ -13,8 +12,7 @@ async function listPackages(req, res) {
   const packages = await packageModel.listAdminPackages();
   res.render('admin/packages', {
     pageTitle: 'Packages — VKS Catering Admin',
-    packages,
-    formatInr
+    packages
   });
 }
 
@@ -26,7 +24,6 @@ function renderAddForm(req, res) {
     pkg: {
       name: '',
       description: '',
-      price_per_head: '',
       min_guests: 50,
       inclusions: '',
       status: 'active',
@@ -58,14 +55,6 @@ async function renderEditForm(req, res) {
 const validatePackage = [
   body('name').trim().isLength({ min: 2, max: 120 }).withMessage('Package name must be between 2 and 120 characters.'),
   body('description').trim().isLength({ min: 5, max: 400 }).withMessage('Description must be between 5 and 400 characters.'),
-  body('price_per_head')
-    .trim()
-    .matches(/^\d+(?:\.\d{1,2})?$/)
-    .withMessage('Price per head must be a valid INR amount (max 2 decimals).')
-    .custom((v) => {
-      if (Number(v) <= 0 || Number(v) > 100000) throw new Error('Price per head must be greater than ₹0.');
-      return true;
-    }),
   body('min_guests').isInt({ min: 1, max: 10000 }).withMessage('Minimum guests must be between 1 and 10,000.').toInt(),
   body('inclusions').trim().isLength({ min: 3, max: 3000 }).withMessage('Please enter at least one inclusion line.'),
   body('status').trim().isIn(PACKAGE_STATUSES).withMessage('Invalid status.')
@@ -80,7 +69,6 @@ function renderPackageFormError(req, res, { isEdit, existingPkg, formError }) {
       id: existingPkg ? existingPkg.id : undefined,
       name: req.body.name || '',
       description: req.body.description || '',
-      price_per_head: req.body.price_per_head || '',
       min_guests: req.body.min_guests || 50,
       inclusions: req.body.inclusions || '',
       status: req.body.status || 'active',
@@ -124,7 +112,6 @@ async function createPackage(req, res) {
     await packageModel.createPackage({
       name: String(req.body.name).trim(),
       description: String(req.body.description).trim(),
-      pricePerHead: Number(req.body.price_per_head),
       minGuests: Number(req.body.min_guests),
       inclusions: normalizeInclusions(req.body.inclusions),
       image: imagePath,
@@ -178,7 +165,6 @@ async function updatePackage(req, res) {
     updated = await packageModel.updatePackage(id, {
       name: String(req.body.name).trim(),
       description: String(req.body.description).trim(),
-      pricePerHead: Number(req.body.price_per_head),
       minGuests: Number(req.body.min_guests),
       inclusions: normalizeInclusions(req.body.inclusions),
       image: nextImagePath,

@@ -112,12 +112,11 @@ function buildWhatsAppUrl(whatsappNumber, parts = {}, maxUrlLength = 1800) {
     : [];
   let packageLine = stripLoneSurrogates(parts.packageLine || '');
   let eventTypeLine = stripLoneSurrogates(parts.eventTypeLine || '');
-  let totalLine = stripLoneSurrogates(parts.estimatedTotalText || '');
   let eventLine = stripLoneSurrogates(parts.eventSummaryLine || '');
-  let footer = 'Please share the final quotation.';
+  const footer = 'Please share the price quotation.';
   const rawNotes = stripLoneSurrogates(String(parts.notes || '').trim());
 
-  const assemble = (itemsSubset, droppedCount, noteStr, { includeTotal = true, includeFooter = true } = {}) => {
+  const assemble = (itemsSubset, droppedCount, noteStr, { includeFooter = true } = {}) => {
     const lines = [header];
     if (itemsSubset.length > 0 && droppedCount === 0) {
       lines.push(`Selected Items:\n${itemsSubset.join('\n')}`);
@@ -128,7 +127,6 @@ function buildWhatsAppUrl(whatsappNumber, parts = {}, maxUrlLength = 1800) {
     }
     if (packageLine) lines.push(packageLine);
     if (eventTypeLine) lines.push(eventTypeLine);
-    if (includeTotal && totalLine) lines.push(totalLine);
     if (eventLine) lines.push(eventLine);
     if (noteStr) lines.push(`Notes: ${noteStr}`);
     if (includeFooter && footer) lines.push(footer);
@@ -202,11 +200,8 @@ function buildWhatsAppUrl(whatsappNumber, parts = {}, maxUrlLength = 1800) {
   url = safeBuildUrl(base, assemble(keptItems, dropped, '', { includeFooter: false }));
   if (url.length <= maxUrlLength) return url;
 
-  url = safeBuildUrl(base, assemble(keptItems, dropped, '', { includeTotal: false, includeFooter: false }));
-  if (url.length <= maxUrlLength) return url;
-
   // Last-resort code-point cap on the remaining message (or minimal fallback)
-  const remainingMsg = assemble(keptItems, dropped, '', { includeTotal: false, includeFooter: false });
+  const remainingMsg = assemble(keptItems, dropped, '', { includeFooter: false });
   const capped = fitByCodePoints(Array.from(remainingMsg), maxUrlLength, base, (s) => s, '...');
   if (capped !== null) {
     return safeBuildUrl(base, capped);

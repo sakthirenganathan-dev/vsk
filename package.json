@@ -1,7 +1,7 @@
 {
   "name": "vks-catering",
   "version": "1.0.0",
-  "description": "VKS Catering website — Delicious Food, Memorable Moments (Coimbatore, Tamil Nadu, India)",
+  "description": "VKS Catering website — Delicious Moments, Perfectly Served (Coimbatore, Tamil Nadu, India)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

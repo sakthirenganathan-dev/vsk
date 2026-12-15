@@ -2,7 +2,8 @@
 <%- include('../partials/admin-shell-start') %>
 
 <div class="vks-card p-5 text-center mx-auto" style="max-width: 540px;">
-  <div class="display-5 fw-bold text-danger font-display mb-2">404</div>
+  <img src="/images/logo-full.webp" srcset="/images/logo-full.webp 1x, /images/logo-full-2x.webp 2x" width="262" height="173" alt="VKS Catering logo" class="vks-error-logo mx-auto mb-3">
+  <div class="display-5 fw-bold vks-accent-text font-display mb-2">404</div>
   <h1 class="h4 fw-bold mb-2">Record Not Found</h1>
   <p class="small text-muted mb-4"><%= message || 'The requested admin record could not be found.' %></p>
   <a href="/admin" class="btn btn-vks-primary">Return to Dashboard</a>

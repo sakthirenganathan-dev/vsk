@@ -5,6 +5,7 @@ const path = require('path');
 const mysql = require('mysql2/promise');
 const { config } = require('../src/config/env');
 const { runMigrations } = require('./migrations/001_customers_unique_and_enquiry_package_fk');
+const { runNullablePricingMigration } = require('./migrations/003_nullable_pricing_columns');
 
 function buildDbSetupConnectionOptions() {
   const adminUser = process.env.MYSQL_ADMIN_USER || config.db.user;
@@ -41,7 +42,8 @@ async function runSchema() {
   }
 
   const migStats = await runMigrations();
-  console.log('Applied migrations:', migStats);
+  const pricingMigStats = await runNullablePricingMigration();
+  console.log('Applied migrations:', { ...migStats, pricingNullable: pricingMigStats.modified });
 }
 
 if (require.main === module) {

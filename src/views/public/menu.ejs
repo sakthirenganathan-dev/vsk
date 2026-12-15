@@ -4,10 +4,10 @@
 <main id="mainContent" tabindex="-1">
   <section class="vks-page-banner">
     <div class="container">
-      <div class="vks-kicker mb-2">Interactive Menu Builder</div>
-      <h1 class="fw-bold mb-2">Menu &amp; Instant Estimate</h1>
-      <p class="mb-0 text-light opacity-75">
-        Pick dishes and quantities below to calculate an approximate estimate (excludes GST and transport).
+      <div class="vks-kicker mb-2">Interactive Dish Selector</div>
+      <h1 class="fw-bold mb-2">Browse Catering Menu</h1>
+      <p class="mb-0 vks-banner-sub">
+        Choose your dishes and quantities below, then send your list on WhatsApp to receive your custom quotation.
       </p>
     </div>
   </section>
@@ -78,7 +78,6 @@
                 data-category="<%= item.category_slug %>"
                 data-veg="<%= item.is_veg ? 'veg' : 'nonveg' %>"
                 data-name="<%= item.name %>"
-                data-price="<%= Number(item.price) %>"
                 data-search="<%= `${item.name} ${item.description} ${item.category_name}`.toLowerCase() %>"
               >
                 <article class="vks-card vks-card-interactive h-100 d-flex flex-column">
@@ -104,8 +103,8 @@
 
                     <div class="d-flex justify-content-between align-items-center pt-3 border-top gap-2">
                       <div>
-                        <div class="fw-bold fs-5 vks-maroon-text lh-1">₹<%= Number(item.price).toFixed(0) %></div>
-                        <small class="text-muted" style="font-size:0.72rem;">est. / plate</small>
+                        <div class="fw-semibold small vks-accent-text lh-1">Select Quantity</div>
+                        <small class="text-muted" style="font-size:0.72rem;">plates / servings</small>
                       </div>
 
                       <div class="vks-stepper" aria-label="Quantity for <%= item.name %>">
@@ -157,9 +156,9 @@
             <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
               <div>
                 <h2 class="h5 fw-bold mb-0">Selected Items</h2>
-                <small class="text-muted" id="desktopSummaryCount">0 items selected</small>
+                <small class="text-muted" id="desktopSummaryCount" aria-live="polite" aria-atomic="true">0 items selected</small>
               </div>
-              <button type="button" class="btn btn-sm btn-link vks-maroon-text text-decoration-none p-2 d-none clear-selection-btn" style="min-height:44px;">
+              <button type="button" class="btn btn-sm btn-link vks-accent-text text-decoration-none p-2 d-none clear-selection-btn" style="min-height:44px;">
                 Clear All
               </button>
             </div>
@@ -168,12 +167,8 @@
               <p class="small text-muted mb-0">Add dishes using the + button or quantity box to build your enquiry.</p>
             </div>
 
-            <div class="bg-light rounded-3 p-3 mb-3">
-              <div class="small text-muted">Estimated Total</div>
-              <div class="h4 fw-bold vks-maroon-text mb-1" id="desktopEstimatedTotal" aria-live="polite" aria-atomic="true">₹0</div>
-              <div class="small text-muted" style="font-size:0.75rem;">
-                (approximate, excludes GST and transport)
-              </div>
+            <div class="bg-light rounded-3 p-3 mb-3 small text-muted">
+              We will send your personalised quotation on WhatsApp once you submit your event details.
             </div>
 
             <button
@@ -197,7 +192,7 @@
     <div class="container py-3">
       <div class="d-flex justify-content-between align-items-center mb-2">
         <span class="fw-semibold small">Your Selected Dishes</span>
-        <button type="button" class="btn btn-sm btn-link vks-maroon-text text-decoration-none clear-selection-btn d-none" style="min-height:44px;">
+        <button type="button" class="btn btn-sm btn-link vks-accent-text text-decoration-none clear-selection-btn d-none" style="min-height:44px;">
           Clear All
         </button>
       </div>
@@ -219,9 +214,8 @@
         aria-controls="mobileSelectedCollapse"
       >
         <span>
-          <span class="d-block fw-bold small text-dark" id="mobileSummaryCount">0 items</span>
-          <span class="d-block vks-maroon-text fw-bold" style="font-size:0.85rem;" id="mobileEstimatedTotal" aria-live="polite" aria-atomic="true">Est. Total: ₹0</span>
-          <span class="d-block text-muted" style="font-size:0.68rem;">(approximate, excludes GST &amp; transport)</span>
+          <span class="d-block fw-bold small text-dark" id="mobileSummaryCount" aria-live="polite" aria-atomic="true">0 items</span>
+          <span class="d-block text-muted" style="font-size:0.72rem;">We will send your quotation on WhatsApp</span>
         </span>
         <i class="bi bi-chevron-up ms-2" aria-hidden="true"></i>
       </button>
@@ -243,9 +237,9 @@
 <div class="modal fade" id="enquiryModal" tabindex="-1" aria-labelledby="enquiryModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content">
-      <div class="modal-header bg-dark text-white">
+      <div class="modal-header vks-modal-header-brand">
         <div>
-          <h2 class="modal-title h5 fw-bold vks-gold-text mb-0" id="enquiryModalLabel">Event Details for WhatsApp Enquiry</h2>
+          <h2 class="modal-title h5 fw-bold vks-highlight-text mb-0" id="enquiryModalLabel">Event Details for WhatsApp Enquiry</h2>
           <small class="text-light opacity-75">Saved to our kitchen system before opening WhatsApp</small>
         </div>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -254,12 +248,9 @@
       <form id="menuEnquiryForm" novalidate>
         <div class="modal-body">
           <div class="bg-light border rounded-3 p-3 mb-3">
-            <div class="d-flex justify-content-between align-items-center">
-              <span class="small fw-semibold" id="modalSummaryItems">0 items selected</span>
-              <span class="fw-bold vks-maroon-text" id="modalSummaryTotal">₹0</span>
-            </div>
+            <div class="fw-semibold small vks-accent-text" id="modalSummaryItems">0 items selected</div>
             <div class="small text-muted mt-1" style="font-size:0.75rem;">
-              Estimated Total (approximate, excludes GST and transport)
+              We will send your quotation on WhatsApp.
             </div>
           </div>
 
@@ -279,7 +270,7 @@
 
           <div class="mb-3">
             <label for="enqPhone" class="form-label fw-semibold small">WhatsApp / Mobile Number <span class="text-danger">*</span></label>
-            <input type="tel" class="form-control vks-tap-input" id="enqPhone" name="phone" required inputmode="tel" placeholder="10-digit Indian mobile (e.g. 9842255511)">
+            <input type="tel" class="form-control vks-tap-input" id="enqPhone" name="phone" required inputmode="tel" placeholder="10-digit Indian mobile (e.g. 8124754600)">
             <div class="invalid-feedback" data-error-for="phone"></div>
           </div>
 
@@ -304,12 +295,12 @@
           <div class="row g-3 mb-3">
             <div class="col-12 col-sm-7">
               <label for="enqLocation" class="form-label fw-semibold small">Event Location / Venue <span class="text-danger">*</span></label>
-              <input type="text" class="form-control vks-tap-input" id="enqLocation" name="location" required minlength="2" maxlength="180" placeholder="e.g. RS Puram, Coimbatore">
+              <input type="text" class="form-control vks-tap-input" id="enqLocation" name="location" required minlength="2" maxlength="180" placeholder="e.g. Ondipudur, Coimbatore">
               <div class="invalid-feedback" data-error-for="location"></div>
             </div>
 
             <div class="col-12 col-sm-5">
-              <label for="enqGuests" class="form-label fw-semibold small">Approx. Guests <span class="text-danger">*</span></label>
+              <label for="enqGuests" class="form-label fw-semibold small">Guest Count <span class="text-danger">*</span></label>
               <input type="number" class="form-control vks-tap-input" id="enqGuests" name="guests" min="1" max="10000" value="100" required inputmode="numeric">
               <div class="invalid-feedback" data-error-for="guests"></div>
             </div>
@@ -348,10 +339,8 @@
         <p class="mb-2">
           Thank you! Your catering enquiry <strong id="successEnquiryId">#</strong> has been recorded.
         </p>
-        <div class="bg-light rounded-3 p-3 mb-3">
-          <div class="small text-muted">Estimated Total</div>
-          <div class="h4 fw-bold vks-maroon-text mb-1" id="successEstimatedTotal">₹0</div>
-          <div class="small text-muted">(approximate, excludes GST and transport)</div>
+        <div class="bg-light rounded-3 p-3 mb-3 small text-muted">
+          We will review your selected dishes and send your personalised quotation on WhatsApp.
         </div>
         <p class="small text-muted mb-3" id="popupFallbackNotice">
           If WhatsApp did not open automatically in a new tab, tap the button below to send your prefilled message.

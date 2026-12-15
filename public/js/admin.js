@@ -162,7 +162,6 @@ document.addEventListener('DOMContentLoaded', () => {
       ['setSiteTitle', 'prevSiteTitle'],
       ['setTagline', 'prevTagline'],
       ['setAddress', 'prevAddress'],
-      ['setPhone', 'prevPhone'],
       ['setEmail', 'prevEmail'],
       ['setHours', 'prevHours']
     ];
@@ -175,6 +174,18 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       }
     });
+
+    const phoneInputs = ['setPhone', 'setPhone2', 'setPhone3']
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+    const prevPhoneEl = document.getElementById('prevPhone');
+    if (phoneInputs.length > 0 && prevPhoneEl) {
+      const refreshPhones = () => {
+        const vals = phoneInputs.map((el) => el.value.trim()).filter(Boolean);
+        prevPhoneEl.textContent = vals.length ? vals.join(' / ') : '—';
+      };
+      phoneInputs.forEach((el) => el.addEventListener('input', refreshPhones));
+    }
 
     const waInput = document.getElementById('setWa');
     const waLink = document.getElementById('prevWaLink');

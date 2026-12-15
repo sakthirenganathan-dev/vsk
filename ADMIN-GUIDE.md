@@ -1,6 +1,6 @@
 # VKS Catering — Owner Admin Guide
 
-Welcome to the VKS Catering Admin Panel! Use this guide to manage your dishes, enquiries, bookings, reviews, and WhatsApp number without needing technical help.
+Welcome to the VKS Catering Admin Panel! Customers never see prices on the website — they choose dishes, quantities, or packages and send their enquiry so you can share a personalised quotation directly on WhatsApp. Use this guide to manage your dishes, enquiries, bookings (with optional private payment tracking for owner use only), reviews, and WhatsApp number without needing technical help.
 
 ---
 
@@ -16,7 +16,7 @@ Welcome to the VKS Catering Admin Panel! Use this guide to manage your dishes, e
 1. Open **Menu Items** in the sidebar.
 2. Tap **+ Add Menu Item** to create a dish (or **Edit** next to an existing dish).
 3. Fill in:
-   - **Dish Name**, **Category** (Breakfast, Starters, Lunch, Sweets), **Short Description**, and **Price (₹)**.
+   - **Dish Name**, **Category** (Breakfast, Starters, Lunch, Sweets), and **Short Description**.
    - **Dietary Type** (Veg or Non-Veg) and **Meal Type**.
    - **Dish Image (Optional)**: Choose a JPEG, PNG, or WebP photo up to 2 MB. It is automatically resized and optimized.
 4. Tap **Create Menu Item** (or **Save Menu Item Changes**).
@@ -38,7 +38,7 @@ Welcome to the VKS Catering Admin Panel! Use this guide to manage your dishes, e
 ## 4. Converting an Enquiry to a Confirmed Booking
 1. Open the Enquiry page and scroll to **Convert to Booking**.
 2. Confirm or adjust the **Event Date**, **Venue / Location**, and **Guests**.
-3. Enter the final agreed **Total Amount (₹)** (required for quote enquiries) and any **Advance Paid (₹)**.
+3. Enter your optional private **Total Amount (₹)** and any **Advance Paid (₹)** agreed with the customer on WhatsApp (for your own internal accounting — you may also leave amounts blank if not yet finalised, and they are never shown to customers).
 4. Tap **Confirm & Create Booking**. The system automatically calculates the remaining balance and marks the enquiry as `confirmed`.
 5. To update an advance payment later or cancel a booking, go to **Bookings**, tap **Edit**, update the advance or set Status to `cancelled`, and tap **Save Booking Changes**. Cancelled bookings stay in your history but are excluded from Dashboard **Total Revenue**.
 
@@ -52,6 +52,6 @@ Welcome to the VKS Catering Admin Panel! Use this guide to manage your dishes, e
 
 ## 6. Changing Your WhatsApp Number, Contact Details & Map
 1. Open **Settings & Social** in the sidebar.
-2. Update **WhatsApp Number** using **digits only** in international format without `+` or spaces (example: `919842255511`).
+2. Update **WhatsApp Number** using **digits only** in international format without `+` or spaces (temporary value: `918124754600` — confirm final WhatsApp number with the owner). You can also maintain up to three 10-digit display cell numbers (`81247 54600`, `73737 34339`, `63837 56965`).
 3. To update the Contact map, paste either a Google Maps `<iframe ...>` embed code or the `https://www.google.com/maps/embed...` URL into **Google Map Embed**.
 4. Check the **Live Preview** card on the right, then tap **Save Settings & Social Links**. Every WhatsApp button, header, footer, and Contact page updates immediately.

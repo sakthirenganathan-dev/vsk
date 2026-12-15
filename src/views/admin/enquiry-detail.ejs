@@ -3,7 +3,7 @@
 
 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
   <div>
-    <div class="small text-muted"><a href="/admin/enquiries" class="text-decoration-none vks-maroon-text vks-tap-link">&larr; Back to Enquiries</a></div>
+    <div class="small text-muted"><a href="/admin/enquiries" class="text-decoration-none vks-accent-text vks-tap-link">&larr; Back to Enquiries</a></div>
     <h1 class="h3 fw-bold mb-0">Enquiry #<%= enquiry.id %></h1>
   </div>
 
@@ -59,17 +59,6 @@
           </div>
         </div>
         <div class="col-12">
-          <div class="text-muted">Estimated Total</div>
-          <% if (Number(enquiry.estimated_total) <= 0 || enquiry.source === 'quote') { %>
-            <div class="fw-semibold text-muted">Not estimated</div>
-          <% } else { %>
-            <div class="h5 fw-bold vks-maroon-text mb-0">
-              <%= formatInr(enquiry.estimated_total) %>
-              <small class="text-muted fw-normal fs-6">(approximate, excludes GST &amp; transport)</small>
-            </div>
-          <% } %>
-        </div>
-        <div class="col-12">
           <div class="text-muted">Customer Message / Notes</div>
           <div class="p-3 bg-light rounded border mt-1"><%= enquiry.message || 'No customer message provided.' %></div>
         </div>
@@ -86,17 +75,13 @@
               <tr>
                 <th>Dish</th>
                 <th class="text-end">Qty</th>
-                <th class="text-end">Unit Price</th>
-                <th class="text-end">Line Total</th>
               </tr>
             </thead>
             <tbody>
               <% items.forEach((item) => { %>
                 <tr>
                   <td data-label="Dish" class="fw-semibold"><%= item.item_name %></td>
-                  <td data-label="Qty" class="text-md-end"><%= item.quantity %></td>
-                  <td data-label="Unit Price" class="text-md-end"><%= formatInr(item.unit_price) %></td>
-                  <td data-label="Line Total" class="text-md-end fw-semibold"><%= formatInr(Number(item.quantity) * Number(item.unit_price)) %></td>
+                  <td data-label="Qty" class="text-md-end fw-semibold"><%= item.quantity %></td>
                 </tr>
               <% }); %>
             </tbody>
@@ -163,23 +148,26 @@
             <input type="number" class="form-control vks-tap-input" id="convGuests" name="guests" value="<%= enquiry.guests %>" min="1" max="10000" required>
           </div>
 
+          <p class="text-muted mb-2" style="font-size:0.78rem;">
+            Private owner amounts (optional — leave blank if quotation is still being finalised; never shown to customers).
+          </p>
+
           <div class="row g-2 mb-3">
             <div class="col-12 col-sm-6">
-              <label for="bookingTotalInput" class="form-label small fw-semibold">Total Amount (₹) <span class="text-danger">*</span></label>
+              <label for="bookingTotalInput" class="form-label small fw-semibold">Total Amount (₹, Optional)</label>
               <input
                 type="number"
                 step="0.01"
-                min="1"
+                min="0"
                 class="form-control vks-tap-input"
                 id="bookingTotalInput"
                 name="total_amount"
-                value="<%= Number(enquiry.estimated_total) > 0 ? Number(enquiry.estimated_total) : '' %>"
-                placeholder="Enter agreed total"
-                required
+                value=""
+                placeholder="Optional agreed total"
               >
             </div>
             <div class="col-12 col-sm-6">
-              <label for="bookingAdvanceInput" class="form-label small fw-semibold">Advance Paid (₹)</label>
+              <label for="bookingAdvanceInput" class="form-label small fw-semibold">Advance Paid (₹, Optional)</label>
               <input
                 type="number"
                 step="0.01"
@@ -187,17 +175,18 @@
                 class="form-control vks-tap-input"
                 id="bookingAdvanceInput"
                 name="advance_amount"
-                value="0"
+                value=""
+                placeholder="0"
               >
             </div>
           </div>
 
           <div class="bg-light rounded p-2 px-3 mb-3 d-flex justify-content-between align-items-center small">
             <span class="text-muted">Calculated Balance:</span>
-            <strong id="bookingBalancePreview" class="vks-maroon-text">₹0</strong>
+            <strong id="bookingBalancePreview" class="vks-accent-text">₹0</strong>
           </div>
 
-          <button type="submit" class="btn btn-vks-gold w-100">
+          <button type="submit" class="btn btn-vks-amber w-100">
             <i class="bi bi-calendar-check me-1" aria-hidden="true"></i>
             Confirm &amp; Create Booking
           </button>

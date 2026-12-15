@@ -1,5 +1,5 @@
 -- VKS Catering Database Schema (MySQL 8.0+)
--- Charset: utf8mb4 for full Unicode and ₹ symbol support
+-- Charset: utf8mb4 for full Unicode support
 
 CREATE DATABASE IF NOT EXISTS vks_catering
   CHARACTER SET utf8mb4
@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS menu_items (
   category_id INT UNSIGNED NOT NULL,
   name VARCHAR(140) NOT NULL,
   description VARCHAR(320) NOT NULL,
-  price DECIMAL(10, 2) NOT NULL,
+  price DECIMAL(10, 2) NULL DEFAULT NULL,
   image VARCHAR(255) NULL,
   is_veg TINYINT(1) NOT NULL DEFAULT 1,
   meal_type ENUM('breakfast', 'lunch', 'starters', 'sweets', 'all_day') NOT NULL DEFAULT 'lunch',
@@ -77,7 +77,7 @@ CREATE TABLE IF NOT EXISTS enquiries (
   guests INT UNSIGNED NOT NULL DEFAULT 50,
   message TEXT NULL,
   notes TEXT NULL,
-  estimated_total DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+  estimated_total DECIMAL(12, 2) NULL DEFAULT NULL,
   status ENUM('new', 'contacted', 'pending', 'confirmed', 'lost') NOT NULL DEFAULT 'new',
   source VARCHAR(40) NOT NULL DEFAULT 'menu',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -95,14 +95,14 @@ CREATE TABLE IF NOT EXISTS enquiries (
     ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 6. Enquiry Items (snapshots item_name & unit_price for historical accuracy)
+-- 6. Enquiry Items
 CREATE TABLE IF NOT EXISTS enquiry_items (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   enquiry_id INT UNSIGNED NOT NULL,
   menu_item_id INT UNSIGNED NOT NULL,
   item_name VARCHAR(140) NOT NULL,
   quantity INT UNSIGNED NOT NULL DEFAULT 1,
-  unit_price DECIMAL(10, 2) NOT NULL,
+  unit_price DECIMAL(10, 2) NULL DEFAULT NULL,
   PRIMARY KEY (id),
   INDEX idx_ei_enquiry (enquiry_id),
   INDEX idx_ei_menu_item (menu_item_id),
@@ -146,7 +146,7 @@ CREATE TABLE IF NOT EXISTS packages (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   name VARCHAR(120) NOT NULL,
   description VARCHAR(400) NOT NULL,
-  price_per_head DECIMAL(10, 2) NOT NULL,
+  price_per_head DECIMAL(10, 2) NULL DEFAULT NULL,
   min_guests INT UNSIGNED NOT NULL DEFAULT 50,
   inclusions TEXT NOT NULL,
   image VARCHAR(255) NULL,

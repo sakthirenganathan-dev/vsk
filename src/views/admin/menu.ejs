@@ -64,7 +64,6 @@
           <tr>
             <th>Dish</th>
             <th>Category</th>
-            <th>Price</th>
             <th>Status</th>
             <th class="text-end">Actions</th>
           </tr>
@@ -96,11 +95,9 @@
               <td data-label="Category">
                 <div><%= item.category_name %></div>
                 <% if (item.category_status !== 'active') { %>
-                  <small class="vks-maroon-text fw-semibold">(category inactive)</small>
+                  <small class="vks-accent-text fw-semibold">(category inactive)</small>
                 <% } %>
               </td>
-
-              <td data-label="Price" class="fw-semibold"><%= formatInr(item.price) %></td>
 
               <td data-label="Status">
                 <% if (item.status === 'archived') { %>

@@ -187,7 +187,6 @@ async function runRound2Tests() {
         ['name', 'Oversized Test Dish'],
         ['category_id', '1'],
         ['description', 'Testing 3 MB file size rejection'],
-        ['price', '100'],
         ['is_veg', '1'],
         ['meal_type', 'lunch'],
         ['status', 'active']
@@ -217,7 +216,6 @@ async function runRound2Tests() {
         ['name', 'R2 Valid Upload Dish'],
         ['category_id', '1'],
         ['description', 'Valid WebP upload regression check'],
-        ['price', '145.50'],
         ['is_veg', '1'],
         ['meal_type', 'lunch'],
         ['status', 'active']
@@ -454,7 +452,7 @@ async function runRound2Tests() {
     assert.strictEqual(badAmountPost.status, 302);
     assert(!badAmountPost.headers.location.includes('error='), 'Must use session flash, not ?error= query parameter');
     const bookFlashFollow = await requestWithJar(port, { path: badAmountPost.headers.location, jar: jarA });
-    assert(bookFlashFollow.body.includes('2 decimal places') || bookFlashFollow.body.includes('0.01'), 'Must display flash validation error for 0.004');
+    assert(bookFlashFollow.body.includes('2 decimal places') || bookFlashFollow.body.includes('valid INR'), 'Must display flash validation error for 0.004');
 
     const missingEnqPost = await requestWithJar(port, {
       method: 'POST',

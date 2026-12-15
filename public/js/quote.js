@@ -94,10 +94,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!opened || opened.closed) {
         popupNoticeEl.textContent = 'Your browser blocked the automatic WhatsApp tab. Please tap "Open WhatsApp Message" below.';
         popupNoticeEl.classList.remove('text-muted');
-        popupNoticeEl.classList.add('vks-maroon-text', 'fw-semibold');
+        popupNoticeEl.classList.add('vks-accent-text', 'fw-semibold');
       } else {
         popupNoticeEl.textContent = 'WhatsApp opened in a new tab. You can also reopen it below anytime.';
-        popupNoticeEl.classList.remove('vks-maroon-text', 'fw-semibold');
+        popupNoticeEl.classList.remove('vks-accent-text', 'fw-semibold');
         popupNoticeEl.classList.add('text-muted');
       }
 

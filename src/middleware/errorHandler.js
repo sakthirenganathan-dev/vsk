@@ -31,16 +31,18 @@ function buildStandaloneErrorHtml(statusCode, heading, message) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Error ${Number(statusCode) || 500} — VKS Catering</title>
   <style>
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #F5F5F5; color: #222; display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 24px; }
-    .card { max-width: 540px; width: 100%; background: #fff; border-radius: 12px; padding: 36px 28px; text-align: center; box-shadow: 0 8px 28px rgba(0,0,0,0.08); }
-    .code { font-size: 2.5rem; font-weight: 700; color: #8B0000; margin-bottom: 8px; }
-    h1 { font-size: 1.35rem; margin: 0 0 12px; }
-    p { color: #555; line-height: 1.5; margin: 0 0 24px; }
-    a { display: inline-block; background: #8B0000; color: #fff; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #FAF8F4; color: #1F2A20; display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 24px; }
+    .card { max-width: 540px; width: 100%; background: #fff; border: 1px solid #E4DDD4; border-radius: 12px; padding: 36px 28px; text-align: center; box-shadow: 0 8px 28px rgba(31,42,32,0.08); }
+    .logo { height: 76px; width: auto; margin: 0 auto 14px; display: block; }
+    .code { font-size: 2.5rem; font-weight: 700; color: #2D4430; margin-bottom: 8px; }
+    h1 { font-size: 1.35rem; color: #2D4430; margin: 0 0 12px; }
+    p { color: #505B51; line-height: 1.5; margin: 0 0 24px; }
+    a { display: inline-block; background: #C8320A; color: #fff; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; }
   </style>
 </head>
 <body>
   <main class="card">
+    <img src="/images/logo-full.webp" alt="VKS Catering logo" width="262" height="173" class="logo">
     <div class="code">${Number(statusCode) || 500}</div>
     <h1>${escapeHtmlBasic(heading)}</h1>
     <p>${escapeHtmlBasic(message)}</p>

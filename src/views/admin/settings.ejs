@@ -29,8 +29,16 @@
           <input type="text" class="form-control vks-tap-input" id="setTagline" name="tagline" value="<%= formValues.tagline %>" required maxlength="140">
         </div>
         <div class="col-12 col-sm-6">
-          <label for="setPhone" class="form-label small fw-semibold">Display Phone <span class="text-danger">*</span></label>
-          <input type="text" class="form-control vks-tap-input" id="setPhone" name="phone" value="<%= formValues.phone %>" required maxlength="30">
+          <label for="setPhone" class="form-label small fw-semibold">Primary Phone (10-digit mobile) <span class="text-danger">*</span></label>
+          <input type="text" class="form-control vks-tap-input" id="setPhone" name="phone" value="<%= formValues.phone %>" required maxlength="30" placeholder="81247 54600">
+        </div>
+        <div class="col-12 col-sm-6">
+          <label for="setPhone2" class="form-label small fw-semibold">Second Phone (Optional)</label>
+          <input type="text" class="form-control vks-tap-input" id="setPhone2" name="phone_2" value="<%= formValues.phone_2 %>" maxlength="30" placeholder="73737 34339">
+        </div>
+        <div class="col-12 col-sm-6">
+          <label for="setPhone3" class="form-label small fw-semibold">Third Phone (Optional)</label>
+          <input type="text" class="form-control vks-tap-input" id="setPhone3" name="phone_3" value="<%= formValues.phone_3 %>" maxlength="30" placeholder="63837 56965">
         </div>
         <div class="col-12 col-sm-6">
           <label for="setEmail" class="form-label small fw-semibold">Contact Email <span class="text-danger">*</span></label>
@@ -46,8 +54,8 @@
         </div>
         <div class="col-12 col-sm-6">
           <label for="setWa" class="form-label small fw-semibold">WhatsApp Number (digits only) <span class="text-danger">*</span></label>
-          <input type="text" class="form-control vks-tap-input" id="setWa" name="whatsapp_number" value="<%= formValues.whatsapp_number %>" required pattern="[1-9][0-9]{9,14}" placeholder="919842255511">
-          <div class="form-text">International format without + or spaces (e.g. 919842255511).</div>
+          <input type="text" class="form-control vks-tap-input" id="setWa" name="whatsapp_number" value="<%= formValues.whatsapp_number %>" required pattern="[1-9][0-9]{9,14}" placeholder="918124754600">
+          <div class="form-text">Temporary number 918124754600 (<strong>To be confirmed with owner</strong>). International format without + or spaces.</div>
         </div>
       </div>
 
@@ -82,20 +90,20 @@
 
   <!-- Live Preview Card -->
   <div class="col-12 col-lg-5">
-    <div class="vks-card p-4 bg-dark text-white">
-      <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary">
-        <span class="small fw-bold vks-gold-text text-uppercase">Live Preview</span>
+    <div class="vks-card vks-dark-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-light border-opacity-25">
+        <span class="small fw-bold vks-highlight-text text-uppercase">Live Preview</span>
         <span class="badge bg-secondary">Updates as you type</span>
       </div>
 
       <h3 class="h5 fw-bold text-white mb-1" id="prevSiteTitle"><%= formValues.site_title %></h3>
-      <p class="small vks-gold-text mb-3" id="prevTagline"><%= formValues.tagline %></p>
+      <p class="small vks-highlight-text mb-3" id="prevTagline"><%= formValues.tagline %></p>
 
       <ul class="list-unstyled small mb-3">
-        <li class="mb-2"><i class="bi bi-geo-alt-fill vks-gold-text me-2"></i><span id="prevAddress"><%= formValues.address %></span></li>
-        <li class="mb-2"><i class="bi bi-telephone-fill vks-gold-text me-2"></i><span id="prevPhone"><%= formValues.phone %></span></li>
-        <li class="mb-2"><i class="bi bi-envelope-fill vks-gold-text me-2"></i><span id="prevEmail"><%= formValues.email %></span></li>
-        <li><i class="bi bi-clock-fill vks-gold-text me-2"></i><span id="prevHours"><%= formValues.hours %></span></li>
+        <li class="mb-2"><i class="bi bi-geo-alt-fill vks-highlight-text me-2"></i><span id="prevAddress"><%= formValues.address %></span></li>
+        <li class="mb-2"><i class="bi bi-telephone-fill vks-highlight-text me-2"></i><span id="prevPhone"><%= [formValues.phone, formValues.phone_2, formValues.phone_3].filter(Boolean).join(' / ') %></span></li>
+        <li class="mb-2"><i class="bi bi-envelope-fill vks-highlight-text me-2"></i><span id="prevEmail"><%= formValues.email %></span></li>
+        <li><i class="bi bi-clock-fill vks-highlight-text me-2"></i><span id="prevHours"><%= formValues.hours %></span></li>
       </ul>
 
       <div class="mb-3">
@@ -115,7 +123,7 @@
           <a id="prevYtLink" href="<%= formValues.youtube || '#' %>" target="_blank" rel="noopener noreferrer" class="vks-social-btn <%= formValues.youtube ? '' : 'opacity-25' %>" aria-label="YouTube preview"><i class="bi bi-youtube"></i></a>
           <a id="prevMapLink" href="<%= formValues.google_map || '#' %>" target="_blank" rel="noopener noreferrer" class="vks-social-btn <%= formValues.google_map ? '' : 'opacity-25' %>" aria-label="Map link preview"><i class="bi bi-map"></i></a>
         </div>
-        <div class="small text-warning mt-2 d-none" id="prevSocialWarn">
+        <div class="small vks-highlight-text mt-2 d-none" id="prevSocialWarn">
           Social link preview paused: only valid https:// URLs are allowed.
         </div>
       </div>
@@ -129,7 +137,7 @@
           loading="lazy"
         ></iframe>
       </div>
-      <div class="small text-warning mt-2 d-none" id="prevMapWarn">
+      <div class="small vks-highlight-text mt-2 d-none" id="prevMapWarn">
         Map preview paused: only https://www.google.com/maps/embed URLs are allowed.
       </div>
     </div>

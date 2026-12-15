@@ -1,8 +1,16 @@
-<div class="p-3 border-bottom border-secondary d-flex align-items-center gap-2">
-  <span class="vks-brand-mark" aria-hidden="true">VKS</span>
-  <div>
-    <div class="fw-bold font-display vks-gold-text lh-1">VKS Admin</div>
-    <small class="text-light opacity-75" style="font-size:0.72rem;">Coimbatore Operations</small>
+<div class="p-3 vks-admin-sidebar-head">
+  <div class="vks-admin-logo-tile mb-2">
+    <img
+      src="/images/logo-full.webp"
+      srcset="/images/logo-full.webp 1x, /images/logo-full-2x.webp 2x"
+      width="262"
+      height="173"
+      alt="VKS Catering logo"
+    >
+  </div>
+  <div class="d-flex justify-content-between align-items-center px-1">
+    <span class="fw-bold vks-highlight-text small lh-1">Owner Admin Panel</span>
+    <small class="text-light opacity-75" style="font-size:0.7rem;">Coimbatore</small>
   </div>
 </div>
 
@@ -24,7 +32,7 @@
       </a>
     </li>
 
-    <li class="mt-3 mb-1 px-2 text-uppercase small text-secondary fw-semibold" style="font-size:0.7rem;">Catalog</li>
+    <li class="mt-3 mb-1 px-2 text-uppercase small vks-admin-section-label fw-semibold">Catalog</li>
     <li class="nav-item">
       <a class="nav-link <%= adminPath.startsWith('/menu') ? 'active' : '' %>" href="/admin/menu">
         <span><i class="bi bi-journal-richtext me-2" aria-hidden="true"></i>Menu Items</span>
@@ -41,7 +49,7 @@
       </a>
     </li>
 
-    <li class="mt-3 mb-1 px-2 text-uppercase small text-secondary fw-semibold" style="font-size:0.7rem;">Content &amp; Site</li>
+    <li class="mt-3 mb-1 px-2 text-uppercase small vks-admin-section-label fw-semibold">Content &amp; Site</li>
     <li class="nav-item">
       <a class="nav-link <%= adminPath.startsWith('/gallery') ? 'active' : '' %>" href="/admin/gallery">
         <span><i class="bi bi-images me-2" aria-hidden="true"></i>Gallery</span>
@@ -66,7 +74,7 @@
       </a>
     </li>
 
-    <li class="mt-3 mb-1 px-2 text-uppercase small text-secondary fw-semibold" style="font-size:0.7rem;">Account</li>
+    <li class="mt-3 mb-1 px-2 text-uppercase small vks-admin-section-label fw-semibold">Account</li>
     <li class="nav-item">
       <a class="nav-link <%= adminPath === '/change-password' ? 'active' : '' %>" href="/admin/change-password">
         <span><i class="bi bi-key me-2" aria-hidden="true"></i>Change Password</span>
