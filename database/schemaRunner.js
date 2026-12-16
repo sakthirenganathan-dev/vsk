@@ -8,7 +8,15 @@ const { runMigrations } = require('./migrations/001_customers_unique_and_enquiry
 const { runNullablePricingMigration } = require('./migrations/003_nullable_pricing_columns');
 const { runBilingualColumnsMigration } = require('./migrations/004_bilingual_tamil_columns');
 
-function buildDbSetupConnectionOptions() {
+function sanitizeDbIdentifier(rawName) {
+  const candidate = String(rawName || 'vks_catering').trim();
+  if (!/^[a-zA-Z0-9_]+$/.test(candidate)) {
+    throw new Error(`Unsafe DB_NAME "${candidate}". Use only letters, numbers, and underscores.`);
+  }
+  return candidate;
+}
+
+function buildDbSetupConnectionOptions({ withDatabase = false } = {}) {
   const adminUser = process.env.MYSQL_ADMIN_USER || config.db.user;
   const adminPassword = process.env.MYSQL_ADMIN_PASSWORD || config.db.password;
 
@@ -20,8 +28,12 @@ function buildDbSetupConnectionOptions() {
     multipleStatements: true,
     charset: 'utf8mb4'
   };
+  if (withDatabase) {
+    connOptions.database = sanitizeDbIdentifier(config.db.database);
+  }
   if (config.db.ssl) {
     connOptions.ssl = { rejectUnauthorized: config.db.sslRejectUnauthorized };
+    if (config.db.sslCa) connOptions.ssl.ca = config.db.sslCa;
   }
   if (config.db.allowPublicKeyRetrieval) {
     connOptions.allowPublicKeyRetrieval = true;
@@ -30,14 +42,33 @@ function buildDbSetupConnectionOptions() {
 }
 
 /**
- * Create database and tables using CREATE TABLE IF NOT EXISTS (safe in all environments).
+ * Create database (when absent & permitted) and tables using CREATE TABLE IF NOT EXISTS (safe in all environments).
+ * Supports both local `vks_catering` and managed Cloud MySQL databases (e.g. `defaultdb` on Aiven).
  */
 async function runSchema() {
-  const conn = await mysql.createConnection(buildDbSetupConnectionOptions());
+  const dbName = sanitizeDbIdentifier(config.db.database);
+  let conn;
   try {
-    const schemaSql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
+    conn = await mysql.createConnection(buildDbSetupConnectionOptions({ withDatabase: true }));
+  } catch (err) {
+    if (err && err.code === 'ER_BAD_DB_ERROR') {
+      conn = await mysql.createConnection(buildDbSetupConnectionOptions({ withDatabase: false }));
+      await conn.query(
+        `CREATE DATABASE IF NOT EXISTS \`${dbName}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; USE \`${dbName}\`;`
+      );
+    } else {
+      throw err;
+    }
+  }
+
+  try {
+    let schemaSql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
+    // Strip hardcoded database creation/USE so managed cloud DB names like `defaultdb` work cleanly
+    schemaSql = schemaSql
+      .replace(/CREATE\s+DATABASE\s+IF\s+NOT\s+EXISTS\s+vks_catering[\s\S]*?;\s*/i, '')
+      .replace(/USE\s+vks_catering\s*;\s*/i, '');
     await conn.query(schemaSql);
-    console.log('Applied database/schema.sql');
+    console.log(`Applied database/schema.sql to schema "${dbName}"`);
   } finally {
     await conn.end();
   }
@@ -63,4 +94,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { runSchema, buildDbSetupConnectionOptions };
+module.exports = { runSchema, buildDbSetupConnectionOptions, sanitizeDbIdentifier };

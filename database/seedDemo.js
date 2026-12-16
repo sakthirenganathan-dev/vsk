@@ -4,7 +4,8 @@ const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
 const mysql = require('mysql2/promise');
-const { buildDbSetupConnectionOptions } = require('./schemaRunner');
+const { config } = require('../src/config/env');
+const { buildDbSetupConnectionOptions, sanitizeDbIdentifier } = require('./schemaRunner');
 
 const DEMO_CATEGORIES_TA = [
   ['Breakfast', 'காலை உணவு'],
@@ -106,7 +107,8 @@ function askYesConfirmation(promptText) {
  * Fill empty *_ta fields on unchanged demo sample rows only (never overwrites custom/existing translations).
  */
 async function backfillEmptyDemoTamil(conn) {
-  await conn.query('USE vks_catering');
+  const dbName = sanitizeDbIdentifier(config.db.database);
+  await conn.query(`USE \`${dbName}\``);
 
   for (const [name, nameTa] of DEMO_CATEGORIES_TA) {
     await conn.execute(
@@ -141,11 +143,11 @@ async function backfillEmptyDemoTamil(conn) {
 }
 
 /**
- * Seed development sample data from database/seed.sql.
- * Refuses to run when NODE_ENV=production.
+ * Seed sample data from database/seed.sql.
+ * Refuses to run when NODE_ENV=production unless explicitly invoked via seedCloudDemo with allowCloudDemo=true.
  */
-async function runSeedDemo({ skipPrompt = false } = {}) {
-  if (process.env.NODE_ENV === 'production') {
+async function runSeedDemo({ skipPrompt = false, allowCloudDemo = false } = {}) {
+  if (process.env.NODE_ENV === 'production' && !allowCloudDemo) {
     console.error('Refusing to run db:seed-demo when NODE_ENV=production.');
     process.exitCode = 1;
     return { executed: false, reason: 'production_blocked' };
@@ -161,12 +163,14 @@ async function runSeedDemo({ skipPrompt = false } = {}) {
     }
   }
 
-  const conn = await mysql.createConnection(buildDbSetupConnectionOptions());
+  const dbName = sanitizeDbIdentifier(config.db.database);
+  const conn = await mysql.createConnection(buildDbSetupConnectionOptions({ withDatabase: true }));
   try {
-    const seedSql = fs.readFileSync(path.join(__dirname, 'seed.sql'), 'utf8');
+    let seedSql = fs.readFileSync(path.join(__dirname, 'seed.sql'), 'utf8');
+    seedSql = seedSql.replace(/USE\s+vks_catering\s*;/i, `USE \`${dbName}\`;`);
     await conn.query(seedSql);
     await backfillEmptyDemoTamil(conn);
-    console.log('Applied database/seed.sql');
+    console.log(`Applied database/seed.sql to schema "${dbName}"`);
   } finally {
     await conn.end();
   }

@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "VKS Catering website — Delicious Moments, Perfectly Served (Coimbatore, Tamil Nadu, India)",
   "main": "server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
@@ -10,6 +13,7 @@
     "db:schema": "node database/schemaRunner.js",
     "db:migrate": "node database/migrations/001_customers_unique_and_enquiry_package_fk.js",
     "db:seed-demo": "node database/seedDemo.js",
+    "db:seed-cloud-demo": "node database/seedCloudDemo.js",
     "db:setup": "node database/setup.js",
     "db:seed-admin": "node database/seedAdmin.js",
     "db:clear-demo": "node database/clearDemo.js",

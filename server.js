@@ -54,6 +54,22 @@ app.use(
 // Enable gzip/brotli compression
 app.use(compression());
 
+// Lightweight Render health check (never leaks secrets or fails on session/CSRF)
+app.get('/healthz', async (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  let dbOk = false;
+  try {
+    await pool.query('SELECT 1');
+    dbOk = true;
+  } catch (_) {
+    dbOk = false;
+  }
+  return res.status(200).json({
+    ok: true,
+    db: dbOk ? 'up' : 'degraded'
+  });
+});
+
 // Body parsers
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use(express.json({ limit: '1mb' }));
@@ -68,6 +84,29 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads'), {
     res.setHeader('X-Content-Type-Options', 'nosniff');
   }
 }));
+
+// Graceful ephemeral-disk fallback for UUID WebP uploads missing after container redeploy
+const UPLOAD_FALLBACK_MAP = {
+  menu: path.join(__dirname, 'public', 'images', 'dish-veg-meals.webp'),
+  packages: path.join(__dirname, 'public', 'images', 'pkg-wedding.webp'),
+  gallery: path.join(__dirname, 'public', 'images', 'gallery-wedding.webp')
+};
+app.use('/uploads', (req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    return next();
+  }
+  const match = String(req.path || '').match(/^\/(menu|packages|gallery)\/[0-9a-f-]{8,64}\.webp$/i);
+  if (!match) {
+    return next();
+  }
+  const fallbackFile = UPLOAD_FALLBACK_MAP[match[1].toLowerCase()];
+  if (!fallbackFile) {
+    return next();
+  }
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Cache-Control', 'no-store');
+  return res.sendFile(fallbackFile);
+});
 
 // Session store backed by MySQL
 const sessionStore = new MySQLStore(
@@ -138,7 +177,7 @@ async function startServer() {
     if (seedRes.created) {
       console.log(`Initial admin seeded: ${seedRes.email}`);
     }
-    app.listen(config.port, () => {
+    app.listen(config.port, '0.0.0.0', () => {
       console.log(`VKS Catering server running at ${config.baseUrl} (${config.nodeEnv})`);
     });
   } catch (err) {

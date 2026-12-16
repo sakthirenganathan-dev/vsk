@@ -73,6 +73,7 @@ const config = {
     password: process.env.DB_PASSWORD || '',
     ssl: process.env.DB_SSL === 'true',
     sslRejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false',
+    sslCa: process.env.DB_SSL_CA ? String(process.env.DB_SSL_CA).replace(/\\n/g, '\n') : '',
     allowPublicKeyRetrieval: isProd
       ? false
       : process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true'

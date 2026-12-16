@@ -14,6 +14,7 @@ function buildMigrationConnOptions() {
   };
   if (config.db.ssl) {
     opts.ssl = { rejectUnauthorized: config.db.sslRejectUnauthorized };
+    if (config.db.sslCa) opts.ssl.ca = config.db.sslCa;
   }
   if (config.db.allowPublicKeyRetrieval) {
     opts.allowPublicKeyRetrieval = true;

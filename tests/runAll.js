@@ -563,7 +563,9 @@ async function testReviewRateLimiter() {
     if (biRes.stdout) process.stdout.write(biRes.stdout);
     if (biRes.stderr) process.stderr.write(biRes.stderr);
     assert.strictEqual(biRes.status, 0, 'bilingualDbTests must pass in fresh process');
-    console.log('\nALL ROUND 1, ROUND 2, RE-AUDIT, PHASE A, PHASE B, PHASE C, REBRAND, NO-PRICING, I18N & BILINGUAL-DB REGRESSION TESTS PASSED.');
+    const { runDeployDemoTests } = require('./deployDemoTests');
+    await runDeployDemoTests();
+    console.log('\nALL ROUND 1, ROUND 2, RE-AUDIT, PHASE A, PHASE B, PHASE C, REBRAND, NO-PRICING, I18N, BILINGUAL-DB & DEMO-DEPLOY REGRESSION TESTS PASSED.');
     await pool.end();
     process.exit(0);
   } catch (err) {

@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: vks-catering-demo
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DB_ALLOW_PUBLIC_KEY_RETRIEVAL
+        value: "false"
+      - key: DB_SSL
+        value: "true"
+      - key: DB_SSL_REJECT_UNAUTHORIZED
+        value: "true"
+      - key: DB_PORT
+        value: "3306"
+      # Managed Cloud MySQL database name (e.g. defaultdb on Aiven or test/vks_catering on TiDB)
+      - key: DB_NAME
+        value: defaultdb
+      # Set these secret / environment-specific values in the Render Dashboard:
+      - key: BASE_URL
+        sync: false
+      - key: DB_HOST
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      # Optional PEM CA certificate from Cloud MySQL provider (use \n for line breaks)
+      - key: DB_SSL_CA
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_NAME
+        value: VKS Owner
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
