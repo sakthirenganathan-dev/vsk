@@ -69,7 +69,24 @@ CREATE TABLE IF NOT EXISTS menu_items (
     ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 5. Enquiries
+-- 5. Packages
+CREATE TABLE IF NOT EXISTS packages (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(120) NOT NULL,
+  name_ta VARCHAR(200) NULL DEFAULT NULL,
+  description VARCHAR(400) NOT NULL,
+  description_ta VARCHAR(600) NULL DEFAULT NULL,
+  price_per_head DECIMAL(10, 2) NULL DEFAULT NULL,
+  min_guests INT UNSIGNED NOT NULL DEFAULT 50,
+  inclusions TEXT NOT NULL,
+  inclusions_ta TEXT NULL DEFAULT NULL,
+  image VARCHAR(255) NULL,
+  status ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
+  PRIMARY KEY (id),
+  INDEX idx_packages_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 6. Enquiries
 CREATE TABLE IF NOT EXISTS enquiries (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   customer_id INT UNSIGNED NOT NULL,
@@ -99,7 +116,7 @@ CREATE TABLE IF NOT EXISTS enquiries (
     ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 6. Enquiry Items
+-- 7. Enquiry Items
 CREATE TABLE IF NOT EXISTS enquiry_items (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   enquiry_id INT UNSIGNED NOT NULL,
@@ -120,7 +137,7 @@ CREATE TABLE IF NOT EXISTS enquiry_items (
     ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 7. Bookings
+-- 8. Bookings
 CREATE TABLE IF NOT EXISTS bookings (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   enquiry_id INT UNSIGNED NULL,
@@ -143,23 +160,6 @@ CREATE TABLE IF NOT EXISTS bookings (
     FOREIGN KEY (customer_id) REFERENCES customers (id)
     ON UPDATE CASCADE
     ON DELETE RESTRICT
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- 8. Packages
-CREATE TABLE IF NOT EXISTS packages (
-  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  name VARCHAR(120) NOT NULL,
-  name_ta VARCHAR(200) NULL DEFAULT NULL,
-  description VARCHAR(400) NOT NULL,
-  description_ta VARCHAR(600) NULL DEFAULT NULL,
-  price_per_head DECIMAL(10, 2) NULL DEFAULT NULL,
-  min_guests INT UNSIGNED NOT NULL DEFAULT 50,
-  inclusions TEXT NOT NULL,
-  inclusions_ta TEXT NULL DEFAULT NULL,
-  image VARCHAR(255) NULL,
-  status ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
-  PRIMARY KEY (id),
-  INDEX idx_packages_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 9. Gallery Images
