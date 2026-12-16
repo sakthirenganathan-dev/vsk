@@ -4,9 +4,9 @@
 <main id="mainContent" tabindex="-1">
   <section class="vks-page-banner">
     <div class="container">
-      <div class="vks-kicker mb-2">Get In Touch</div>
-      <h1 class="fw-bold mb-2">Contact <%= siteSettings.site_title %></h1>
-      <p class="mb-0 vks-banner-sub">We are ready to help plan your upcoming event menu in Coimbatore.</p>
+      <div class="vks-kicker mb-2"><%= t('contact.kicker') %></div>
+      <h1 class="fw-bold mb-2"><%= t('contact.heading', { siteTitle: siteSettings.site_title }) %></h1>
+      <p class="mb-0 vks-banner-sub"><%= t('contact.bannerSub') %></p>
     </div>
   </section>
 
@@ -15,21 +15,21 @@
       <div class="row g-4">
         <div class="col-12 col-lg-5">
           <div class="vks-card p-4 h-100">
-            <h2 class="h4 fw-bold mb-3">Coimbatore Kitchen &amp; Office</h2>
+            <h2 class="h4 fw-bold mb-3"><%= t('contact.officeHeading') %></h2>
             <div class="vks-divider"></div>
 
             <div class="d-flex gap-3 mb-3">
               <i class="bi bi-geo-alt-fill vks-accent-text fs-5" aria-hidden="true"></i>
               <div>
-                <div class="fw-semibold small">Address</div>
-                <p class="small text-muted mb-0"><%= siteSettings.address %></p>
+                <div class="fw-semibold small"><%= t('contact.addressLabel') %></div>
+                <p class="small text-muted mb-0"><%= localized(siteSettings, 'address') %></p>
               </div>
             </div>
 
             <div class="d-flex gap-3 mb-3">
               <i class="bi bi-telephone-fill vks-accent-text fs-5 mt-1" aria-hidden="true"></i>
               <div>
-                <div class="fw-semibold small mb-1">Cell Numbers</div>
+                <div class="fw-semibold small mb-1"><%= t('contact.phonesLabel') %></div>
                 <% const contactPhones = (typeof sitePhones !== 'undefined' && Array.isArray(sitePhones) && sitePhones.length) ? sitePhones : [{ tel: '+91' + String(siteSettings.phone || '').replace(/\D/g, '').slice(-10), display: siteSettings.phone }]; %>
                 <div class="d-flex flex-column">
                   <% contactPhones.forEach((p) => { %>
@@ -42,7 +42,7 @@
             <div class="d-flex gap-3 mb-3">
               <i class="bi bi-envelope-fill vks-accent-text fs-5" aria-hidden="true"></i>
               <div>
-                <div class="fw-semibold small">Email</div>
+                <div class="fw-semibold small"><%= t('contact.emailLabel') %></div>
                 <a class="small text-decoration-none text-dark vks-tap-link" href="mailto:<%= siteSettings.email %>"><%= siteSettings.email %></a>
               </div>
             </div>
@@ -50,35 +50,35 @@
             <div class="d-flex gap-3 mb-4">
               <i class="bi bi-clock-fill vks-accent-text fs-5" aria-hidden="true"></i>
               <div>
-                <div class="fw-semibold small">Business Hours</div>
-                <p class="small text-muted mb-0"><%= siteSettings.hours %></p>
+                <div class="fw-semibold small"><%= t('contact.hoursLabel') %></div>
+                <p class="small text-muted mb-0"><%= localized(siteSettings, 'hours') %></p>
               </div>
             </div>
 
             <div class="d-grid gap-2 mb-4">
               <a href="<%= whatsappUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn-vks-whatsapp">
-                <i class="bi bi-whatsapp" aria-hidden="true"></i> Quick chat on WhatsApp
+                <i class="bi bi-whatsapp" aria-hidden="true"></i> <%= t('cta.quickChatWhatsapp') %>
               </a>
               <p class="text-muted mb-1" style="font-size:0.78rem;">
-                Need a custom menu proposal for your event? Use <a href="/quote" class="vks-accent-text fw-semibold vks-tap-link">Get a Quote</a>.
+                <%= t('cta.customProposalEventPrefix') %> <a href="<%= url('/quote') %>" class="vks-accent-text fw-semibold vks-tap-link"><%= t('cta.getQuoteLink') %></a>.
               </p>
-              <a href="/quote" class="btn btn-vks-primary">Request Custom Quote</a>
+              <a href="<%= url('/quote') %>" class="btn btn-vks-primary"><%= t('cta.requestCustomQuote') %></a>
             </div>
 
             <div>
-              <div class="fw-semibold small mb-2">Connect With Us</div>
+              <div class="fw-semibold small mb-2"><%= t('contact.connectTitle') %></div>
               <div class="d-flex gap-2">
                 <% if (socialLinks.instagram) { %>
-                  <a class="btn btn-sm btn-outline-dark d-inline-flex align-items-center justify-content-center" style="min-width:44px;min-height:44px;" href="<%= socialLinks.instagram %>" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                  <a class="btn btn-sm btn-outline-dark d-inline-flex align-items-center justify-content-center" style="min-width:44px;min-height:44px;" href="<%= socialLinks.instagram %>" target="_blank" rel="noopener noreferrer" aria-label="<%= t('footer.socialInstagram') %>"><i class="bi bi-instagram"></i></a>
                 <% } %>
                 <% if (socialLinks.facebook) { %>
-                  <a class="btn btn-sm btn-outline-dark d-inline-flex align-items-center justify-content-center" style="min-width:44px;min-height:44px;" href="<%= socialLinks.facebook %>" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                  <a class="btn btn-sm btn-outline-dark d-inline-flex align-items-center justify-content-center" style="min-width:44px;min-height:44px;" href="<%= socialLinks.facebook %>" target="_blank" rel="noopener noreferrer" aria-label="<%= t('footer.socialFacebook') %>"><i class="bi bi-facebook"></i></a>
                 <% } %>
                 <% if (socialLinks.youtube) { %>
-                  <a class="btn btn-sm btn-outline-dark d-inline-flex align-items-center justify-content-center" style="min-width:44px;min-height:44px;" href="<%= socialLinks.youtube %>" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+                  <a class="btn btn-sm btn-outline-dark d-inline-flex align-items-center justify-content-center" style="min-width:44px;min-height:44px;" href="<%= socialLinks.youtube %>" target="_blank" rel="noopener noreferrer" aria-label="<%= t('footer.socialYoutube') %>"><i class="bi bi-youtube"></i></a>
                 <% } %>
                 <% if (socialLinks.google_map) { %>
-                  <a class="btn btn-sm btn-outline-dark d-inline-flex align-items-center justify-content-center" style="min-width:44px;min-height:44px;" href="<%= socialLinks.google_map %>" target="_blank" rel="noopener noreferrer" aria-label="Google Maps"><i class="bi bi-map"></i></a>
+                  <a class="btn btn-sm btn-outline-dark d-inline-flex align-items-center justify-content-center" style="min-width:44px;min-height:44px;" href="<%= socialLinks.google_map %>" target="_blank" rel="noopener noreferrer" aria-label="<%= t('footer.socialGoogleMap') %>"><i class="bi bi-map"></i></a>
                 <% } %>
               </div>
             </div>
@@ -88,7 +88,7 @@
         <div class="col-12 col-lg-7">
           <div class="vks-card p-3 h-100">
             <iframe
-              title="VKS Catering Coimbatore Location Map"
+              title="<%= t('contact.mapTitle') %>"
               class="vks-map-frame h-100"
               src="<%= siteSettings.map_embed %>"
               loading="lazy"

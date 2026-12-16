@@ -94,7 +94,10 @@
               </td>
               <td data-label="Event Date"><%= enq.event_date || 'TBD' %></td>
               <td data-label="Guests"><%= enq.guests %></td>
-              <td data-label="Source"><span class="badge bg-light text-dark border text-capitalize"><%= enq.source %></span></td>
+              <td data-label="Source">
+                <span class="badge bg-light text-dark border text-capitalize"><%= enq.source %></span>
+                <span class="badge <%= enq.lang === 'ta' ? 'bg-info-subtle text-info-emphasis border border-info-subtle' : 'bg-light text-muted border' %> ms-1"><%= enq.lang === 'ta' ? 'TA' : 'EN' %></span>
+              </td>
               <td data-label="Status"><span class="vks-status-badge vks-status-<%= enq.status %>"><%= enq.status %></span></td>
               <td data-label="Action" class="text-md-end">
                 <a href="/admin/enquiries/<%= enq.id %>" class="btn btn-sm btn-vks-outline">View</a>

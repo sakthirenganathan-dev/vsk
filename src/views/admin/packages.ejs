@@ -11,6 +11,23 @@
   </a>
 </div>
 
+<div class="vks-card p-3 mb-4">
+  <form method="GET" action="/admin/packages" class="row g-2 align-items-end">
+    <div class="col-12 col-sm-6 col-md-4">
+      <label for="pkgAdminTamil" class="form-label small fw-semibold mb-1">Tamil Translation</label>
+      <select class="form-select vks-tap-input" id="pkgAdminTamil" name="tamil">
+        <option value="all" <%= tamilFilter === 'all' ? 'selected' : '' %>>All Packages</option>
+        <option value="missing" <%= tamilFilter === 'missing' ? 'selected' : '' %>>Missing Tamil</option>
+        <option value="present" <%= tamilFilter === 'present' ? 'selected' : '' %>>Has Tamil</option>
+      </select>
+    </div>
+    <div class="col-12 col-sm-auto d-flex gap-2">
+      <button type="submit" class="btn btn-vks-primary">Apply</button>
+      <a href="/admin/packages" class="btn btn-outline-secondary d-inline-flex align-items-center justify-content-center" style="min-height:44px;">Reset</a>
+    </div>
+  </form>
+</div>
+
 <div class="vks-card p-3 p-md-4">
   <% if (packages && packages.length > 0) { %>
     <div class="vks-admin-table-wrap">
@@ -36,7 +53,14 @@
                     loading="lazy"
                   >
                   <div class="text-start">
-                    <div class="fw-semibold"><%= pkg.name %></div>
+                    <div class="fw-semibold">
+                      <%= pkg.name %>
+                      <% if (pkg.name_ta && pkg.name_ta.trim()) { %>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle ms-1">TA</span>
+                      <% } else { %>
+                        <span class="badge bg-light text-muted border ms-1">No TA</span>
+                      <% } %>
+                    </div>
                     <small class="text-muted"><%= pkg.description.slice(0, 70) %><%= pkg.description.length > 70 ? '...' : '' %></small>
                   </div>
                 </div>

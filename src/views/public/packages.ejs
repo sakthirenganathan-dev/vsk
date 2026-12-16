@@ -4,10 +4,10 @@
 <main id="mainContent" tabindex="-1">
   <section class="vks-page-banner">
     <div class="container">
-      <div class="vks-kicker mb-2">Curated Event Menus</div>
-      <h1 class="fw-bold mb-2">Catering Packages</h1>
+      <div class="vks-kicker mb-2"><%= t('packages.kicker') %></div>
+      <h1 class="fw-bold mb-2"><%= t('packages.heading') %></h1>
       <p class="mb-0 vks-banner-sub">
-        Customisable catering packages tailored for weddings, receptions, and corporate events in Coimbatore.
+        <%= t('packages.bannerSub') %>
       </p>
     </div>
   </section>
@@ -17,30 +17,33 @@
       <% if (packages && packages.length > 0) { %>
         <div class="row g-4">
           <% packages.forEach((pkg) => { %>
-            <% const inclusionsList = String(pkg.inclusions || '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean); %>
+            <% const pkgNameLoc = localized(pkg, 'name'); %>
+            <% const pkgDescLoc = localized(pkg, 'description'); %>
+            <% const pkgIncLoc = localized(pkg, 'inclusions'); %>
+            <% const inclusionsList = String(pkgIncLoc || '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean); %>
             <div class="col-12 col-md-6 col-lg-4">
               <article class="vks-card vks-card-interactive h-100 d-flex flex-column">
                 <img
                   src="<%= pkg.image || '/images/pkg-wedding.webp' %>"
-                  alt="<%= pkg.name %>"
+                  alt="<%= pkgNameLoc %>"
                   class="vks-dish-img"
                   loading="lazy"
                   width="600"
                   height="420"
                 >
                 <div class="p-4 d-flex flex-column flex-grow-1">
-                  <h2 class="h4 fw-bold mb-2"><%= pkg.name %></h2>
-                  <p class="small text-muted mb-3"><%= pkg.description %></p>
+                  <h2 class="h4 fw-bold mb-2"><%= pkgNameLoc %></h2>
+                  <p class="small text-muted mb-3"><%= pkgDescLoc %></p>
 
                   <div class="bg-light border rounded-3 p-3 mb-3">
-                    <div class="small text-muted">Minimum Guests</div>
+                    <div class="small text-muted"><%= t('packages.minGuests') %></div>
                     <div class="h5 fw-bold vks-accent-text mb-0">
-                      <%= pkg.min_guests %>+ guests
+                      <%= t('packages.guestsPlus', { count: pkg.min_guests }) %>
                     </div>
-                    <div class="small text-muted mt-1">We will send your quotation on WhatsApp.</div>
+                    <div class="small text-muted mt-1"><%= t('packages.waNote') %></div>
                   </div>
 
-                  <h3 class="h6 fw-bold mb-2">Package Inclusions</h3>
+                  <h3 class="h6 fw-bold mb-2"><%= t('packages.inclusionsTitle') %></h3>
                   <ul class="list-unstyled small text-muted flex-grow-1 mb-4">
                     <% inclusionsList.forEach((line) => { %>
                       <li class="mb-1">
@@ -53,11 +56,11 @@
                     type="button"
                     class="btn btn-vks-whatsapp w-100 open-package-modal-btn"
                     data-pkg-id="<%= pkg.id %>"
-                    data-pkg-name="<%= pkg.name %>"
+                    data-pkg-name="<%= pkgNameLoc %>"
                     data-pkg-min="<%= pkg.min_guests %>"
                   >
                     <i class="bi bi-whatsapp" aria-hidden="true"></i>
-                    Enquire about this package
+                    <%= t('packages.enquireBtn') %>
                   </button>
                 </div>
               </article>
@@ -66,8 +69,8 @@
         </div>
       <% } else { %>
         <div class="vks-card p-5 text-center">
-          <p class="text-muted mb-3">No catering packages published yet. Request a custom quote instead.</p>
-          <a href="/quote" class="btn btn-vks-primary">Get a Custom Quote</a>
+          <p class="text-muted mb-3"><%= t('packages.emptyMessage') %></p>
+          <a href="<%= url('/quote') %>" class="btn btn-vks-primary"><%= t('cta.getCustomQuote') %></a>
         </div>
       <% } %>
     </div>
@@ -80,55 +83,55 @@
     <div class="modal-content">
       <div class="modal-header vks-modal-header-brand">
         <div>
-          <h2 class="modal-title h5 fw-bold vks-highlight-text mb-0" id="pkgModalLabel">Package Enquiry</h2>
-          <small class="text-light opacity-75" id="pkgModalSub">Saved to our system before opening WhatsApp</small>
+          <h2 class="modal-title h5 fw-bold vks-highlight-text mb-0" id="pkgModalLabel"><%= t('packages.modal.title') %></h2>
+          <small class="text-light opacity-75" id="pkgModalSub"><%= t('packages.modal.subtitle') %></small>
         </div>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<%= t('a11y.closeModal') %>"></button>
       </div>
 
       <form id="packageEnquiryForm" novalidate>
         <input type="hidden" id="pkgIdInput" name="package_id">
         <div class="modal-body">
           <div class="bg-light border rounded-3 p-3 mb-3">
-            <div class="fw-bold text-dark" id="pkgSelectedTitle">Selected Package</div>
-            <div class="small text-muted mt-1" id="pkgMinNote">Minimum guests: 50</div>
+            <div class="fw-bold text-dark" id="pkgSelectedTitle"><%= t('packages.modal.defaultSelected') %></div>
+            <div class="small text-muted mt-1" id="pkgMinNote"><%= t('packages.modal.minNoteValue', { count: 50 }) %></div>
             <div class="small vks-accent-text mt-1">
-              We will send your quotation on WhatsApp.
+              <%= t('packages.waNote') %>
             </div>
           </div>
 
           <div id="pkgFormAlert" class="alert alert-danger d-none small" role="alert"></div>
 
           <div class="vks-hp-field" aria-hidden="true">
-            <label for="pkgCompanyWebsite">Leave blank</label>
+            <label for="pkgCompanyWebsite"><%= t('forms.honeypotLabel') %></label>
             <input type="text" id="pkgCompanyWebsite" name="company_website" tabindex="-1" autocomplete="off">
           </div>
 
           <div class="mb-3">
-            <label for="pkgName" class="form-label fw-semibold small">Your Name <span class="text-danger">*</span></label>
-            <input type="text" class="form-control vks-tap-input" id="pkgName" name="name" required minlength="2" maxlength="120" placeholder="e.g. Karthik Sundaram">
+            <label for="pkgName" class="form-label fw-semibold small"><%= t('forms.nameLabel') %> <span class="text-danger">*</span></label>
+            <input type="text" class="form-control vks-tap-input" id="pkgName" name="name" required minlength="2" maxlength="120" placeholder="<%= t('forms.namePlaceholder') %>">
             <div class="invalid-feedback" data-error-for="name"></div>
           </div>
 
           <div class="mb-3">
-            <label for="pkgPhone" class="form-label fw-semibold small">WhatsApp / Mobile Number <span class="text-danger">*</span></label>
-            <input type="tel" class="form-control vks-tap-input" id="pkgPhone" name="phone" required inputmode="tel" placeholder="10-digit Indian mobile (optional +91)">
+            <label for="pkgPhone" class="form-label fw-semibold small"><%= t('forms.phoneLabel') %> <span class="text-danger">*</span></label>
+            <input type="tel" class="form-control vks-tap-input" id="pkgPhone" name="phone" required inputmode="tel" placeholder="<%= t('forms.phonePlaceholderAlt') %>">
             <div class="invalid-feedback" data-error-for="phone"></div>
           </div>
 
           <div class="row g-3 mb-3">
             <div class="col-12 col-sm-6">
-              <label for="pkgEventType" class="form-label fw-semibold small">Event Type <span class="text-danger">*</span></label>
+              <label for="pkgEventType" class="form-label fw-semibold small"><%= t('forms.eventTypeLabel') %> <span class="text-danger">*</span></label>
               <select class="form-select vks-tap-input" id="pkgEventType" name="event_type" required>
                 <% eventTypes.forEach((et) => { %>
-                  <option value="<%= et %>"><%= et %></option>
+                  <option value="<%= et %>"><%= t('eventTypes.' + et) %></option>
                 <% }); %>
               </select>
               <div class="invalid-feedback" data-error-for="event_type"></div>
             </div>
 
             <div class="col-12 col-sm-6">
-              <label for="pkgEventDate" class="form-label fw-semibold small">Event Date <span class="text-danger">*</span></label>
+              <label for="pkgEventDate" class="form-label fw-semibold small"><%= t('forms.eventDateLabel') %> <span class="text-danger">*</span></label>
               <input type="date" class="form-control vks-tap-input" id="pkgEventDate" name="event_date" min="<%= todayDate %>" required>
               <div class="invalid-feedback" data-error-for="event_date"></div>
             </div>
@@ -136,30 +139,30 @@
 
           <div class="row g-3 mb-3">
             <div class="col-12 col-sm-7">
-              <label for="pkgLocation" class="form-label fw-semibold small">Location / Venue <span class="text-danger">*</span></label>
-              <input type="text" class="form-control vks-tap-input" id="pkgLocation" name="location" required minlength="2" maxlength="180" placeholder="e.g. Ondipudur, Coimbatore">
+              <label for="pkgLocation" class="form-label fw-semibold small"><%= t('forms.locationShortLabel') %> <span class="text-danger">*</span></label>
+              <input type="text" class="form-control vks-tap-input" id="pkgLocation" name="location" required minlength="2" maxlength="180" placeholder="<%= t('forms.locationPlaceholder') %>">
               <div class="invalid-feedback" data-error-for="location"></div>
             </div>
 
             <div class="col-12 col-sm-5">
-              <label for="pkgGuests" class="form-label fw-semibold small">Guests <span class="text-danger">*</span></label>
+              <label for="pkgGuests" class="form-label fw-semibold small"><%= t('forms.guestsShortLabel') %> <span class="text-danger">*</span></label>
               <input type="number" class="form-control vks-tap-input" id="pkgGuests" name="guests" min="1" max="10000" value="100" required inputmode="numeric">
               <div class="invalid-feedback" data-error-for="guests"></div>
             </div>
           </div>
 
           <div class="mb-2">
-            <label for="pkgNotes" class="form-label fw-semibold small">Notes (Optional)</label>
-            <textarea class="form-control" id="pkgNotes" name="notes" rows="2" maxlength="500" placeholder="Custom dish swaps or service timing..."></textarea>
+            <label for="pkgNotes" class="form-label fw-semibold small"><%= t('forms.notesShortLabel') %></label>
+            <textarea class="form-control" id="pkgNotes" name="notes" rows="2" maxlength="500" placeholder="<%= t('packages.modal.notesPlaceholder') %>"></textarea>
             <div class="invalid-feedback" data-error-for="notes"></div>
           </div>
         </div>
 
         <div class="modal-footer flex-column flex-sm-row gap-2">
-          <button type="button" class="btn btn-outline-secondary w-100 w-sm-auto" style="min-height:44px;" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-outline-secondary w-100 w-sm-auto" style="min-height:44px;" data-bs-dismiss="modal"><%= t('forms.cancel') %></button>
           <button type="submit" id="pkgSubmitBtn" class="btn btn-vks-whatsapp w-100 w-sm-auto flex-grow-1">
             <i class="bi bi-whatsapp" aria-hidden="true"></i>
-            <span id="pkgSubmitLabel">Save &amp; Enquire on WhatsApp</span>
+            <span id="pkgSubmitLabel"><%= t('packages.modal.submitBtn') %></span>
           </button>
         </div>
       </form>
@@ -173,22 +176,37 @@
     <div class="modal-content">
       <div class="modal-header bg-success text-white">
         <h2 class="modal-title h5 fw-bold mb-0" id="pkgSuccessLabel">
-          <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>Package Enquiry Saved!
+          <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i><%= t('packages.modal.successTitle') %>
         </h2>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<%= t('a11y.closeModal') %>"></button>
       </div>
       <div class="modal-body text-center p-4">
-        <p class="mb-3">Enquiry <strong id="pkgSuccessId">#</strong> for <strong id="pkgSuccessName">Package</strong> has been saved. We will send your quotation on WhatsApp.</p>
+        <p class="mb-3"><%= t('packages.modal.successPrefix') %> <strong id="pkgSuccessId">#</strong> <%= t('packages.modal.successMiddle') %> <strong id="pkgSuccessName"><%= t('packages.modal.defaultSelected') %></strong> <%= t('packages.modal.successSuffix') %></p>
         <p class="small text-muted mb-3" id="pkgPopupNotice">
-          If WhatsApp did not open automatically, tap the button below.
+          <%= t('packages.modal.popupDefault') %>
         </p>
         <a id="pkgSuccessWaLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-vks-whatsapp w-100 mb-2">
-          <i class="bi bi-whatsapp" aria-hidden="true"></i> Open WhatsApp Message
+          <i class="bi bi-whatsapp" aria-hidden="true"></i> <%= t('menu.modal.openWaBtn') %>
         </a>
-        <button type="button" class="btn btn-vks-outline w-100" data-bs-dismiss="modal">Done</button>
+        <button type="button" class="btn btn-vks-outline w-100" data-bs-dismiss="modal"><%= t('packages.modal.doneBtn') %></button>
       </div>
     </div>
   </div>
 </div>
 
-<%- include('../partials/footer', { pageScript: '/js/packages.js' }) %>
+<%- include('../partials/footer', {
+  pageScript: '/js/packages.js',
+  i18nKeys: [
+    'packages.modal.minNoteValue',
+    'packages.modal.defaultSelected',
+    'packages.modal.savingBtn',
+    'packages.modal.submitBtn',
+    'menu.modal.popupBlocked',
+    'menu.modal.popupOpened',
+    'forms.errors.checkDetails',
+    'forms.errors.rateLimitPackage',
+    'forms.errors.csrfExpired',
+    'forms.errors.serverProblemPackage',
+    'forms.errors.networkErrorEnquiry'
+  ]
+}) %>

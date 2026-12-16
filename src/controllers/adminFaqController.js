@@ -20,7 +20,9 @@ async function listFaqs(req, res) {
 
 const validateFaq = [
   body('question').trim().isLength({ min: 5, max: 255 }).withMessage('Question must be between 5 and 255 characters.'),
+  body('question_ta').optional({ values: 'falsy' }).trim().isLength({ max: 255 }).withMessage('Tamil question cannot exceed 255 characters.'),
   body('answer').trim().isLength({ min: 5, max: 3000 }).withMessage('Answer must be between 5 and 3000 characters.'),
+  body('answer_ta').optional({ values: 'falsy' }).trim().isLength({ max: 3000 }).withMessage('Tamil answer cannot exceed 3000 characters.'),
   body('sort_order').optional({ values: 'falsy' }).isInt({ min: 0, max: 9999 }).withMessage('Sort order must be 0–9999.').toInt(),
   body('status').trim().isIn(ALLOWED_STATUSES).withMessage('Invalid FAQ status.')
 ];
@@ -34,7 +36,9 @@ async function createFaq(req, res) {
 
   await faqModel.createFaq({
     question: String(req.body.question).trim(),
+    questionTa: req.body.question_ta ? String(req.body.question_ta).trim() : null,
     answer: String(req.body.answer).trim(),
+    answerTa: req.body.answer_ta ? String(req.body.answer_ta).trim() : null,
     sortOrder: req.body.sort_order || 0,
     status: String(req.body.status).trim()
   });
@@ -55,7 +59,9 @@ async function updateFaq(req, res) {
 
   const ok = await faqModel.updateFaq(id, {
     question: String(req.body.question).trim(),
+    questionTa: req.body.question_ta ? String(req.body.question_ta).trim() : null,
     answer: String(req.body.answer).trim(),
+    answerTa: req.body.answer_ta ? String(req.body.answer_ta).trim() : null,
     sortOrder: req.body.sort_order !== undefined && req.body.sort_order !== '' ? Number(req.body.sort_order) : 0,
     status: String(req.body.status).trim()
   });

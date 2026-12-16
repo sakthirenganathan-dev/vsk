@@ -1,6 +1,28 @@
 'use strict';
 
 document.addEventListener('DOMContentLoaded', () => {
+  const i18nEl = document.getElementById('vksI18n');
+  let i18nDict = {};
+  if (i18nEl && i18nEl.textContent) {
+    try {
+      i18nDict = JSON.parse(i18nEl.textContent);
+    } catch (_) {
+      i18nDict = {};
+    }
+  }
+
+  function t(key) {
+    return typeof i18nDict[key] === 'string' ? i18nDict[key] : '';
+  }
+
+  function getPageLang() {
+    const langMeta = document.querySelector('meta[name="vks-lang"]');
+    if (langMeta && langMeta.getAttribute('content')) {
+      return langMeta.getAttribute('content').trim();
+    }
+    return (document.documentElement && document.documentElement.lang) || 'en';
+  }
+
   const form = document.getElementById('publicReviewForm');
   const successEl = document.getElementById('reviewFormSuccess');
   const alertEl = document.getElementById('reviewFormAlert');
@@ -27,6 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const ratingChecked = form.querySelector('input[name="rating"]:checked');
 
     const payload = {
+      lang: getPageLang(),
       customer_name: document.getElementById('revName').value.trim(),
       rating: ratingChecked ? ratingChecked.value : '5',
       review: document.getElementById('revMessage').value.trim(),
@@ -34,7 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     submitBtn.disabled = true;
-    submitLabel.textContent = 'Submitting Review...';
+    submitLabel.textContent = t('reviews.submittingBtn');
 
     try {
       const res = await fetch('/api/reviews', {
@@ -56,13 +79,13 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (!res.ok || !data || !data.ok) {
-        let fallbackMsg = 'Please check your review and try again.';
+        let fallbackMsg = t('forms.errors.checkReviewFields');
         if (res.status === 429) {
-          fallbackMsg = 'Too many reviews submitted from this network. Please try again later.';
+          fallbackMsg = t('forms.errors.rateLimitReview');
         } else if (res.status === 403) {
-          fallbackMsg = 'Your security session expired. Please refresh the page and try again.';
+          fallbackMsg = t('forms.errors.csrfExpired');
         } else if (res.status >= 500) {
-          fallbackMsg = 'Our service is temporarily unavailable. Please try again shortly.';
+          fallbackMsg = t('forms.errors.serverUnavailableShort');
         }
         alertEl.textContent = (data && data.message) || fallbackMsg;
         alertEl.classList.remove('d-none');
@@ -83,11 +106,11 @@ document.addEventListener('DOMContentLoaded', () => {
       successEl.textContent = data.message;
       successEl.classList.remove('d-none');
     } catch (_) {
-      alertEl.textContent = 'Network error while submitting your review. Please try again.';
+      alertEl.textContent = t('forms.errors.networkErrorReview');
       alertEl.classList.remove('d-none');
     } finally {
       submitBtn.disabled = false;
-      submitLabel.textContent = 'Submit Review';
+      submitLabel.textContent = t('reviews.submitBtn');
     }
   });
 });

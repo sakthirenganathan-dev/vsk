@@ -14,7 +14,7 @@
 <!-- Filters -->
 <form method="GET" action="/admin/menu" class="vks-card p-3 mb-4">
   <div class="row g-2 align-items-end">
-    <div class="col-12 col-md-4 col-lg-3">
+    <div class="col-12 col-md-4 col-lg-2">
       <label for="menuAdminSearch" class="form-label small fw-semibold mb-1">Search Dish</label>
       <input type="search" class="form-control vks-tap-input" id="menuAdminSearch" name="q" value="<%= filters.q %>" placeholder="Name or description...">
     </div>
@@ -48,7 +48,16 @@
       </select>
     </div>
 
-    <div class="col-12 col-md-8 col-lg-3 d-flex flex-wrap gap-2">
+    <div class="col-6 col-md-4 col-lg-2">
+      <label for="menuAdminTamil" class="form-label small fw-semibold mb-1">Tamil</label>
+      <select class="form-select vks-tap-input" id="menuAdminTamil" name="tamil">
+        <option value="all" <%= filters.tamil === 'all' ? 'selected' : '' %>>All</option>
+        <option value="missing" <%= filters.tamil === 'missing' ? 'selected' : '' %>>Missing Tamil</option>
+        <option value="present" <%= filters.tamil === 'present' ? 'selected' : '' %>>Has Tamil</option>
+      </select>
+    </div>
+
+    <div class="col-12 col-md-4 col-lg-2 d-flex flex-wrap gap-2">
       <button type="submit" class="btn btn-vks-primary flex-grow-1">Apply</button>
       <a href="/admin/menu" class="btn btn-outline-secondary d-inline-flex align-items-center justify-content-center" style="min-height:44px;">Reset</a>
     </div>
@@ -81,7 +90,14 @@
                     loading="lazy"
                   >
                   <div class="text-start">
-                    <div class="fw-semibold"><%= item.name %></div>
+                    <div class="fw-semibold">
+                      <%= item.name %>
+                      <% if (item.name_ta && item.name_ta.trim()) { %>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle ms-1">TA</span>
+                      <% } else { %>
+                        <span class="badge bg-light text-muted border ms-1">No TA</span>
+                      <% } %>
+                    </div>
                     <span class="vks-diet-badge <%= item.is_veg ? 'vks-diet-veg' : 'vks-diet-nonveg' %>">
                       <%= item.is_veg ? 'Veg' : 'Non-Veg' %>
                     </span>
@@ -158,7 +174,7 @@
       <nav aria-label="Menu items pagination" class="mt-4">
         <ul class="pagination justify-content-center flex-wrap mb-0 gap-1">
           <% for (let p = 1; p <= pagination.totalPages; p++) { %>
-            <% const qs = new URLSearchParams({ q: filters.q, category_id: filters.categoryId, diet: filters.diet, status: filters.status, page: String(p) }).toString(); %>
+            <% const qs = new URLSearchParams({ q: filters.q, category_id: filters.categoryId, diet: filters.diet, status: filters.status, tamil: filters.tamil, page: String(p) }).toString(); %>
             <li class="page-item <%= p === pagination.page ? 'active' : '' %>">
               <a class="page-link d-inline-flex align-items-center justify-content-center" style="min-width:44px;min-height:44px;" href="/admin/menu?<%= qs %>"><%= p %></a>
             </li>

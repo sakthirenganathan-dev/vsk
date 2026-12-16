@@ -7,6 +7,8 @@ const {
   EnquiryValidationError
 } = require('../models/enquiryModel');
 const { buildWhatsAppUrl } = require('../utils/whatsapp');
+const { translate, localized } = require('../utils/i18n');
+const { DEFAULT_LANG } = require('../config/i18n');
 
 function getTodayIstDateString() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
@@ -32,66 +34,83 @@ const ALLOWED_EVENT_TYPES = [
   'Other'
 ];
 
+function translateEnquiryValidationError(err, langCode) {
+  if (!err.i18nMeta) {
+    return { message: err.message, fieldErrors: err.fieldErrors || {} };
+  }
+  const message = err.i18nMeta.messageKey
+    ? translate(langCode, err.i18nMeta.messageKey)
+    : err.message;
+  const fieldErrors = {};
+  if (err.i18nMeta.fieldErrorKeys) {
+    for (const [k, kPath] of Object.entries(err.i18nMeta.fieldErrorKeys)) {
+      fieldErrors[k] = translate(langCode, kPath);
+    }
+  }
+  return { message, fieldErrors };
+}
+
 const validateMenuEnquiry = [
   body('name')
     .trim()
     .isLength({ min: 2, max: 120 })
-    .withMessage('Please enter your name (2 to 120 characters).'),
+    .withMessage((_v, { req }) => translate(req.lang || DEFAULT_LANG, 'forms.errors.nameLength')),
   body('phone')
     .trim()
-    .custom((value) => {
+    .custom((value, { req }) => {
       if (!normalizeIndianMobile(value)) {
-        throw new Error('Enter a valid 10-digit Indian mobile number (optional +91).');
+        throw new Error(translate(req.lang || DEFAULT_LANG, 'forms.errors.phoneInvalid'));
       }
       return true;
     }),
   body('event_type')
     .trim()
     .isIn(ALLOWED_EVENT_TYPES)
-    .withMessage('Please select a valid event type.'),
+    .withMessage((_v, { req }) => translate(req.lang || DEFAULT_LANG, 'forms.errors.eventTypeInvalid')),
   body('event_date')
     .trim()
     .isISO8601({ strict: true })
-    .withMessage('Please choose a valid event date.')
-    .custom((value) => {
+    .withMessage((_v, { req }) => translate(req.lang || DEFAULT_LANG, 'forms.errors.eventDateInvalid'))
+    .custom((value, { req }) => {
       const todayIst = getTodayIstDateString();
       if (value < todayIst) {
-        throw new Error('Event date must be today or a future date.');
+        throw new Error(translate(req.lang || DEFAULT_LANG, 'forms.errors.eventDatePast'));
       }
       return true;
     }),
   body('location')
     .trim()
     .isLength({ min: 2, max: 180 })
-    .withMessage('Please enter the event location or area in/around Coimbatore.'),
+    .withMessage((_v, { req }) => translate(req.lang || DEFAULT_LANG, 'forms.errors.locationLength')),
   body('guests')
     .isInt({ min: 1, max: 10000 })
-    .withMessage('Guest count must be between 1 and 10,000.')
+    .withMessage((_v, { req }) => translate(req.lang || DEFAULT_LANG, 'forms.errors.guestsRange'))
     .toInt(),
   body('notes')
     .optional({ values: 'falsy' })
     .trim()
     .isLength({ max: 500 })
-    .withMessage('Additional notes cannot exceed 500 characters.'),
+    .withMessage((_v, { req }) => translate(req.lang || DEFAULT_LANG, 'forms.errors.notesMax')),
   body('items')
     .isArray({ min: 1, max: 100 })
-    .withMessage('Please select at least one dish from the menu.'),
+    .withMessage((_v, { req }) => translate(req.lang || DEFAULT_LANG, 'forms.errors.itemsRequired')),
   body('items.*.menu_item_id')
     .isInt({ min: 1 })
-    .withMessage('Invalid dish ID.')
+    .withMessage((_v, { req }) => translate(req.lang || DEFAULT_LANG, 'forms.errors.itemIdInvalid'))
     .toInt(),
   body('items.*.quantity')
     .isInt({ min: 1, max: 9999 })
-    .withMessage('Dish quantity must be between 1 and 9999.')
+    .withMessage((_v, { req }) => translate(req.lang || DEFAULT_LANG, 'forms.errors.itemQtyRange'))
     .toInt()
 ];
 
 async function createEnquiry(req, res) {
+  const langCode = req.lang || DEFAULT_LANG;
   const hpVal = req.body && typeof req.body.company_website === 'string' ? req.body.company_website.trim() : '';
   if (hpVal.length > 0) {
     return res.status(400).json({
       ok: false,
-      message: 'Unable to process your request. Please clear any autofilled hidden fields and try again.'
+      message: translate(langCode, 'forms.errors.honeypot')
     });
   }
 
@@ -103,7 +122,7 @@ async function createEnquiry(req, res) {
     }
     return res.status(400).json({
       ok: false,
-      message: Object.values(fieldErrors)[0] || 'Please check the highlighted fields.',
+      message: Object.values(fieldErrors)[0] || translate(langCode, 'forms.errors.checkHighlighted'),
       fieldErrors
     });
   }
@@ -118,6 +137,7 @@ async function createEnquiry(req, res) {
 
   try {
     const saved = await createMenuEnquiryTransaction({
+      lang: langCode,
       name: cleanName,
       phoneNormalized,
       eventType: cleanEventType,
@@ -135,8 +155,15 @@ async function createEnquiry(req, res) {
     const evNotes = saved.deduplicated && saved.existingEnquiry ? (saved.existingEnquiry.message || '') : cleanNotes;
 
     const whatsappUrl = buildWhatsAppUrl(res.locals.siteSettings.whatsapp_number, {
+      lang: langCode,
+      enquiryId: saved.enquiryId,
       itemLines,
-      eventSummaryLine: `Event Date: ${evDate} / Location: ${evLoc} / Guests: ${evGuests} / Name: ${cleanName}`,
+      eventSummaryLine: translate(langCode, 'whatsapp.eventSummary', {
+        date: evDate,
+        location: evLoc,
+        guests: evGuests,
+        name: cleanName
+      }),
       notes: evNotes
     });
 
@@ -148,10 +175,11 @@ async function createEnquiry(req, res) {
     });
   } catch (err) {
     if (err instanceof EnquiryValidationError) {
+      const localized = translateEnquiryValidationError(err, langCode);
       return res.status(400).json({
         ok: false,
-        message: err.message,
-        fieldErrors: err.fieldErrors
+        message: localized.message,
+        fieldErrors: localized.fieldErrors
       });
     }
     throw err;
@@ -162,12 +190,12 @@ const validateQuoteEnquiry = [
   body('name')
     .trim()
     .isLength({ min: 2, max: 120 })
-    .withMessage('Please enter your name (2 to 120 characters).'),
+    .withMessage((_v, { req }) => translate(req.lang || DEFAULT_LANG, 'forms.errors.nameLength')),
   body('phone')
     .trim()
-    .custom((value) => {
+    .custom((value, { req }) => {
       if (!normalizeIndianMobile(value)) {
-        throw new Error('Enter a valid 10-digit Indian mobile number (optional +91).');
+        throw new Error(translate(req.lang || DEFAULT_LANG, 'forms.errors.phoneInvalid'));
       }
       return true;
     }),
@@ -175,55 +203,50 @@ const validateQuoteEnquiry = [
     .optional({ values: 'falsy' })
     .trim()
     .isEmail()
-    .withMessage('Please enter a valid email address.')
-    .isLength({ max: 190 })
+    .withMessage((_v, { req }) => translate(req.lang || DEFAULT_LANG, 'forms.errors.emailInvalid'))
     .normalizeEmail(),
   body('event_type')
     .trim()
     .isIn(ALLOWED_EVENT_TYPES)
-    .withMessage('Please select a valid event type.'),
+    .withMessage((_v, { req }) => translate(req.lang || DEFAULT_LANG, 'forms.errors.eventTypeInvalid')),
   body('event_date')
     .trim()
     .isISO8601({ strict: true })
-    .withMessage('Please choose a valid event date.')
-    .custom((value) => {
+    .withMessage((_v, { req }) => translate(req.lang || DEFAULT_LANG, 'forms.errors.eventDateInvalid'))
+    .custom((value, { req }) => {
       const todayIst = getTodayIstDateString();
       if (value < todayIst) {
-        throw new Error('Event date must be today or a future date.');
+        throw new Error(translate(req.lang || DEFAULT_LANG, 'forms.errors.eventDatePast'));
       }
       return true;
     }),
   body('location')
     .trim()
     .isLength({ min: 2, max: 180 })
-    .withMessage('Please enter the event location or area in/around Coimbatore.'),
+    .withMessage((_v, { req }) => translate(req.lang || DEFAULT_LANG, 'forms.errors.locationLength')),
   body('guests')
     .isInt({ min: 1, max: 10000 })
-    .withMessage('Guest count must be between 1 and 10,000.')
+    .withMessage((_v, { req }) => translate(req.lang || DEFAULT_LANG, 'forms.errors.guestsRange'))
     .toInt(),
   body('package_id')
     .optional({ values: 'falsy' })
     .isInt({ min: 1 })
-    .withMessage('Invalid package selection.')
+    .withMessage((_v, { req }) => translate(req.lang || DEFAULT_LANG, 'forms.errors.packageIdInvalid'))
     .toInt(),
-  body('source')
-    .optional({ values: 'falsy' })
-    .trim()
-    .isIn(['quote', 'package'])
-    .withMessage('Invalid enquiry source.'),
   body('notes')
     .optional({ values: 'falsy' })
     .trim()
     .isLength({ max: 500 })
-    .withMessage('Additional notes cannot exceed 500 characters.')
+    .withMessage((_v, { req }) => translate(req.lang || DEFAULT_LANG, 'forms.errors.notesMax'))
 ];
 
 async function createQuoteEnquiry(req, res) {
+  const langCode = req.lang || DEFAULT_LANG;
   const hpVal = req.body && typeof req.body.company_website === 'string' ? req.body.company_website.trim() : '';
   if (hpVal.length > 0) {
     return res.status(400).json({
       ok: false,
-      message: 'Unable to process your request. Please clear any autofilled hidden fields and try again.'
+      message: translate(langCode, 'forms.errors.honeypot')
     });
   }
 
@@ -235,7 +258,7 @@ async function createQuoteEnquiry(req, res) {
     }
     return res.status(400).json({
       ok: false,
-      message: Object.values(fieldErrors)[0] || 'Please check the highlighted fields.',
+      message: Object.values(fieldErrors)[0] || translate(langCode, 'forms.errors.checkHighlighted'),
       fieldErrors
     });
   }
@@ -253,6 +276,7 @@ async function createQuoteEnquiry(req, res) {
 
   try {
     const saved = await createQuoteEnquiryTransaction({
+      lang: langCode,
       name: cleanName,
       phoneNormalized,
       email: cleanEmail,
@@ -277,14 +301,27 @@ async function createQuoteEnquiry(req, res) {
       evNotes = prefix && rawMsg.startsWith(prefix) ? rawMsg.slice(prefix.length).trim() : rawMsg;
     }
 
+    const translatedEventType = translate(langCode, `eventTypes.${evType}`) || evType;
     const waParts = {
-      eventTypeLine: `Event Type: ${evType}`,
-      eventSummaryLine: `Event Date: ${evDate} / Location: ${evLoc} / Guests: ${evGuests} / Name: ${cleanName}`,
+      lang: langCode,
+      enquiryId: saved.enquiryId,
+      eventTypeLine: translate(langCode, 'whatsapp.eventType', { type: translatedEventType }),
+      eventSummaryLine: translate(langCode, 'whatsapp.eventSummary', {
+        date: evDate,
+        location: evLoc,
+        guests: evGuests,
+        name: cleanName
+      }),
       notes: evNotes
     };
 
-    if (saved.packageDetails) {
-      waParts.packageLine = `Selected Package: ${saved.packageDetails.name}`;
+    const englishPkgName = saved.packageDetails ? saved.packageDetails.name : null;
+    const localizedPkgName = saved.packageDetails
+      ? localized(saved.packageDetails, 'name', langCode)
+      : null;
+
+    if (englishPkgName) {
+      waParts.packageLine = translate(langCode, 'whatsapp.selectedPackage', { name: englishPkgName });
     }
 
     const whatsappUrl = buildWhatsAppUrl(res.locals.siteSettings.whatsapp_number, waParts);
@@ -293,15 +330,16 @@ async function createQuoteEnquiry(req, res) {
       ok: true,
       deduplicated: Boolean(saved.deduplicated),
       enquiryId: saved.enquiryId,
-      packageName: saved.packageDetails ? saved.packageDetails.name : null,
+      packageName: localizedPkgName,
       whatsappUrl
     });
   } catch (err) {
     if (err instanceof EnquiryValidationError) {
+      const localized = translateEnquiryValidationError(err, langCode);
       return res.status(400).json({
         ok: false,
-        message: err.message,
-        fieldErrors: err.fieldErrors
+        message: localized.message,
+        fieldErrors: localized.fieldErrors
       });
     }
     throw err;

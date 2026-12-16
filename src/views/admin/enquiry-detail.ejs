@@ -54,7 +54,9 @@
         <div class="col-12 col-sm-6">
           <div class="text-muted">Source &amp; Received</div>
           <div class="fw-semibold text-capitalize">
-            <%= enquiry.source %> &bull;
+            <%= enquiry.source %>
+            <span class="badge <%= enquiry.lang === 'ta' ? 'bg-info-subtle text-info-emphasis border border-info-subtle' : 'bg-light text-muted border' %> ms-1"><%= enquiry.lang === 'ta' ? 'TA' : 'EN' %></span>
+            &bull;
             <%= new Date(enquiry.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) %>
           </div>
         </div>

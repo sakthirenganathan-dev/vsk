@@ -4,7 +4,7 @@ const { query } = require('../config/db');
 
 async function getActiveGalleryImages() {
   return query(
-    `SELECT id, image, caption, category, sort_order
+    `SELECT id, image, caption, caption_ta, category, sort_order
      FROM gallery_images
      WHERE status = ?
      ORDER BY sort_order ASC, id ASC`,
@@ -14,7 +14,7 @@ async function getActiveGalleryImages() {
 
 async function listAdminGalleryImages() {
   return query(
-    `SELECT id, image, caption, category, sort_order, status
+    `SELECT id, image, caption, caption_ta, category, sort_order, status
      FROM gallery_images
      ORDER BY sort_order ASC, id DESC`
   );
@@ -22,24 +22,26 @@ async function listAdminGalleryImages() {
 
 async function getGalleryImageById(id) {
   const rows = await query(
-    'SELECT id, image, caption, category, sort_order, status FROM gallery_images WHERE id = ? LIMIT 1',
+    'SELECT id, image, caption, caption_ta, category, sort_order, status FROM gallery_images WHERE id = ? LIMIT 1',
     [Number(id)]
   );
   return rows[0] || null;
 }
 
-async function createGalleryImage({ image, caption, category, sortOrder, status }) {
+async function createGalleryImage({ image, caption, captionTa = null, category, sortOrder, status }) {
+  const cleanCapTa = captionTa && String(captionTa).trim() ? String(captionTa).trim() : null;
   const res = await query(
-    'INSERT INTO gallery_images (image, caption, category, sort_order, status) VALUES (?, ?, ?, ?, ?)',
-    [image, caption || null, category, Number(sortOrder) || 0, status]
+    'INSERT INTO gallery_images (image, caption, caption_ta, category, sort_order, status) VALUES (?, ?, ?, ?, ?, ?)',
+    [image, caption || null, cleanCapTa, category, Number(sortOrder) || 0, status]
   );
   return res.insertId;
 }
 
-async function updateGalleryImage(id, { image, caption, category, sortOrder, status }) {
+async function updateGalleryImage(id, { image, caption, captionTa = null, category, sortOrder, status }) {
+  const cleanCapTa = captionTa && String(captionTa).trim() ? String(captionTa).trim() : null;
   const res = await query(
-    'UPDATE gallery_images SET image = ?, caption = ?, category = ?, sort_order = ?, status = ? WHERE id = ?',
-    [image, caption || null, category, Number(sortOrder) || 0, status, Number(id)]
+    'UPDATE gallery_images SET image = ?, caption = ?, caption_ta = ?, category = ?, sort_order = ?, status = ? WHERE id = ?',
+    [image, caption || null, cleanCapTa, category, Number(sortOrder) || 0, status, Number(id)]
   );
   return res.affectedRows > 0;
 }

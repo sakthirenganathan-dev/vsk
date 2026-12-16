@@ -140,7 +140,10 @@
           <% recentEnquiries.forEach((enq) => { %>
             <tr>
               <td data-label="Customer">
-                <div class="fw-semibold"><%= enq.customer_name %></div>
+                <div class="fw-semibold">
+                  <%= enq.customer_name %>
+                  <span class="badge <%= enq.lang === 'ta' ? 'bg-info-subtle text-info-emphasis border border-info-subtle' : 'bg-light text-muted border' %> ms-1"><%= enq.lang === 'ta' ? 'TA' : 'EN' %></span>
+                </div>
                 <small class="text-muted"><%= enq.customer_phone %></small>
               </td>
               <td data-label="Event Type"><%= enq.event_type %></td>

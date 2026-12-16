@@ -84,12 +84,15 @@ async function renderSettings(req, res) {
     formValues: {
       site_title: settingsMap.site_title || 'VKS Catering',
       tagline: settingsMap.tagline || 'Delicious Moments, Perfectly Served',
+      tagline_ta: settingsMap.tagline_ta || '',
       phone: settingsMap.phone || '',
       phone_2: settingsMap.phone_2 || '',
       phone_3: settingsMap.phone_3 || '',
       email: settingsMap.email || '',
       address: settingsMap.address || '',
+      address_ta: settingsMap.address_ta || '',
       hours: settingsMap.hours || '',
+      hours_ta: settingsMap.hours_ta || '',
       whatsapp_number: settingsMap.whatsapp_number || '',
       map_embed: settingsMap.map_embed || '',
       youtube: socialLinks.youtube || '',
@@ -104,6 +107,7 @@ async function renderSettings(req, res) {
 const validateSettings = [
   body('site_title').trim().isLength({ min: 2, max: 80 }).withMessage('Site title must be 2 to 80 characters.'),
   body('tagline').trim().isLength({ min: 2, max: 140 }).withMessage('Tagline must be 2 to 140 characters.'),
+  body('tagline_ta').optional({ values: 'falsy' }).trim().isLength({ max: 140 }).withMessage('Tamil tagline cannot exceed 140 characters.'),
   body('phone')
     .trim()
     .custom((val) => {
@@ -132,7 +136,9 @@ const validateSettings = [
     }),
   body('email').trim().isEmail().withMessage('Please enter a valid contact email address.'),
   body('address').trim().isLength({ min: 5, max: 300 }).withMessage('Address must be 5 to 300 characters.'),
+  body('address_ta').optional({ values: 'falsy' }).trim().isLength({ max: 300 }).withMessage('Tamil address cannot exceed 300 characters.'),
   body('hours').trim().isLength({ min: 3, max: 120 }).withMessage('Opening hours must be 3 to 120 characters.'),
+  body('hours_ta').optional({ values: 'falsy' }).trim().isLength({ max: 120 }).withMessage('Tamil opening hours cannot exceed 120 characters.'),
   body('whatsapp_number')
     .trim()
     .custom((val) => {
@@ -195,12 +201,15 @@ async function updateSettings(req, res) {
       formValues: {
         site_title: req.body.site_title || '',
         tagline: req.body.tagline || '',
+        tagline_ta: req.body.tagline_ta || '',
         phone: req.body.phone || '',
         phone_2: req.body.phone_2 || '',
         phone_3: req.body.phone_3 || '',
         email: req.body.email || '',
         address: req.body.address || '',
+        address_ta: req.body.address_ta || '',
         hours: req.body.hours || '',
+        hours_ta: req.body.hours_ta || '',
         whatsapp_number: req.body.whatsapp_number || '',
         map_embed: req.body.map_embed || '',
         youtube: req.body.youtube || '',
@@ -222,12 +231,15 @@ async function updateSettings(req, res) {
     {
       site_title: String(req.body.site_title).trim(),
       tagline: String(req.body.tagline).trim(),
+      tagline_ta: req.body.tagline_ta ? String(req.body.tagline_ta).trim() : '',
       phone: cleanPhone1,
       phone_2: cleanPhone2,
       phone_3: cleanPhone3,
       email: String(req.body.email).trim(),
       address: String(req.body.address).trim(),
+      address_ta: req.body.address_ta ? String(req.body.address_ta).trim() : '',
       hours: String(req.body.hours).trim(),
+      hours_ta: req.body.hours_ta ? String(req.body.hours_ta).trim() : '',
       whatsapp_number: cleanWa,
       map_embed: cleanMapEmbed
     },

@@ -23,6 +23,11 @@ const validateCategory = [
     .trim()
     .isLength({ min: 2, max: 80 })
     .withMessage('Category name must be between 2 and 80 characters.'),
+  body('name_ta')
+    .optional({ values: 'falsy' })
+    .trim()
+    .isLength({ max: 80 })
+    .withMessage('Tamil category name cannot exceed 80 characters.'),
   body('sort_order')
     .optional({ values: 'falsy' })
     .isInt({ min: 0, max: 9999 })
@@ -43,6 +48,7 @@ async function createCategory(req, res) {
 
   await categoryModel.createCategory({
     name: String(req.body.name).trim(),
+    nameTa: req.body.name_ta ? String(req.body.name_ta).trim() : null,
     sortOrder: req.body.sort_order || 0,
     status: String(req.body.status).trim()
   });
@@ -69,6 +75,7 @@ async function updateCategory(req, res) {
 
   const upd = await categoryModel.updateCategory(id, {
     name: String(req.body.name).trim(),
+    nameTa: req.body.name_ta ? String(req.body.name_ta).trim() : null,
     sortOrder: req.body.sort_order !== undefined && req.body.sort_order !== '' ? Number(req.body.sort_order) : 0,
     status: String(req.body.status).trim()
   });

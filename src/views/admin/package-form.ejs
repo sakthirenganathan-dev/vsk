@@ -28,8 +28,18 @@
       </div>
 
       <div class="col-12">
+        <label for="pkgFormNameTa" class="form-label small fw-semibold">Tamil Package Name — Tamil (optional, English is shown if empty)</label>
+        <input type="text" class="form-control vks-tap-input vks-ta-input" id="pkgFormNameTa" name="name_ta" lang="ta" value="<%= pkg.name_ta || '' %>" maxlength="120" placeholder="உதாரணம்: கிராண்ட் முகூர்த்த சைவ விருந்து">
+      </div>
+
+      <div class="col-12">
         <label for="pkgFormDesc" class="form-label small fw-semibold">Short Description <span class="text-danger">*</span></label>
         <textarea class="form-control" id="pkgFormDesc" name="description" rows="2" required minlength="5" maxlength="400"><%= pkg.description %></textarea>
+      </div>
+
+      <div class="col-12">
+        <label for="pkgFormDescTa" class="form-label small fw-semibold">Tamil Description — Tamil (optional, English is shown if empty)</label>
+        <textarea class="form-control vks-ta-input" id="pkgFormDescTa" name="description_ta" lang="ta" rows="2" maxlength="400"><%= pkg.description_ta || '' %></textarea>
       </div>
 
       <div class="col-12 col-md-6">
@@ -48,6 +58,11 @@
       <div class="col-12">
         <label for="pkgFormInclusions" class="form-label small fw-semibold">Inclusions (One per line) <span class="text-danger">*</span></label>
         <textarea class="form-control" id="pkgFormInclusions" name="inclusions" rows="6" required maxlength="3000" placeholder="Welcome Drink&#10;2 Traditional Sweets&#10;3 Starters..."><%= pkg.inclusions %></textarea>
+      </div>
+
+      <div class="col-12">
+        <label for="pkgFormInclusionsTa" class="form-label small fw-semibold">Tamil Inclusions (One per line) — Tamil (optional, English is shown if empty)</label>
+        <textarea class="form-control vks-ta-input" id="pkgFormInclusionsTa" name="inclusions_ta" lang="ta" rows="6" maxlength="3000" placeholder="வரவேற்பு பானம்&#10;2 பாரம்பரிய இனிப்புகள்..."><%= pkg.inclusions_ta || '' %></textarea>
       </div>
 
       <div class="col-12">

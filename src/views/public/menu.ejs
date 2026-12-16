@@ -4,10 +4,10 @@
 <main id="mainContent" tabindex="-1">
   <section class="vks-page-banner">
     <div class="container">
-      <div class="vks-kicker mb-2">Interactive Dish Selector</div>
-      <h1 class="fw-bold mb-2">Browse Catering Menu</h1>
+      <div class="vks-kicker mb-2"><%= t('menu.kicker') %></div>
+      <h1 class="fw-bold mb-2"><%= t('menu.heading') %></h1>
       <p class="mb-0 vks-banner-sub">
-        Choose your dishes and quantities below, then send your list on WhatsApp to receive your custom quotation.
+        <%= t('menu.bannerSub') %>
       </p>
     </div>
   </section>
@@ -18,21 +18,21 @@
       <div class="vks-card p-3 p-md-4 mb-4">
         <div class="row g-3 align-items-center">
           <div class="col-12 col-lg-5">
-            <label for="menuSearchInput" class="visually-hidden">Search dishes</label>
+            <label for="menuSearchInput" class="visually-hidden"><%= t('menu.searchLabel') %></label>
             <div class="input-group vks-search-group">
               <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted" aria-hidden="true"></i></span>
               <input
                 type="search"
                 id="menuSearchInput"
                 class="form-control border-start-0 vks-tap-input"
-                placeholder="Search dishes (e.g. Biryani, Meals, Jamun)..."
+                placeholder="<%= t('menu.searchPlaceholder') %>"
                 autocomplete="off"
               >
               <button
                 type="button"
                 id="menuSearchClearBtn"
                 class="btn vks-search-clear-btn d-none"
-                aria-label="Clear dish search"
+                aria-label="<%= t('menu.searchClearAria') %>"
               >
                 <i class="bi bi-x-lg" aria-hidden="true"></i>
               </button>
@@ -40,27 +40,27 @@
           </div>
 
           <div class="col-12 col-lg-7">
-            <div class="d-flex flex-wrap gap-2 justify-content-lg-end" role="group" aria-label="Dietary preference filter">
-              <button type="button" class="btn vks-filter-btn active" data-diet-filter="all">All Dishes</button>
+            <div class="d-flex flex-wrap gap-2 justify-content-lg-end" role="group" aria-label="<%= t('menu.dietGroupAria') %>">
+              <button type="button" class="btn vks-filter-btn active" data-diet-filter="all"><%= t('diet.allDishes') %></button>
               <button type="button" class="btn vks-filter-btn" data-diet-filter="veg">
-                <i class="bi bi-circle-fill text-success me-1" style="font-size:0.6rem;" aria-hidden="true"></i>Veg Only
+                <i class="bi bi-circle-fill text-success me-1" style="font-size:0.6rem;" aria-hidden="true"></i><%= t('diet.vegOnly') %>
               </button>
               <button type="button" class="btn vks-filter-btn" data-diet-filter="nonveg">
-                <i class="bi bi-circle-fill text-danger me-1" style="font-size:0.6rem;" aria-hidden="true"></i>Non-Veg
+                <i class="bi bi-circle-fill text-danger me-1" style="font-size:0.6rem;" aria-hidden="true"></i><%= t('diet.nonVegOnly') %>
               </button>
             </div>
           </div>
 
           <div class="col-12">
             <div class="d-flex flex-column flex-md-row gap-2 align-items-stretch align-items-md-center justify-content-between pt-2 border-top">
-              <div class="d-flex flex-md-wrap gap-2 vks-cat-strip" role="group" aria-label="Category filter">
-                <button type="button" class="btn vks-cat-btn active" data-cat-filter="all">All Categories</button>
+              <div class="d-flex flex-md-wrap gap-2 vks-cat-strip" role="group" aria-label="<%= t('menu.catGroupAria') %>">
+                <button type="button" class="btn vks-cat-btn active" data-cat-filter="all"><%= t('menu.allCategories') %></button>
                 <% categories.forEach((cat) => { %>
-                  <button type="button" class="btn vks-cat-btn" data-cat-filter="<%= cat.slug %>"><%= cat.name %></button>
+                  <button type="button" class="btn vks-cat-btn" data-cat-filter="<%= cat.slug %>"><%= localized(cat, 'name') %></button>
                 <% }); %>
               </div>
               <div class="small text-muted flex-shrink-0" id="menuResultCount" aria-live="polite" aria-atomic="true">
-                Showing <%= menuItems.length %> of <%= menuItems.length %> dishes
+                <%= t('menu.showingCount', { shown: menuItems.length, total: menuItems.length }) %>
               </div>
             </div>
           </div>
@@ -72,18 +72,21 @@
         <div class="col-12 col-lg-8">
           <div class="row g-4" id="menuItemsGrid">
             <% menuItems.forEach((item, idx) => { %>
+              <% const dishNameLoc = localized(item, 'name'); %>
+              <% const dishDescLoc = localized(item, 'description'); %>
+              <% const dishCatLoc = localized({ name: item.category_name, name_ta: item.category_name_ta }, 'name'); %>
               <div
                 class="col-12 col-md-6 menu-item-col"
                 data-item-id="<%= item.id %>"
                 data-category="<%= item.category_slug %>"
                 data-veg="<%= item.is_veg ? 'veg' : 'nonveg' %>"
-                data-name="<%= item.name %>"
-                data-search="<%= `${item.name} ${item.description} ${item.category_name}`.toLowerCase() %>"
+                data-name="<%= dishNameLoc %>"
+                data-search="<%= `${item.name} ${item.name_ta || ''} ${item.description} ${item.description_ta || ''} ${item.category_name} ${item.category_name_ta || ''}`.toLowerCase() %>"
               >
                 <article class="vks-card vks-card-interactive h-100 d-flex flex-column">
                   <img
                     src="<%= item.image || '/images/dish-veg-meals.webp' %>"
-                    alt="<%= item.name %>"
+                    alt="<%= dishNameLoc %>"
                     class="vks-dish-img"
                     loading="<%= idx < 2 ? 'eager' : 'lazy' %>"
                     width="600"
@@ -91,28 +94,28 @@
                   >
                   <div class="p-3 p-md-4 d-flex flex-column flex-grow-1">
                     <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
-                      <span class="badge bg-light text-dark border"><%= item.category_name %></span>
+                      <span class="badge bg-light text-dark border"><%= dishCatLoc %></span>
                       <span class="vks-diet-badge <%= item.is_veg ? 'vks-diet-veg' : 'vks-diet-nonveg' %>">
                         <i class="bi bi-circle-fill" style="font-size:0.55rem;" aria-hidden="true"></i>
-                        <%= item.is_veg ? 'Veg' : 'Non-Veg' %>
+                        <%= item.is_veg ? t('diet.veg') : t('diet.nonVeg') %>
                       </span>
                     </div>
 
-                    <h2 class="h5 fw-bold mb-1"><%= item.name %></h2>
-                    <p class="small text-muted flex-grow-1 mb-3"><%= item.description %></p>
+                    <h2 class="h5 fw-bold mb-1"><%= dishNameLoc %></h2>
+                    <p class="small text-muted flex-grow-1 mb-3"><%= dishDescLoc %></p>
 
                     <div class="d-flex justify-content-between align-items-center pt-3 border-top gap-2">
                       <div>
-                        <div class="fw-semibold small vks-accent-text lh-1">Select Quantity</div>
-                        <small class="text-muted" style="font-size:0.72rem;">plates / servings</small>
+                        <div class="fw-semibold small vks-accent-text lh-1"><%= t('menu.selectQuantity') %></div>
+                        <small class="text-muted" style="font-size:0.72rem;"><%= t('menu.unitServings') %></small>
                       </div>
 
-                      <div class="vks-stepper" aria-label="Quantity for <%= item.name %>">
+                      <div class="vks-stepper" aria-label="<%= t('menu.qtyAriaGroup', { name: dishNameLoc }) %>">
                         <button
                           type="button"
                           class="btn vks-step-btn step-dec"
                           data-item-id="<%= item.id %>"
-                          aria-label="Decrease quantity of <%= item.name %>"
+                          aria-label="<%= t('menu.decAria', { name: dishNameLoc }) %>"
                         >
                           <i class="bi bi-dash-lg" aria-hidden="true"></i>
                         </button>
@@ -124,13 +127,13 @@
                           min="0"
                           max="9999"
                           inputmode="numeric"
-                          aria-label="Quantity of <%= item.name %>"
+                          aria-label="<%= t('menu.qtyAria', { name: dishNameLoc }) %>"
                         >
                         <button
                           type="button"
                           class="btn vks-step-btn step-inc"
                           data-item-id="<%= item.id %>"
-                          aria-label="Increase quantity of <%= item.name %>"
+                          aria-label="<%= t('menu.incAria', { name: dishNameLoc }) %>"
                         >
                           <i class="bi bi-plus-lg" aria-hidden="true"></i>
                         </button>
@@ -144,31 +147,31 @@
 
           <div id="menuEmptyState" class="vks-card p-5 text-center d-none" aria-live="polite" aria-atomic="true">
             <i class="bi bi-search fs-1 text-muted d-block mb-2" aria-hidden="true"></i>
-            <h2 class="h5 fw-bold mb-2">No dishes match your filter</h2>
-            <p class="small text-muted mb-3">Try clearing your search or switching category/diet filters.</p>
-            <button type="button" id="resetMenuFiltersBtn" class="btn btn-vks-outline">Reset All Filters</button>
+            <h2 class="h5 fw-bold mb-2"><%= t('menu.emptyTitle') %></h2>
+            <p class="small text-muted mb-3"><%= t('menu.emptyDesc') %></p>
+            <button type="button" id="resetMenuFiltersBtn" class="btn btn-vks-outline"><%= t('menu.resetFilters') %></button>
           </div>
         </div>
 
-        <!-- Desktop Sticky Selected Items Panel -->
-        <aside class="col-lg-4 d-none d-lg-block" aria-label="Selected dishes summary">
-          <div class="vks-card vks-summary-sidebar p-4">
+        <!-- Desktop Selected Items Side Panel -->
+        <aside class="col-12 col-lg-4 d-none d-lg-block vks-summary-sidebar">
+          <div class="vks-card p-4">
             <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
               <div>
-                <h2 class="h5 fw-bold mb-0">Selected Items</h2>
-                <small class="text-muted" id="desktopSummaryCount" aria-live="polite" aria-atomic="true">0 items selected</small>
+                <h2 class="h5 fw-bold mb-0"><%= t('menu.sidebar.selectedTitle') %></h2>
+                <small class="text-muted" id="desktopSummaryCount" aria-live="polite" aria-atomic="true"><%= t('menu.sidebar.desktopZero') %></small>
               </div>
               <button type="button" class="btn btn-sm btn-link vks-accent-text text-decoration-none p-2 d-none clear-selection-btn" style="min-height:44px;">
-                Clear All
+                <%= t('menu.sidebar.clearAll') %>
               </button>
             </div>
 
             <div id="desktopSelectedList" class="vks-selected-list mb-3">
-              <p class="small text-muted mb-0">Add dishes using the + button or quantity box to build your enquiry.</p>
+              <p class="small text-muted mb-0"><%= t('menu.sidebar.desktopEmpty') %></p>
             </div>
 
             <div class="bg-light rounded-3 p-3 mb-3 small text-muted">
-              We will send your personalised quotation on WhatsApp once you submit your event details.
+              <%= t('menu.sidebar.quotationNote') %>
             </div>
 
             <button
@@ -177,7 +180,7 @@
               disabled
             >
               <i class="bi bi-whatsapp" aria-hidden="true"></i>
-              Enquire on WhatsApp
+              <%= t('menu.sidebar.enquireBtn') %>
             </button>
           </div>
         </aside>
@@ -187,17 +190,17 @@
 </main>
 
 <!-- Mobile & Tablet Sticky Bottom Selected Items Bar -->
-<div class="vks-mobile-sticky-bar d-lg-none" id="mobileStickyBar" aria-label="Selected items bar">
+<div class="vks-mobile-sticky-bar d-lg-none" id="mobileStickyBar" aria-label="<%= t('menu.mobileBar.ariaLabel') %>">
   <div class="collapse border-bottom bg-white" id="mobileSelectedCollapse">
     <div class="container py-3">
       <div class="d-flex justify-content-between align-items-center mb-2">
-        <span class="fw-semibold small">Your Selected Dishes</span>
+        <span class="fw-semibold small"><%= t('menu.mobileBar.yourDishes') %></span>
         <button type="button" class="btn btn-sm btn-link vks-accent-text text-decoration-none clear-selection-btn d-none" style="min-height:44px;">
-          Clear All
+          <%= t('menu.sidebar.clearAll') %>
         </button>
       </div>
       <div id="mobileSelectedList" class="vks-selected-list-mobile">
-        <p class="small text-muted mb-0">No items selected yet.</p>
+        <p class="small text-muted mb-0"><%= t('menu.mobileBar.mobileEmpty') %></p>
       </div>
     </div>
   </div>
@@ -214,8 +217,8 @@
         aria-controls="mobileSelectedCollapse"
       >
         <span>
-          <span class="d-block fw-bold small text-dark" id="mobileSummaryCount" aria-live="polite" aria-atomic="true">0 items</span>
-          <span class="d-block text-muted" style="font-size:0.72rem;">We will send your quotation on WhatsApp</span>
+          <span class="d-block fw-bold small text-dark" id="mobileSummaryCount" aria-live="polite" aria-atomic="true"><%= t('menu.mobileBar.mobileZero') %></span>
+          <span class="d-block text-muted" style="font-size:0.72rem;"><%= t('menu.mobileBar.quotationShort') %></span>
         </span>
         <i class="bi bi-chevron-up ms-2" aria-hidden="true"></i>
       </button>
@@ -227,7 +230,7 @@
         disabled
       >
         <i class="bi bi-whatsapp" aria-hidden="true"></i>
-        <span>Enquire</span>
+        <span><%= t('menu.mobileBar.enquireShort') %></span>
       </button>
     </div>
   </div>
@@ -239,18 +242,18 @@
     <div class="modal-content">
       <div class="modal-header vks-modal-header-brand">
         <div>
-          <h2 class="modal-title h5 fw-bold vks-highlight-text mb-0" id="enquiryModalLabel">Event Details for WhatsApp Enquiry</h2>
-          <small class="text-light opacity-75">Saved to our kitchen system before opening WhatsApp</small>
+          <h2 class="modal-title h5 fw-bold vks-highlight-text mb-0" id="enquiryModalLabel"><%= t('menu.modal.title') %></h2>
+          <small class="text-light opacity-75"><%= t('menu.modal.subtitle') %></small>
         </div>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<%= t('a11y.closeModal') %>"></button>
       </div>
 
       <form id="menuEnquiryForm" novalidate>
         <div class="modal-body">
           <div class="bg-light border rounded-3 p-3 mb-3">
-            <div class="fw-semibold small vks-accent-text" id="modalSummaryItems">0 items selected</div>
+            <div class="fw-semibold small vks-accent-text" id="modalSummaryItems"><%= t('menu.sidebar.desktopZero') %></div>
             <div class="small text-muted mt-1" style="font-size:0.75rem;">
-              We will send your quotation on WhatsApp.
+              <%= t('menu.modal.quotationHint') %>
             </div>
           </div>
 
@@ -258,35 +261,35 @@
 
           <!-- Hidden honeypot field -->
           <div class="vks-hp-field" aria-hidden="true">
-            <label for="enqCompanyWebsite">Leave this blank</label>
+            <label for="enqCompanyWebsite"><%= t('forms.honeypotLabel') %></label>
             <input type="text" id="enqCompanyWebsite" name="company_website" tabindex="-1" autocomplete="off">
           </div>
 
           <div class="mb-3">
-            <label for="enqName" class="form-label fw-semibold small">Your Name <span class="text-danger">*</span></label>
-            <input type="text" class="form-control vks-tap-input" id="enqName" name="name" required minlength="2" maxlength="120" placeholder="e.g. Karthik Sundaram">
+            <label for="enqName" class="form-label fw-semibold small"><%= t('forms.nameLabel') %> <span class="text-danger">*</span></label>
+            <input type="text" class="form-control vks-tap-input" id="enqName" name="name" required minlength="2" maxlength="120" placeholder="<%= t('forms.namePlaceholder') %>">
             <div class="invalid-feedback" data-error-for="name"></div>
           </div>
 
           <div class="mb-3">
-            <label for="enqPhone" class="form-label fw-semibold small">WhatsApp / Mobile Number <span class="text-danger">*</span></label>
-            <input type="tel" class="form-control vks-tap-input" id="enqPhone" name="phone" required inputmode="tel" placeholder="10-digit Indian mobile (e.g. 8124754600)">
+            <label for="enqPhone" class="form-label fw-semibold small"><%= t('forms.phoneLabel') %> <span class="text-danger">*</span></label>
+            <input type="tel" class="form-control vks-tap-input" id="enqPhone" name="phone" required inputmode="tel" placeholder="<%= t('forms.phonePlaceholder') %>">
             <div class="invalid-feedback" data-error-for="phone"></div>
           </div>
 
           <div class="row g-3 mb-3">
             <div class="col-12 col-sm-6">
-              <label for="enqEventType" class="form-label fw-semibold small">Event Type <span class="text-danger">*</span></label>
+              <label for="enqEventType" class="form-label fw-semibold small"><%= t('forms.eventTypeLabel') %> <span class="text-danger">*</span></label>
               <select class="form-select vks-tap-input" id="enqEventType" name="event_type" required>
                 <% eventTypes.forEach((et) => { %>
-                  <option value="<%= et %>"><%= et %></option>
+                  <option value="<%= et %>"><%= t('eventTypes.' + et) %></option>
                 <% }); %>
               </select>
               <div class="invalid-feedback" data-error-for="event_type"></div>
             </div>
 
             <div class="col-12 col-sm-6">
-              <label for="enqEventDate" class="form-label fw-semibold small">Event Date <span class="text-danger">*</span></label>
+              <label for="enqEventDate" class="form-label fw-semibold small"><%= t('forms.eventDateLabel') %> <span class="text-danger">*</span></label>
               <input type="date" class="form-control vks-tap-input" id="enqEventDate" name="event_date" min="<%= todayDate %>" required>
               <div class="invalid-feedback" data-error-for="event_date"></div>
             </div>
@@ -294,30 +297,30 @@
 
           <div class="row g-3 mb-3">
             <div class="col-12 col-sm-7">
-              <label for="enqLocation" class="form-label fw-semibold small">Event Location / Venue <span class="text-danger">*</span></label>
-              <input type="text" class="form-control vks-tap-input" id="enqLocation" name="location" required minlength="2" maxlength="180" placeholder="e.g. Ondipudur, Coimbatore">
+              <label for="enqLocation" class="form-label fw-semibold small"><%= t('forms.locationLabel') %> <span class="text-danger">*</span></label>
+              <input type="text" class="form-control vks-tap-input" id="enqLocation" name="location" required minlength="2" maxlength="180" placeholder="<%= t('forms.locationPlaceholder') %>">
               <div class="invalid-feedback" data-error-for="location"></div>
             </div>
 
             <div class="col-12 col-sm-5">
-              <label for="enqGuests" class="form-label fw-semibold small">Guest Count <span class="text-danger">*</span></label>
+              <label for="enqGuests" class="form-label fw-semibold small"><%= t('forms.guestsLabel') %> <span class="text-danger">*</span></label>
               <input type="number" class="form-control vks-tap-input" id="enqGuests" name="guests" min="1" max="10000" value="100" required inputmode="numeric">
               <div class="invalid-feedback" data-error-for="guests"></div>
             </div>
           </div>
 
           <div class="mb-2">
-            <label for="enqNotes" class="form-label fw-semibold small">Additional Notes (Optional)</label>
-            <textarea class="form-control" id="enqNotes" name="notes" rows="2" maxlength="500" placeholder="Meal timing, banana leaf service, spice preference..."></textarea>
+            <label for="enqNotes" class="form-label fw-semibold small"><%= t('forms.notesLabel') %></label>
+            <textarea class="form-control" id="enqNotes" name="notes" rows="2" maxlength="500" placeholder="<%= t('forms.notesPlaceholder') %>"></textarea>
             <div class="invalid-feedback" data-error-for="notes"></div>
           </div>
         </div>
 
         <div class="modal-footer flex-column flex-sm-row gap-2">
-          <button type="button" class="btn btn-outline-secondary w-100 w-sm-auto" style="min-height:44px;" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-outline-secondary w-100 w-sm-auto" style="min-height:44px;" data-bs-dismiss="modal"><%= t('forms.cancel') %></button>
           <button type="submit" id="submitEnquiryBtn" class="btn btn-vks-whatsapp w-100 w-sm-auto flex-grow-1">
             <i class="bi bi-whatsapp" aria-hidden="true"></i>
-            <span id="submitEnquiryLabel">Save &amp; Enquire on WhatsApp</span>
+            <span id="submitEnquiryLabel"><%= t('menu.modal.submitBtn') %></span>
           </button>
         </div>
       </form>
@@ -331,19 +334,19 @@
     <div class="modal-content">
       <div class="modal-header bg-success text-white">
         <h2 class="modal-title h5 fw-bold mb-0" id="enquirySuccessLabel">
-          <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>Enquiry Saved!
+          <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i><%= t('menu.modal.successTitle') %>
         </h2>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<%= t('a11y.closeModal') %>"></button>
       </div>
       <div class="modal-body text-center p-4">
         <p class="mb-2">
-          Thank you! Your catering enquiry <strong id="successEnquiryId">#</strong> has been recorded.
+          <%= t('menu.modal.successBodyPrefix') %> <strong id="successEnquiryId">#</strong> <%= t('menu.modal.successBodySuffix') %>
         </p>
         <div class="bg-light rounded-3 p-3 mb-3 small text-muted">
-          We will review your selected dishes and send your personalised quotation on WhatsApp.
+          <%= t('menu.modal.successHint') %>
         </div>
         <p class="small text-muted mb-3" id="popupFallbackNotice">
-          If WhatsApp did not open automatically in a new tab, tap the button below to send your prefilled message.
+          <%= t('menu.modal.popupDefault') %>
         </p>
         <a
           id="successWhatsAppLink"
@@ -352,12 +355,37 @@
           rel="noopener noreferrer"
           class="btn btn-vks-whatsapp w-100 mb-2"
         >
-          <i class="bi bi-whatsapp" aria-hidden="true"></i> Open WhatsApp Message
+          <i class="bi bi-whatsapp" aria-hidden="true"></i> <%= t('menu.modal.openWaBtn') %>
         </a>
-        <button type="button" class="btn btn-vks-outline w-100" data-bs-dismiss="modal">Continue Browsing Menu</button>
+        <button type="button" class="btn btn-vks-outline w-100" data-bs-dismiss="modal"><%= t('menu.modal.continueBtn') %></button>
       </div>
     </div>
   </div>
 </div>
 
-<%- include('../partials/footer', { pageScript: '/js/menu.js' }) %>
+<%- include('../partials/footer', {
+  pageScript: '/js/menu.js',
+  i18nKeys: [
+    'menu.showingCount',
+    'menu.sidebar.desktopZero',
+    'menu.sidebar.desktopEmpty',
+    'menu.sidebar.clearAll',
+    'menu.sidebar.tapAgainClear',
+    'menu.mobileBar.mobileZero',
+    'menu.mobileBar.mobileEmpty',
+    'menu.summary.oneDish',
+    'menu.summary.manyDishes',
+    'menu.summary.rowQty',
+    'menu.summary.removeAria',
+    'menu.modal.submitBtn',
+    'menu.modal.savingBtn',
+    'menu.modal.popupBlocked',
+    'menu.modal.popupOpened',
+    'forms.errors.selectDishFirst',
+    'forms.errors.checkDetails',
+    'forms.errors.rateLimitEnquiry',
+    'forms.errors.csrfExpired',
+    'forms.errors.serverUnavailable',
+    'forms.errors.networkErrorEnquiry'
+  ]
+}) %>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<%= lang %>" dir="<%= dir %>">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,25 +7,38 @@
   <title><%= pageTitle %></title>
   <meta name="description" content="<%= metaDescription %>">
   <meta name="csrf-token" content="<%= csrfToken %>">
+  <meta name="vks-lang" content="<%= lang %>">
   <link rel="icon" type="image/webp" sizes="64x64" href="/images/favicon.webp">
   <link rel="icon" href="/favicon.ico">
   <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.webp">
-  <link rel="canonical" href="<%= baseUrl %><%= typeof canonicalPath !== 'undefined' ? canonicalPath : currentPath %>">
+  <% const canonBasePath = typeof canonicalPath !== 'undefined' ? canonicalPath : currentPath; %>
+  <link rel="canonical" href="<%= baseUrl %><%= langUrl(lang, canonBasePath) %>">
+  <% languages.forEach((l) => { %>
+  <link rel="alternate" hreflang="<%= l.code %>" href="<%= baseUrl %><%= langUrl(l.code, canonBasePath) %>">
+  <% }); %>
+  <link rel="alternate" hreflang="x-default" href="<%= baseUrl %><%= langUrl('en', canonBasePath) %>">
 
   <!-- Open Graph -->
   <meta property="og:title" content="<%= pageTitle %>">
   <meta property="og:description" content="<%= metaDescription %>">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="<%= baseUrl %><%= typeof canonicalPath !== 'undefined' ? canonicalPath : currentPath %>">
+  <meta property="og:url" content="<%= baseUrl %><%= langUrl(lang, canonBasePath) %>">
   <meta property="og:image" content="<%= baseUrl %>/images/og-image.webp">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="VKS Catering logo">
-  <meta property="og:locale" content="en_IN">
+  <meta property="og:image:alt" content="<%= t('brand.logoAlt') %>">
+  <meta property="og:locale" content="<%= ogLocale %>">
+  <% alternateOgLocales.forEach((altLoc) => { %>
+  <meta property="og:locale:alternate" content="<%= altLoc %>">
+  <% }); %>
 
-  <!-- Local Typography (Playfair Display & Poppins) -->
+  <!-- Local Typography (Playfair Display & Poppins; Tamil adds Noto Sans & Noto Serif Tamil) -->
+  <% if (langMeta.preloadLatin) { %>
   <link rel="preload" href="/vendor/fonts/poppins/files/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/vendor/fonts/fonts.css">
+  <% } else { %>
+  <link rel="stylesheet" href="<%= langMeta.fontsCss %>">
+  <% } %>
 
   <!-- Local Bootstrap 5.3 & Icons -->
   <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
@@ -35,6 +48,7 @@
   <link rel="stylesheet" href="/css/style.css">
 
   <% if (typeof jsonLd !== 'undefined' && jsonLd) { %>
+  <script type="application/json" id="vksJsonLdPlaceholder" class="d-none"></script>
   <script type="application/ld+json"><%- jsonLd %></script>
   <% } %>
 </head>

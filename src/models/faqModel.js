@@ -4,7 +4,7 @@ const { query } = require('../config/db');
 
 async function getActiveFaqs() {
   return query(
-    `SELECT id, question, answer, sort_order
+    `SELECT id, question, question_ta, answer, answer_ta, sort_order
      FROM faqs
      WHERE status = ?
      ORDER BY sort_order ASC, id ASC`,
@@ -14,29 +14,33 @@ async function getActiveFaqs() {
 
 async function listAdminFaqs() {
   return query(
-    `SELECT id, question, answer, sort_order, status
+    `SELECT id, question, question_ta, answer, answer_ta, sort_order, status
      FROM faqs
      ORDER BY sort_order ASC, id ASC`
   );
 }
 
 async function getFaqById(id) {
-  const rows = await query('SELECT id, question, answer, sort_order, status FROM faqs WHERE id = ? LIMIT 1', [Number(id)]);
+  const rows = await query('SELECT id, question, question_ta, answer, answer_ta, sort_order, status FROM faqs WHERE id = ? LIMIT 1', [Number(id)]);
   return rows[0] || null;
 }
 
-async function createFaq({ question, answer, sortOrder, status }) {
+async function createFaq({ question, questionTa = null, answer, answerTa = null, sortOrder, status }) {
+  const cleanQTa = questionTa && String(questionTa).trim() ? String(questionTa).trim() : null;
+  const cleanATa = answerTa && String(answerTa).trim() ? String(answerTa).trim() : null;
   const res = await query(
-    'INSERT INTO faqs (question, answer, sort_order, status) VALUES (?, ?, ?, ?)',
-    [question, answer, Number(sortOrder) || 0, status]
+    'INSERT INTO faqs (question, question_ta, answer, answer_ta, sort_order, status) VALUES (?, ?, ?, ?, ?, ?)',
+    [question, cleanQTa, answer, cleanATa, Number(sortOrder) || 0, status]
   );
   return res.insertId;
 }
 
-async function updateFaq(id, { question, answer, sortOrder, status }) {
+async function updateFaq(id, { question, questionTa = null, answer, answerTa = null, sortOrder, status }) {
+  const cleanQTa = questionTa && String(questionTa).trim() ? String(questionTa).trim() : null;
+  const cleanATa = answerTa && String(answerTa).trim() ? String(answerTa).trim() : null;
   const res = await query(
-    'UPDATE faqs SET question = ?, answer = ?, sort_order = ?, status = ? WHERE id = ?',
-    [question, answer, Number(sortOrder) || 0, status, Number(id)]
+    'UPDATE faqs SET question = ?, question_ta = ?, answer = ?, answer_ta = ?, sort_order = ?, status = ? WHERE id = ?',
+    [question, cleanQTa, answer, cleanATa, Number(sortOrder) || 0, status, Number(id)]
   );
   return res.affectedRows > 0;
 }

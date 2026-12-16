@@ -14,7 +14,7 @@ function sanitizeReturnQuery(raw) {
   if (typeof raw !== 'string' || !raw.trim()) return '';
   const params = new URLSearchParams(raw.replace(/^\?/, ''));
   const clean = new URLSearchParams();
-  for (const key of ['q', 'category_id', 'diet', 'status', 'page']) {
+  for (const key of ['q', 'category_id', 'diet', 'status', 'tamil', 'page']) {
     const val = params.get(key);
     if (val) clean.set(key, val);
   }
@@ -28,7 +28,8 @@ function buildFiltersFromQuery(qObj = {}) {
     q: typeof qObj.q === 'string' ? qObj.q.trim() : '',
     categoryId: qObj.category_id && qObj.category_id !== 'all' ? String(parseInt(qObj.category_id, 10) || 'all') : 'all',
     diet: ['veg', 'nonveg'].includes(qObj.diet) ? qObj.diet : 'all',
-    status: ['active', 'inactive', 'archived'].includes(qObj.status) ? qObj.status : 'all'
+    status: ['active', 'inactive', 'archived'].includes(qObj.status) ? qObj.status : 'all',
+    tamil: ['missing', 'present'].includes(qObj.tamil) ? qObj.tamil : 'all'
   };
 }
 
@@ -41,7 +42,8 @@ async function listMenu(req, res) {
       q: filters.q,
       categoryId: filters.categoryId,
       diet: filters.diet,
-      status: filters.status
+      status: filters.status,
+      tamil: filters.tamil
     }),
     categoryModel.getAllCategoriesWithCounts()
   ]);
@@ -52,6 +54,7 @@ async function listMenu(req, res) {
       category_id: filters.categoryId,
       diet: filters.diet,
       status: filters.status,
+      tamil: filters.tamil,
       page: String(result.page)
     }).toString()
   );
@@ -84,7 +87,9 @@ async function renderAddForm(req, res) {
     item: {
       category_id: categories[0] ? categories[0].id : '',
       name: '',
+      name_ta: '',
       description: '',
+      description_ta: '',
       is_veg: 1,
       meal_type: 'lunch',
       status: 'active',
@@ -122,8 +127,10 @@ async function renderEditForm(req, res) {
 
 const validateMenuItem = [
   body('name').trim().isLength({ min: 2, max: 140 }).withMessage('Dish name must be between 2 and 140 characters.'),
+  body('name_ta').optional({ values: 'falsy' }).trim().isLength({ max: 140 }).withMessage('Tamil dish name cannot exceed 140 characters.'),
   body('category_id').isInt({ min: 1 }).withMessage('Please select a valid category.').toInt(),
   body('description').trim().isLength({ min: 5, max: 320 }).withMessage('Description must be between 5 and 320 characters.'),
+  body('description_ta').optional({ values: 'falsy' }).trim().isLength({ max: 320 }).withMessage('Tamil description cannot exceed 320 characters.'),
   body('is_veg').isIn(['0', '1']).withMessage('Please choose Veg or Non-Veg.'),
   body('meal_type').trim().isIn(MEAL_TYPES).withMessage('Invalid meal type.'),
   body('status').trim().isIn(ITEM_STATUSES).withMessage('Invalid status.'),
@@ -143,7 +150,9 @@ async function renderFormWithError(req, res, { isEdit, existingItem, formError }
       id: existingItem ? existingItem.id : undefined,
       category_id: Number(req.body.category_id) || (existingItem && existingItem.category_id) || '',
       name: req.body.name || '',
+      name_ta: req.body.name_ta || '',
       description: req.body.description || '',
+      description_ta: req.body.description_ta || '',
       is_veg: req.body.is_veg === '0' ? 0 : 1,
       meal_type: req.body.meal_type || 'lunch',
       status: req.body.status || 'active',
@@ -187,7 +196,9 @@ async function createMenu(req, res) {
     await menuItemModel.createMenuItem({
       categoryId: Number(req.body.category_id),
       name: String(req.body.name).trim(),
+      nameTa: req.body.name_ta ? String(req.body.name_ta).trim() : null,
       description: String(req.body.description).trim(),
+      descriptionTa: req.body.description_ta ? String(req.body.description_ta).trim() : null,
       image: imagePath,
       isVeg: req.body.is_veg === '1',
       mealType: String(req.body.meal_type).trim(),
@@ -250,7 +261,9 @@ async function updateMenu(req, res) {
     updated = await menuItemModel.updateMenuItem(id, {
       categoryId: Number(req.body.category_id),
       name: String(req.body.name).trim(),
+      nameTa: req.body.name_ta ? String(req.body.name_ta).trim() : null,
       description: String(req.body.description).trim(),
+      descriptionTa: req.body.description_ta ? String(req.body.description_ta).trim() : null,
       image: nextImagePath,
       isVeg: req.body.is_veg === '1',
       mealType: String(req.body.meal_type).trim(),

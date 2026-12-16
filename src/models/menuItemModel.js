@@ -5,8 +5,8 @@ const { query } = require('../config/db');
 async function getFeaturedMenuItems(limit = 6) {
   const safeLimit = Math.max(1, Math.min(Number(limit) || 6, 24));
   return query(
-    `SELECT m.id, m.category_id, c.name AS category_name, c.slug AS category_slug,
-            m.name, m.description, m.image, m.is_veg, m.meal_type
+    `SELECT m.id, m.category_id, c.name AS category_name, c.name_ta AS category_name_ta, c.slug AS category_slug,
+            m.name, m.name_ta, m.description, m.description_ta, m.image, m.is_veg, m.meal_type
      FROM menu_items m
      INNER JOIN categories c ON c.id = m.category_id
      WHERE m.status = ? AND c.status = ?
@@ -18,8 +18,8 @@ async function getFeaturedMenuItems(limit = 6) {
 
 async function getActiveMenuItems() {
   return query(
-    `SELECT m.id, m.category_id, c.name AS category_name, c.slug AS category_slug,
-            m.name, m.description, m.image, m.is_veg, m.meal_type, m.sort_order
+    `SELECT m.id, m.category_id, c.name AS category_name, c.name_ta AS category_name_ta, c.slug AS category_slug,
+            m.name, m.name_ta, m.description, m.description_ta, m.image, m.is_veg, m.meal_type, m.sort_order
      FROM menu_items m
      INNER JOIN categories c ON c.id = m.category_id
      WHERE m.status = ? AND c.status = ?
@@ -34,7 +34,8 @@ async function listAdminMenuItems({
   q = '',
   categoryId = 'all',
   diet = 'all',
-  status = 'all'
+  status = 'all',
+  tamil = 'all'
 }) {
   const safePage = Math.max(1, Number(page) || 1);
   const safeLimit = Math.max(1, Math.min(Number(limit) || 20, 100));
@@ -56,10 +57,15 @@ async function listAdminMenuItems({
   } else if (diet === 'nonveg') {
     where.push('m.is_veg = 0');
   }
+  if (tamil === 'missing') {
+    where.push('(m.name_ta IS NULL OR TRIM(m.name_ta) = \'\' OR m.description_ta IS NULL OR TRIM(m.description_ta) = \'\')');
+  } else if (tamil === 'present') {
+    where.push('(m.name_ta IS NOT NULL AND TRIM(m.name_ta) != \'\')');
+  }
   if (q && q.trim()) {
     const like = `%${q.trim()}%`;
-    where.push('(m.name LIKE ? OR m.description LIKE ?)');
-    params.push(like, like);
+    where.push('(m.name LIKE ? OR m.name_ta LIKE ? OR m.description LIKE ? OR m.description_ta LIKE ?)');
+    params.push(like, like, like, like);
   }
 
   const whereSql = where.length > 0 ? `WHERE ${where.join(' AND ')}` : '';
@@ -76,7 +82,7 @@ async function listAdminMenuItems({
 
   const rows = await query(
     `SELECT m.id, m.category_id, c.name AS category_name, c.status AS category_status,
-            m.name, m.description, m.image, m.is_veg, m.meal_type, m.status, m.sort_order,
+            m.name, m.name_ta, m.description, m.description_ta, m.image, m.is_veg, m.meal_type, m.status, m.sort_order,
             (SELECT COUNT(*) FROM enquiry_items ei WHERE ei.menu_item_id = m.id) AS enquiry_ref_count
      FROM menu_items m
      INNER JOIN categories c ON c.id = m.category_id
@@ -97,7 +103,8 @@ async function listAdminMenuItems({
 
 async function getMenuItemById(id) {
   const rows = await query(
-    `SELECT m.id, m.category_id, m.name, m.description, m.image, m.is_veg, m.meal_type, m.status, m.sort_order,
+    `SELECT m.id, m.category_id, m.name, m.name_ta, m.description, m.description_ta,
+            m.image, m.is_veg, m.meal_type, m.status, m.sort_order,
             (SELECT COUNT(*) FROM enquiry_items ei WHERE ei.menu_item_id = m.id) AS enquiry_ref_count
      FROM menu_items m
      WHERE m.id = ?
@@ -107,22 +114,48 @@ async function getMenuItemById(id) {
   return rows[0] || null;
 }
 
-async function createMenuItem({ categoryId, name, description, image, isVeg, mealType, status, sortOrder }) {
+async function createMenuItem({
+  categoryId,
+  name,
+  nameTa = null,
+  description,
+  descriptionTa = null,
+  image,
+  isVeg,
+  mealType,
+  status,
+  sortOrder
+}) {
+  const cleanNameTa = nameTa && String(nameTa).trim() ? String(nameTa).trim() : null;
+  const cleanDescTa = descriptionTa && String(descriptionTa).trim() ? String(descriptionTa).trim() : null;
   const res = await query(
     `INSERT INTO menu_items
-      (category_id, name, description, price, image, is_veg, meal_type, status, sort_order)
-     VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?)`,
-    [Number(categoryId), name, description, image, isVeg ? 1 : 0, mealType, status, Number(sortOrder) || 0]
+      (category_id, name, name_ta, description, description_ta, price, image, is_veg, meal_type, status, sort_order)
+     VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?)`,
+    [Number(categoryId), name, cleanNameTa, description, cleanDescTa, image, isVeg ? 1 : 0, mealType, status, Number(sortOrder) || 0]
   );
   return res.insertId;
 }
 
-async function updateMenuItem(id, { categoryId, name, description, image, isVeg, mealType, status, sortOrder }) {
+async function updateMenuItem(id, {
+  categoryId,
+  name,
+  nameTa = null,
+  description,
+  descriptionTa = null,
+  image,
+  isVeg,
+  mealType,
+  status,
+  sortOrder
+}) {
+  const cleanNameTa = nameTa && String(nameTa).trim() ? String(nameTa).trim() : null;
+  const cleanDescTa = descriptionTa && String(descriptionTa).trim() ? String(descriptionTa).trim() : null;
   const res = await query(
     `UPDATE menu_items
-     SET category_id = ?, name = ?, description = ?, image = ?, is_veg = ?, meal_type = ?, status = ?, sort_order = ?
+     SET category_id = ?, name = ?, name_ta = ?, description = ?, description_ta = ?, image = ?, is_veg = ?, meal_type = ?, status = ?, sort_order = ?
      WHERE id = ?`,
-    [Number(categoryId), name, description, image, isVeg ? 1 : 0, mealType, status, Number(sortOrder) || 0, Number(id)]
+    [Number(categoryId), name, cleanNameTa, description, cleanDescTa, image, isVeg ? 1 : 0, mealType, status, Number(sortOrder) || 0, Number(id)]
   );
   return res.affectedRows > 0;
 }

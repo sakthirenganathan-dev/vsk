@@ -41,8 +41,18 @@
       </div>
 
       <div class="col-12">
+        <label for="dishNameTa" class="form-label small fw-semibold">Tamil Name — Tamil (optional, English is shown if empty)</label>
+        <input type="text" class="form-control vks-tap-input vks-ta-input" id="dishNameTa" name="name_ta" lang="ta" value="<%= item.name_ta || '' %>" maxlength="140" placeholder="உதாரணம்: கொங்கு மட்டன் பிரியாணி">
+      </div>
+
+      <div class="col-12">
         <label for="dishDesc" class="form-label small fw-semibold">Short Description <span class="text-danger">*</span></label>
         <textarea class="form-control" id="dishDesc" name="description" rows="2" required minlength="5" maxlength="320" placeholder="Ingredients, accompaniments, or preparation style..."><%= item.description %></textarea>
+      </div>
+
+      <div class="col-12">
+        <label for="dishDescTa" class="form-label small fw-semibold">Tamil Description — Tamil (optional, English is shown if empty)</label>
+        <textarea class="form-control vks-ta-input" id="dishDescTa" name="description_ta" lang="ta" rows="2" maxlength="320" placeholder="தமிழில் உணவு விளக்கம்..."><%= item.description_ta || '' %></textarea>
       </div>
 
       <div class="col-6 col-md-4">

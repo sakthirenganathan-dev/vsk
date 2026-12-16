@@ -886,3 +886,164 @@ textarea:focus-visible,
     transform: none !important;
   }
 }
+
+/* Language Switcher ("EN | தமிழ்") */
+.vks-lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--vks-border);
+  background-color: var(--vks-bg);
+}
+
+.vks-lang-link {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--vks-green);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.vks-lang-link:hover,
+.vks-lang-link:focus-visible {
+  color: var(--vks-orange);
+  background-color: var(--vks-orange-soft);
+}
+
+.vks-lang-link.active {
+  background-color: var(--vks-green);
+  color: var(--vks-white);
+}
+
+.vks-lang-sep {
+  color: var(--vks-muted);
+  font-size: 0.78rem;
+  user-select: none;
+}
+
+.vks-lang-switch-dark {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.vks-lang-switch-dark .vks-lang-link {
+  color: #F4F7F4;
+}
+
+.vks-lang-switch-dark .vks-lang-link:hover {
+  color: var(--vks-green-dark);
+  background-color: var(--vks-amber);
+}
+
+.vks-lang-switch-dark .vks-lang-link.active {
+  background-color: var(--vks-amber);
+  color: var(--vks-green-dark);
+}
+
+.vks-lang-switch-dark .vks-lang-sep {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* Tamil Typography & Mobile Overflow Safety */
+html[lang="ta"] body {
+  font-family: 'Noto Sans Tamil', 'Poppins', system-ui, -apple-system, sans-serif;
+  line-height: 1.72;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+html[lang="ta"] h1,
+html[lang="ta"] h2,
+html[lang="ta"] h3,
+html[lang="ta"] h4,
+html[lang="ta"] h5,
+html[lang="ta"] .font-display {
+  font-family: 'Noto Serif Tamil', 'Noto Sans Tamil', 'Playfair Display', Georgia, serif;
+  letter-spacing: 0;
+  line-height: 1.42;
+}
+
+html[lang="ta"] .vks-hero h1 {
+  font-size: clamp(1.6rem, 3.3vw, 2.5rem);
+  line-height: 1.32;
+}
+
+html[lang="ta"] .vks-page-banner h1 {
+  font-size: clamp(1.5rem, 3.1vw, 2.2rem);
+  line-height: 1.35;
+}
+
+html[lang="ta"] .vks-page-banner .vks-kicker,
+html[lang="ta"] .text-uppercase {
+  text-transform: none !important;
+  letter-spacing: 0;
+}
+
+html[lang="ta"] .btn,
+html[lang="ta"] .vks-filter-btn,
+html[lang="ta"] .vks-cat-btn {
+  letter-spacing: 0;
+  white-space: normal;
+  line-height: 1.45;
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+
+html[lang="ta"] .vks-navbar .nav-link {
+  letter-spacing: 0;
+  font-size: 0.74rem;
+  padding: 6px 4px !important;
+}
+
+html[lang="ta"] .vks-navbar .navbar-collapse {
+  min-width: 0;
+}
+
+html[lang="ta"] .vks-navbar .navbar-nav {
+  gap: 1px !important;
+  flex-wrap: wrap;
+}
+
+@media (min-width: 1200px) {
+  html[lang="ta"] .vks-nav-logo {
+    height: 48px;
+  }
+
+  html[lang="ta"] .vks-navbar .navbar-nav {
+    flex-wrap: nowrap;
+  }
+
+  html[lang="ta"] .vks-navbar .ms-lg-2 {
+    margin-left: 4px !important;
+  }
+}
+
+html[lang="ta"] .vks-navbar .btn-vks-primary {
+  font-size: 0.75rem;
+  padding: 7px 10px;
+}
+
+html[lang="ta"] .vks-lang-link {
+  padding: 4px 8px;
+}
+
+@media (max-width: 767.98px) {
+  html[lang="ta"] .vks-cat-strip .vks-cat-btn {
+    white-space: nowrap;
+  }
+
+  .vks-lang-link {
+    padding: 6px 8px;
+    font-size: 0.78rem;
+  }
+}

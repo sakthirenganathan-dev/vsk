@@ -12,8 +12,11 @@ const { pool } = require('./src/config/db');
 const { ensureSeedAdmin } = require('./database/seedAdmin');
 const { csrfSynchronisedProtection, attachCsrfToken } = require('./src/middleware/csrf');
 const { flashMiddleware } = require('./src/middleware/flash');
+const { i18nMiddleware } = require('./src/middleware/i18n');
 const { loadSiteContext } = require('./src/middleware/settings');
+const { LANGUAGE_LIST } = require('./src/config/i18n');
 const { notFoundHandler, errorHandler } = require('./src/middleware/errorHandler');
+const publicController = require('./src/controllers/publicController');
 const publicRoutes = require('./src/routes/publicRoutes');
 const enquiryRoutes = require('./src/routes/enquiryRoutes');
 const adminRoutes = require('./src/routes/adminRoutes');
@@ -107,13 +110,22 @@ app.use(csrfSynchronisedProtection);
 app.use(attachCsrfToken);
 app.use(flashMiddleware);
 
+// Language detection, translation helper & localized URL helper
+app.use(i18nMiddleware);
+
 // Load DB site settings & social links for all views
 app.use(loadSiteContext);
 
-// Public, API, and Admin routes
+// Unprefixed SEO, API, and Admin routes
+app.get('/sitemap.xml', publicController.renderSitemap);
+app.get('/robots.txt', publicController.renderRobots);
 app.use('/api', enquiryRoutes);
 app.use('/admin', adminRoutes);
-app.use('/', publicRoutes);
+
+// Mount public routes at '/' (default) and every configured language prefix (e.g. '/ta')
+for (const langConfig of LANGUAGE_LIST) {
+  app.use(langConfig.prefix || '/', publicRoutes);
+}
 
 // 404 and global error handlers
 app.use(notFoundHandler);

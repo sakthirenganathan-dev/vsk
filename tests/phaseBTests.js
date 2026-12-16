@@ -118,7 +118,34 @@ function testUx04SearchClearAndTwoTapClearAll() {
     timers.delete(id);
   };
 
+  const { pickClientTranslations } = require('../src/utils/i18n');
+  const vksI18nMock = makeMockEl();
+  vksI18nMock.textContent = JSON.stringify(pickClientTranslations('en', [
+    'menu.showingCount',
+    'menu.sidebar.desktopZero',
+    'menu.sidebar.desktopEmpty',
+    'menu.sidebar.clearAll',
+    'menu.sidebar.tapAgainClear',
+    'menu.mobileBar.mobileZero',
+    'menu.mobileBar.mobileEmpty',
+    'menu.summary.oneDish',
+    'menu.summary.manyDishes',
+    'menu.summary.rowQty',
+    'menu.summary.removeAria',
+    'menu.modal.submitBtn',
+    'menu.modal.savingBtn',
+    'menu.modal.popupBlocked',
+    'menu.modal.popupOpened',
+    'forms.errors.selectDishFirst',
+    'forms.errors.checkDetails',
+    'forms.errors.rateLimitEnquiry',
+    'forms.errors.csrfExpired',
+    'forms.errors.serverUnavailable',
+    'forms.errors.networkErrorEnquiry'
+  ]));
+
   const elementsById = {
+    vksI18n: vksI18nMock,
     menuSearchInput: searchInput,
     menuSearchClearBtn: searchClearBtn,
     menuResultCount: makeMockEl(),
@@ -341,6 +368,12 @@ function testUx06And11And12CssAndGalleryLive() {
         docListeners.get(ev).push(fn);
       },
       getElementById: (id) => {
+        if (id === 'vksI18n') {
+          const { pickClientTranslations } = require('../src/utils/i18n');
+          const el = makeMockEl();
+          el.textContent = JSON.stringify(pickClientTranslations('en', ['gallery.showingCount', 'gallery.lightbox.imageAltFallback']));
+          return el;
+        }
         if (id === 'galleryResultCount') return countEl;
         if (id === 'galleryLightboxModal') return makeMockEl();
         return makeMockEl();

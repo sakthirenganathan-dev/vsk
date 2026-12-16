@@ -13,4 +13,14 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
   }
+
+  // Persist functional language choice cookie on deliberate switcher click
+  document.querySelectorAll('[data-lang-switch]').forEach((link) => {
+    link.addEventListener('click', () => {
+      const targetLang = link.getAttribute('data-lang-switch');
+      if (!targetLang) return;
+      const securePart = window.location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = `vks_lang=${encodeURIComponent(targetLang)}; Path=/; Max-Age=31536000; SameSite=Lax${securePart}`;
+    });
+  });
 });

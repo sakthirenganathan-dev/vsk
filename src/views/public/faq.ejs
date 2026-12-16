@@ -4,9 +4,9 @@
 <main id="mainContent" tabindex="-1">
   <section class="vks-page-banner">
     <div class="container">
-      <div class="vks-kicker mb-2">Answers &amp; Booking Guide</div>
-      <h1 class="fw-bold mb-2">Frequently Asked Questions</h1>
-      <p class="mb-0 vks-banner-sub">Everything you need to know before booking <%= siteSettings.site_title %>.</p>
+      <div class="vks-kicker mb-2"><%= t('faq.kicker') %></div>
+      <h1 class="fw-bold mb-2"><%= t('faq.heading') %></h1>
+      <p class="mb-0 vks-banner-sub"><%= t('faq.bannerSub', { siteTitle: siteSettings.site_title }) %></p>
     </div>
   </section>
 
@@ -25,7 +25,7 @@
                   aria-expanded="<%= idx === 0 ? 'true' : 'false' %>"
                   aria-controls="faqCollapse<%= faq.id %>"
                 >
-                  <%= faq.question %>
+                  <%= localized(faq, 'question') %>
                 </button>
               </h2>
               <div
@@ -35,7 +35,7 @@
                 data-bs-parent="#vksFaqAccordion"
               >
                 <div class="accordion-body text-muted small">
-                  <%= faq.answer %>
+                  <%= localized(faq, 'answer') %>
                 </div>
               </div>
             </div>
@@ -43,17 +43,17 @@
         </div>
       <% } else { %>
         <div class="vks-card p-4 text-center">
-          <p class="mb-0 text-muted">No FAQs published yet. Reach us directly on WhatsApp for any questions.</p>
+          <p class="mb-0 text-muted"><%= t('faq.emptyMessage') %></p>
         </div>
       <% } %>
 
       <div class="text-center mt-5">
-        <p class="text-muted mb-3">Still have questions about menus, tastings, or hall logistics?</p>
+        <p class="text-muted mb-3"><%= t('faq.stillQuestions') %></p>
         <a href="<%= whatsappUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn-vks-whatsapp">
-          <i class="bi bi-whatsapp" aria-hidden="true"></i> Quick chat on WhatsApp
+          <i class="bi bi-whatsapp" aria-hidden="true"></i> <%= t('cta.quickChatWhatsapp') %>
         </a>
         <p class="small text-muted mt-2 mb-0">
-          Need a custom menu proposal for your event? Use <a href="/quote" class="vks-accent-text fw-semibold vks-tap-link">Get a Quote</a>.
+          <%= t('cta.customProposalEventPrefix') %> <a href="<%= url('/quote') %>" class="vks-accent-text fw-semibold vks-tap-link"><%= t('cta.getQuoteLink') %></a>.
         </p>
       </div>
     </div>

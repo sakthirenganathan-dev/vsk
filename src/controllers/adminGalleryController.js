@@ -22,6 +22,7 @@ async function listGallery(req, res) {
 const validateGalleryMeta = [
   body('category').trim().isLength({ min: 2, max: 60 }).withMessage('Category must be between 2 and 60 characters.'),
   body('caption').optional({ values: 'falsy' }).trim().isLength({ max: 200 }).withMessage('Caption cannot exceed 200 characters.'),
+  body('caption_ta').optional({ values: 'falsy' }).trim().isLength({ max: 200 }).withMessage('Tamil caption cannot exceed 200 characters.'),
   body('sort_order').optional({ values: 'falsy' }).isInt({ min: 0, max: 9999 }).withMessage('Sort order must be 0–9999.').toInt(),
   body('status').trim().isIn(ALLOWED_STATUSES).withMessage('Invalid gallery status.')
 ];
@@ -59,6 +60,7 @@ async function uploadGalleryImages(req, res) {
   const baseOrder = Number(req.body.sort_order) || 0;
   const category = String(req.body.category).trim();
   const caption = req.body.caption ? String(req.body.caption).trim() : '';
+  const captionTa = req.body.caption_ta ? String(req.body.caption_ta).trim() : null;
   const status = String(req.body.status).trim();
 
   try {
@@ -66,6 +68,7 @@ async function uploadGalleryImages(req, res) {
       await galleryModel.createGalleryImage({
         image: savedPaths[i],
         caption,
+        captionTa,
         category,
         sortOrder: baseOrder + i,
         status
@@ -118,6 +121,7 @@ async function updateGalleryItem(req, res) {
     updated = await galleryModel.updateGalleryImage(id, {
       image: nextImage,
       caption: req.body.caption ? String(req.body.caption).trim() : '',
+      captionTa: req.body.caption_ta ? String(req.body.caption_ta).trim() : null,
       category: String(req.body.category).trim(),
       sortOrder: req.body.sort_order !== undefined && req.body.sort_order !== '' ? Number(req.body.sort_order) : 0,
       status: String(req.body.status).trim()

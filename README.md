@@ -15,6 +15,16 @@ A mobile-first Node.js + Express 5 + MySQL web application where catering custom
 
 ---
 
+## Bilingual Support (English & Tamil)
+- **URL Structure**: English is served at `/` (default); Tamil is served at `/ta/*` with self-hosted `Noto Sans Tamil` web fonts, canonical/`hreflang` SEO links, and bilingual `sitemap.xml` entries.
+- **Static & Catalog Content**:
+  - Public UI strings live in `locales/en.json` and `locales/ta.json` and are summarised for native proofreading in `locales/REVIEW-ta.md` (which also lists seeded demo database content needing review).
+  - Database tables (`categories`, `menu_items`, `packages`, `gallery_images`, `faqs`) and `settings` (`tagline_ta`, `address_ta`, `hours_ta`) store optional Tamil columns. Leaving any Tamil field blank safely falls back to the English text on `/ta/*`.
+  - Customers submitting from `/ta/*` have `enquiries.lang` saved as `ta` (shown as a **TA** badge in `/admin`) and receive a Tamil WhatsApp enquiry message using localized dish/package names, while `enquiry_items.item_name` always records the English dish snapshot so owner reports remain consistent.
+- **Adding a 3rd Language**: Add a locale file under `locales/<code>.json` and register it in `src/config/i18n.js`.
+
+---
+
 ## Local Development Setup
 
 1. **Install dependencies**:

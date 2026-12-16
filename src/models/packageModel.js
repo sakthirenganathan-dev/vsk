@@ -5,7 +5,7 @@ const { query } = require('../config/db');
 async function getActivePackages(limit = 10) {
   const safeLimit = Math.max(1, Math.min(Number(limit) || 10, 50));
   return query(
-    `SELECT id, name, description, min_guests, inclusions, image
+    `SELECT id, name, name_ta, description, description_ta, min_guests, inclusions, inclusions_ta, image
      FROM packages
      WHERE status = ?
      ORDER BY id ASC
@@ -14,18 +14,22 @@ async function getActivePackages(limit = 10) {
   );
 }
 
-async function listAdminPackages() {
+async function listAdminPackages({ tamil = 'all' } = {}) {
+  const whereSql = tamil === 'missing'
+    ? 'WHERE (p.name_ta IS NULL OR TRIM(p.name_ta) = \'\' OR p.description_ta IS NULL OR TRIM(p.description_ta) = \'\' OR p.inclusions_ta IS NULL OR TRIM(p.inclusions_ta) = \'\')'
+    : '';
   return query(
-    `SELECT p.id, p.name, p.description, p.min_guests, p.inclusions, p.image, p.status,
+    `SELECT p.id, p.name, p.name_ta, p.description, p.description_ta, p.min_guests, p.inclusions, p.inclusions_ta, p.image, p.status,
             (SELECT COUNT(*) FROM enquiries e WHERE e.package_id = p.id) AS ref_count
      FROM packages p
+     ${whereSql}
      ORDER BY p.id DESC`
   );
 }
 
 async function getPackageById(id) {
   const rows = await query(
-    `SELECT p.id, p.name, p.description, p.min_guests, p.inclusions, p.image, p.status,
+    `SELECT p.id, p.name, p.name_ta, p.description, p.description_ta, p.min_guests, p.inclusions, p.inclusions_ta, p.image, p.status,
             (SELECT COUNT(*) FROM enquiries e WHERE e.package_id = p.id) AS ref_count
      FROM packages p
      WHERE p.id = ?
@@ -35,21 +39,47 @@ async function getPackageById(id) {
   return rows[0] || null;
 }
 
-async function createPackage({ name, description, minGuests, inclusions, image, status }) {
+async function createPackage({
+  name,
+  nameTa = null,
+  description,
+  descriptionTa = null,
+  minGuests,
+  inclusions,
+  inclusionsTa = null,
+  image,
+  status
+}) {
+  const cleanNameTa = nameTa && String(nameTa).trim() ? String(nameTa).trim() : null;
+  const cleanDescTa = descriptionTa && String(descriptionTa).trim() ? String(descriptionTa).trim() : null;
+  const cleanIncTa = inclusionsTa && String(inclusionsTa).trim() ? String(inclusionsTa).trim() : null;
   const res = await query(
-    `INSERT INTO packages (name, description, price_per_head, min_guests, inclusions, image, status)
-     VALUES (?, ?, NULL, ?, ?, ?, ?)`,
-    [name, description, Number(minGuests), inclusions, image, status]
+    `INSERT INTO packages (name, name_ta, description, description_ta, price_per_head, min_guests, inclusions, inclusions_ta, image, status)
+     VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, ?)`,
+    [name, cleanNameTa, description, cleanDescTa, Number(minGuests), inclusions, cleanIncTa, image, status]
   );
   return res.insertId;
 }
 
-async function updatePackage(id, { name, description, minGuests, inclusions, image, status }) {
+async function updatePackage(id, {
+  name,
+  nameTa = null,
+  description,
+  descriptionTa = null,
+  minGuests,
+  inclusions,
+  inclusionsTa = null,
+  image,
+  status
+}) {
+  const cleanNameTa = nameTa && String(nameTa).trim() ? String(nameTa).trim() : null;
+  const cleanDescTa = descriptionTa && String(descriptionTa).trim() ? String(descriptionTa).trim() : null;
+  const cleanIncTa = inclusionsTa && String(inclusionsTa).trim() ? String(inclusionsTa).trim() : null;
   const res = await query(
     `UPDATE packages
-     SET name = ?, description = ?, min_guests = ?, inclusions = ?, image = ?, status = ?
+     SET name = ?, name_ta = ?, description = ?, description_ta = ?, min_guests = ?, inclusions = ?, inclusions_ta = ?, image = ?, status = ?
      WHERE id = ?`,
-    [name, description, Number(minGuests), inclusions, image, status, Number(id)]
+    [name, cleanNameTa, description, cleanDescTa, Number(minGuests), inclusions, cleanIncTa, image, status, Number(id)]
   );
   return res.affectedRows > 0;
 }

@@ -1,5 +1,8 @@
 'use strict';
 
+const { DEFAULT_LANG } = require('../config/i18n');
+const { translate } = require('./i18n');
+
 const DEFAULT_WA_TEXT = 'Hello VKS Catering, I would like to enquire about catering.';
 
 /**
@@ -33,11 +36,11 @@ function stripLoneSurrogates(str) {
   return s.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '');
 }
 
-function safeBuildUrl(base, text) {
+function safeBuildUrl(base, text, fallbackText = DEFAULT_WA_TEXT) {
   try {
     return `${base}?text=${encodeURIComponent(stripLoneSurrogates(text))}`;
   } catch (_) {
-    return `${base}?text=${encodeURIComponent(DEFAULT_WA_TEXT)}`;
+    return `${base}?text=${encodeURIComponent(stripLoneSurrogates(fallbackText))}`;
   }
 }
 
@@ -78,10 +81,10 @@ function fitByCodePoints(points, maxUrlLength, base, buildText, suffix = '') {
  *
  * @param {string} whatsappNumber
  * @param {object} parts
+ * @param {string} [parts.lang]
  * @param {string[]} [parts.itemLines]
  * @param {string} [parts.packageLine]
  * @param {string} [parts.eventTypeLine]
- * @param {string} [parts.estimatedTotalText]
  * @param {string} [parts.eventSummaryLine]
  * @param {string} [parts.notes]
  * @param {string} [parts.plainMessage]
@@ -91,49 +94,71 @@ function fitByCodePoints(points, maxUrlLength, base, buildText, suffix = '') {
 function buildWhatsAppUrl(whatsappNumber, parts = {}, maxUrlLength = 1800) {
   const cleanNumber = normalizeWhatsAppNumber(whatsappNumber);
   const base = `https://wa.me/${cleanNumber}`;
+  const langCode = parts.lang || DEFAULT_LANG;
+  const fallbackGreeting = translate(langCode, 'whatsapp.defaultMessage') || DEFAULT_WA_TEXT;
 
   if (parts.plainMessage && !parts.itemLines) {
     const cleanPlain = stripLoneSurrogates(parts.plainMessage);
-    const full = safeBuildUrl(base, cleanPlain);
+    const full = safeBuildUrl(base, cleanPlain, fallbackGreeting);
     if (full.length <= maxUrlLength) return full;
 
     const points = Array.from(cleanPlain);
     const fitted = fitByCodePoints(points, maxUrlLength, base, (s) => s, '...');
     if (fitted !== null) {
-      return safeBuildUrl(base, fitted);
+      return safeBuildUrl(base, fitted, fallbackGreeting);
     }
     const bareFitted = fitByCodePoints(points, maxUrlLength, base, (s) => s, '');
-    return bareFitted !== null ? safeBuildUrl(base, bareFitted) : base.slice(0, maxUrlLength);
+    return bareFitted !== null ? safeBuildUrl(base, bareFitted, fallbackGreeting) : base.slice(0, maxUrlLength);
   }
 
-  const header = 'Hello VKS Catering, I would like to enquire about catering.';
+  const header = translate(langCode, 'whatsapp.header');
+  const enquiryIdStr = parts.enquiryId !== undefined && parts.enquiryId !== null && String(parts.enquiryId).trim()
+    ? String(parts.enquiryId).trim()
+    : '';
+  const enquiryRefLine = stripLoneSurrogates(
+    parts.enquiryRefLine || (enquiryIdStr ? translate(langCode, 'whatsapp.enquiryRef', { id: enquiryIdStr }) : '')
+  );
+  const selectedItemsHeader = translate(langCode, 'whatsapp.selectedItemsHeader');
   const allItems = Array.isArray(parts.itemLines)
     ? parts.itemLines.map((line) => stripLoneSurrogates(line))
     : [];
   let packageLine = stripLoneSurrogates(parts.packageLine || '');
   let eventTypeLine = stripLoneSurrogates(parts.eventTypeLine || '');
   let eventLine = stripLoneSurrogates(parts.eventSummaryLine || '');
-  const footer = 'Please share the price quotation.';
+  const footer = translate(langCode, 'whatsapp.footer');
   const rawNotes = stripLoneSurrogates(String(parts.notes || '').trim());
+
+  const formatOverflowSuffix = (droppedCount, key) => {
+    const templateText = translate(langCode, key, {
+      count: droppedCount,
+      id: enquiryIdStr || '0'
+    });
+    if (!enquiryIdStr) {
+      return templateText.replace(/,?\s*(?:see enquiry|விசாரணை)\s*#0(?:\s*பார்க்கவும்)?/i, '');
+    }
+    return templateText;
+  };
 
   const assemble = (itemsSubset, droppedCount, noteStr, { includeFooter = true } = {}) => {
     const lines = [header];
+    if (enquiryRefLine) lines.push(enquiryRefLine);
     if (itemsSubset.length > 0 && droppedCount === 0) {
-      lines.push(`Selected Items:\n${itemsSubset.join('\n')}`);
+      lines.push(`${selectedItemsHeader}\n${itemsSubset.join('\n')}`);
     } else if (itemsSubset.length > 0 && droppedCount > 0) {
-      lines.push(`Selected Items:\n${itemsSubset.join('\n')}\n- ...and ${droppedCount} more item(s)`);
+      const moreLine = formatOverflowSuffix(droppedCount, 'whatsapp.moreItemsSuffix');
+      lines.push(`${selectedItemsHeader}\n${itemsSubset.join('\n')}\n${moreLine}`);
     } else if (droppedCount > 0) {
-      lines.push(`Selected Items: ${droppedCount} item(s)`);
+      lines.push(formatOverflowSuffix(droppedCount, 'whatsapp.selectedItemsCount'));
     }
     if (packageLine) lines.push(packageLine);
     if (eventTypeLine) lines.push(eventTypeLine);
     if (eventLine) lines.push(eventLine);
-    if (noteStr) lines.push(`Notes: ${noteStr}`);
+    if (noteStr) lines.push(translate(langCode, 'whatsapp.notesLine', { notes: noteStr }));
     if (includeFooter && footer) lines.push(footer);
     return lines.join('\n');
   };
 
-  let url = safeBuildUrl(base, assemble(allItems, 0, rawNotes));
+  let url = safeBuildUrl(base, assemble(allItems, 0, rawNotes), fallbackGreeting);
   if (url.length <= maxUrlLength) return url;
 
   // Step 1: Trim notes first by Unicode code points while preserving items, package & event type
@@ -152,6 +177,10 @@ function buildWhatsAppUrl(whatsappNumber, parts = {}, maxUrlLength = 1800) {
     }
   }
 
+  // Step 1b: Before dropping any selected dishes, omit the optional footer line
+  url = safeBuildUrl(base, assemble(allItems, 0, '', { includeFooter: false }), fallbackGreeting);
+  if (url.length <= maxUrlLength) return url;
+
   // Step 2: Reduce item lines while keeping packageLine and eventTypeLine intact
   let keptItems = allItems;
   let dropped = 0;
@@ -163,7 +192,7 @@ function buildWhatsAppUrl(whatsappNumber, parts = {}, maxUrlLength = 1800) {
       const mid = (lo + hi) >> 1;
       const subset = allItems.slice(0, mid);
       const dropCount = allItems.length - mid;
-      const testUrl = safeBuildUrl(base, assemble(subset, dropCount, ''));
+      const testUrl = safeBuildUrl(base, assemble(subset, dropCount, '', { includeFooter: false }));
       if (testUrl.length <= maxUrlLength) {
         bestKeep = mid;
         lo = mid + 1;
@@ -173,7 +202,7 @@ function buildWhatsAppUrl(whatsappNumber, parts = {}, maxUrlLength = 1800) {
     }
     keptItems = allItems.slice(0, bestKeep);
     dropped = allItems.length - bestKeep;
-    url = safeBuildUrl(base, assemble(keptItems, dropped, ''));
+    url = safeBuildUrl(base, assemble(keptItems, dropped, '', { includeFooter: false }));
     if (url.length <= maxUrlLength) return url;
   }
 
@@ -186,14 +215,14 @@ function buildWhatsAppUrl(whatsappNumber, parts = {}, maxUrlLength = 1800) {
       (s) => {
         const prev = eventLine;
         eventLine = s;
-        const out = assemble(keptItems, dropped, '');
+        const out = assemble(keptItems, dropped, '', { includeFooter: false });
         eventLine = prev;
         return out;
       },
       '...'
     );
     eventLine = fittedEvt || '';
-    url = safeBuildUrl(base, assemble(keptItems, dropped, ''));
+    url = safeBuildUrl(base, assemble(keptItems, dropped, '', { includeFooter: false }));
     if (url.length <= maxUrlLength) return url;
   }
 
@@ -207,8 +236,8 @@ function buildWhatsAppUrl(whatsappNumber, parts = {}, maxUrlLength = 1800) {
     return safeBuildUrl(base, capped);
   }
 
-  const minimalCapped = fitByCodePoints(Array.from(DEFAULT_WA_TEXT), maxUrlLength, base, (s) => s, '');
-  return minimalCapped !== null ? safeBuildUrl(base, minimalCapped) : base.slice(0, maxUrlLength);
+  const minimalCapped = fitByCodePoints(Array.from(fallbackGreeting), maxUrlLength, base, (s) => s, '');
+  return minimalCapped !== null ? safeBuildUrl(base, minimalCapped, fallbackGreeting) : base.slice(0, maxUrlLength);
 }
 
 /**

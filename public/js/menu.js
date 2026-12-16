@@ -4,6 +4,33 @@ document.addEventListener('DOMContentLoaded', () => {
   const STORAGE_KEY = 'vks_menu_selection_v1';
   const MAX_QTY = 9999;
 
+  const i18nEl = document.getElementById('vksI18n');
+  let i18nDict = {};
+  if (i18nEl && i18nEl.textContent) {
+    try {
+      i18nDict = JSON.parse(i18nEl.textContent);
+    } catch (_) {
+      i18nDict = {};
+    }
+  }
+
+  function t(key, vars = {}) {
+    const raw = typeof i18nDict[key] === 'string' ? i18nDict[key] : '';
+    return raw.replace(/\{([a-zA-Z0-9_]+)\}/g, (m, k) => (
+      Object.prototype.hasOwnProperty.call(vars, k) && vars[k] !== undefined && vars[k] !== null
+        ? String(vars[k])
+        : m
+    ));
+  }
+
+  function getPageLang() {
+    const langMeta = document.querySelector('meta[name="vks-lang"]');
+    if (langMeta && langMeta.getAttribute('content')) {
+      return langMeta.getAttribute('content').trim();
+    }
+    return (document.documentElement && document.documentElement.lang) || 'en';
+  }
+
   const menuCols = Array.from(document.querySelectorAll('.menu-item-col'));
   const searchInput = document.getElementById('menuSearchInput');
   const searchClearBtn = document.getElementById('menuSearchClearBtn');
@@ -118,46 +145,55 @@ document.addEventListener('DOMContentLoaded', () => {
   function syncStepperInputs() {
     document.querySelectorAll('.step-qty').forEach((input) => {
       const id = Number(input.dataset.itemId);
-      const qty = selection.get(id) || 0;
-      if (document.activeElement !== input || input.value === '') {
-        input.value = String(qty);
-      } else {
-        input.value = String(qty);
-      }
+      input.value = String(selection.get(id) || 0);
     });
   }
 
   function buildSelectedItemRow(item, qty) {
     const row = document.createElement('div');
-    row.className = 'd-flex align-items-center justify-content-between gap-2 py-2 border-bottom';
+    row.className = 'd-flex justify-content-between align-items-center py-2 border-bottom gap-2';
 
     const info = document.createElement('div');
-    info.className = 'min-w-0 flex-grow-1';
+    info.className = 'min-w-0';
 
-    const title = document.createElement('div');
-    title.className = 'fw-semibold small text-truncate';
-    title.textContent = item.name;
+    const nameEl = document.createElement('div');
+    nameEl.className = 'small fw-semibold text-truncate';
+    nameEl.textContent = item.name;
 
-    const meta = document.createElement('div');
-    meta.className = 'text-muted';
-    meta.style.fontSize = '0.78rem';
-    meta.textContent = `Qty: ${qty} ${qty === 1 ? 'serving' : 'servings'}`;
+    const metaEl = document.createElement('div');
+    metaEl.className = 'text-muted';
+    metaEl.style.fontSize = '0.75rem';
+    metaEl.textContent = t('menu.summary.rowQty', { qty });
 
-    info.appendChild(title);
-    info.appendChild(meta);
+    info.appendChild(nameEl);
+    info.appendChild(metaEl);
 
-    const removeBtn = document.createElement('button');
-    removeBtn.type = 'button';
-    removeBtn.className = 'btn btn-sm btn-outline-danger vks-remove-item-btn flex-shrink-0';
-    removeBtn.setAttribute('aria-label', `Remove ${item.name}`);
-    removeBtn.innerHTML = '<i class="bi bi-x-lg" aria-hidden="true"></i>';
-    removeBtn.addEventListener('click', () => {
-      setItemQty(item.id, 0);
-    });
+    const actions = document.createElement('div');
+    actions.className = 'd-flex align-items-center gap-1 flex-shrink-0';
 
+    const rmBtn = document.createElement('button');
+    rmBtn.type = 'button';
+    rmBtn.className = 'btn btn-sm btn-link vks-accent-text vks-remove-item-btn p-2';
+    rmBtn.setAttribute('aria-label', t('menu.summary.removeAria', { name: item.name }));
+    rmBtn.innerHTML = '<i class="bi bi-x-lg" aria-hidden="true"></i>';
+    rmBtn.addEventListener('click', () => setItemQty(item.id, 0));
+
+    actions.appendChild(rmBtn);
     row.appendChild(info);
-    row.appendChild(removeBtn);
+    row.appendChild(actions);
     return row;
+  }
+
+  const clearConfirmTimers = new WeakMap();
+
+  function resetClearConfirm(btn) {
+    const timer = clearConfirmTimers.get(btn);
+    if (timer) {
+      clearTimeout(timer);
+      clearConfirmTimers.delete(btn);
+    }
+    delete btn.dataset.confirmClear;
+    btn.textContent = t('menu.sidebar.clearAll');
   }
 
   function renderSummary() {
@@ -178,21 +214,30 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (dishCount === 0) {
-      desktopListEl.innerHTML = '<p class="small text-muted mb-0">Add dishes using the + button or quantity box to build your enquiry.</p>';
-      mobileListEl.innerHTML = '<p class="small text-muted mb-0">No items selected yet.</p>';
+      const deskP = document.createElement('p');
+      deskP.className = 'small text-muted mb-0';
+      deskP.textContent = t('menu.sidebar.desktopEmpty');
+      desktopListEl.appendChild(deskP);
+
+      const mobP = document.createElement('p');
+      mobP.className = 'small text-muted mb-0';
+      mobP.textContent = t('menu.mobileBar.mobileEmpty');
+      mobileListEl.appendChild(mobP);
     }
 
-    const labelText = `${dishCount} ${dishCount === 1 ? 'dish' : 'dishes'} (${totalPlates} qty)`;
+    const labelText = dishCount === 1
+      ? t('menu.summary.oneDish', { qty: totalPlates })
+      : t('menu.summary.manyDishes', { count: dishCount, qty: totalPlates });
 
-    desktopCountEl.textContent = dishCount === 0 ? '0 items selected' : labelText;
-    mobileCountEl.textContent = dishCount === 0 ? '0 items' : labelText;
+    desktopCountEl.textContent = dishCount === 0 ? t('menu.sidebar.desktopZero') : labelText;
+    mobileCountEl.textContent = dishCount === 0 ? t('menu.mobileBar.mobileZero') : labelText;
     if (modalSummaryItemsEl) {
       modalSummaryItemsEl.textContent = labelText;
     }
 
     clearBtns.forEach((btn) => {
       btn.classList.toggle('d-none', dishCount === 0);
-      if (dishCount === 0 && typeof resetClearConfirm === 'function') {
+      if (dishCount === 0) {
         resetClearConfirm(btn);
       }
     });
@@ -231,7 +276,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (show) visibleCount += 1;
     });
 
-    resultCountEl.textContent = `Showing ${visibleCount} of ${menuCols.length} dishes`;
+    resultCountEl.textContent = t('menu.showingCount', { shown: visibleCount, total: menuCols.length });
     emptyStateEl.classList.toggle('d-none', visibleCount > 0);
   }
 
@@ -313,23 +358,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  const clearConfirmTimers = new WeakMap();
-
-  function resetClearConfirm(btn) {
-    const t = clearConfirmTimers.get(btn);
-    if (t) {
-      clearTimeout(t);
-      clearConfirmTimers.delete(btn);
-    }
-    delete btn.dataset.confirmClear;
-    btn.textContent = 'Clear All';
-  }
-
   clearBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       if (btn.dataset.confirmClear !== '1') {
         btn.dataset.confirmClear = '1';
-        btn.textContent = 'Tap again to clear';
+        btn.textContent = t('menu.sidebar.tapAgainClear');
         const timerId = setTimeout(() => {
           resetClearConfirm(btn);
         }, 3000);
@@ -392,7 +425,7 @@ document.addEventListener('DOMContentLoaded', () => {
       clearFormErrors();
 
       if (selection.size === 0) {
-        formAlertEl.textContent = 'Please select at least one dish before submitting.';
+        formAlertEl.textContent = t('forms.errors.selectDishFirst');
         formAlertEl.classList.remove('d-none');
         return;
       }
@@ -406,6 +439,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       const payload = {
+        lang: getPageLang(),
         name: document.getElementById('enqName').value.trim(),
         phone: document.getElementById('enqPhone').value.trim(),
         event_type: document.getElementById('enqEventType').value,
@@ -418,7 +452,7 @@ document.addEventListener('DOMContentLoaded', () => {
       };
 
       submitBtn.disabled = true;
-      submitLabel.textContent = 'Saving Enquiry...';
+      submitLabel.textContent = t('menu.modal.savingBtn');
 
       try {
         const res = await fetch('/api/enquiries', {
@@ -440,13 +474,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (!res.ok || !data || !data.ok) {
-          let fallbackMsg = 'Please check your details and try again.';
+          let fallbackMsg = t('forms.errors.checkDetails');
           if (res.status === 429) {
-            fallbackMsg = 'Too many enquiries submitted from this network. Please wait a few minutes or message us directly on WhatsApp.';
+            fallbackMsg = t('forms.errors.rateLimitEnquiry');
           } else if (res.status === 403) {
-            fallbackMsg = 'Your security session expired. Please refresh the page and try again.';
+            fallbackMsg = t('forms.errors.csrfExpired');
           } else if (res.status >= 500) {
-            fallbackMsg = 'Our service is temporarily unavailable. Please try again shortly or message us directly on WhatsApp.';
+            fallbackMsg = t('forms.errors.serverUnavailable');
           }
           formAlertEl.textContent = (data && data.message) || fallbackMsg;
           formAlertEl.classList.remove('d-none');
@@ -475,22 +509,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const opened = window.open(data.whatsappUrl, '_blank', 'noopener,noreferrer');
         if (!opened || opened.closed) {
-          popupNoticeEl.textContent = 'Your browser blocked the automatic WhatsApp tab. Please tap "Open WhatsApp Message" below to send your enquiry.';
+          popupNoticeEl.textContent = t('menu.modal.popupBlocked');
           popupNoticeEl.classList.remove('text-muted');
           popupNoticeEl.classList.add('vks-accent-text', 'fw-semibold');
         } else {
-          popupNoticeEl.textContent = 'WhatsApp opened in a new tab. You can also reopen it anytime using the button below.';
+          popupNoticeEl.textContent = t('menu.modal.popupOpened');
           popupNoticeEl.classList.remove('vks-accent-text', 'fw-semibold');
           popupNoticeEl.classList.add('text-muted');
         }
 
         if (bsSuccessModal) bsSuccessModal.show();
       } catch (_) {
-        formAlertEl.textContent = 'Network error while saving your enquiry. Please try again.';
+        formAlertEl.textContent = t('forms.errors.networkErrorEnquiry');
         formAlertEl.classList.remove('d-none');
       } finally {
         submitBtn.disabled = false;
-        submitLabel.textContent = 'Save & Enquire on WhatsApp';
+        submitLabel.textContent = t('menu.modal.submitBtn');
       }
     });
   }

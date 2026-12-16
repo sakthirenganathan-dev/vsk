@@ -3,40 +3,40 @@
   <div class="container">
     <div class="row g-4">
       <div class="col-12 col-md-6 col-lg-4">
-        <a href="/" class="vks-logo-tile mb-3" aria-label="<%= siteSettings.site_title %> Home">
+        <a href="<%= url('/') %>" class="vks-logo-tile mb-3" aria-label="<%= t('brand.footerHomeAria', { siteTitle: siteSettings.site_title }) %>">
           <img
             src="/images/logo-full.webp"
             srcset="/images/logo-full.webp 1x, /images/logo-full-2x.webp 2x"
             width="262"
             height="173"
-            alt="VKS Catering logo"
+            alt="<%= t('brand.logoAlt') %>"
             class="vks-footer-logo"
             loading="lazy"
           >
         </a>
-        <p class="small mb-2 vks-highlight-text fw-semibold"><%= siteSettings.tagline %></p>
+        <p class="small mb-2 vks-highlight-text fw-semibold"><%= localized(siteSettings, 'tagline') %></p>
         <p class="small mb-3">
-          Premium Taste | Perfect Service | Memorable Events.
-          Trusted wedding, corporate, and family event caterers across Coimbatore, Tamil Nadu.
+          <%= t('brand.motto') %>.
+          <%= t('footer.summary') %>
         </p>
         <div class="d-flex gap-2">
           <% if (socialLinks.whatsapp) { %>
-            <a class="vks-social-btn" href="<%= whatsappUrl %>" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+            <a class="vks-social-btn" href="<%= whatsappUrl %>" target="_blank" rel="noopener noreferrer" aria-label="<%= t('footer.socialWhatsapp') %>">
               <i class="bi bi-whatsapp" aria-hidden="true"></i>
             </a>
           <% } %>
           <% if (socialLinks.instagram) { %>
-            <a class="vks-social-btn" href="<%= socialLinks.instagram %>" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+            <a class="vks-social-btn" href="<%= socialLinks.instagram %>" target="_blank" rel="noopener noreferrer" aria-label="<%= t('footer.socialInstagram') %>">
               <i class="bi bi-instagram" aria-hidden="true"></i>
             </a>
           <% } %>
           <% if (socialLinks.facebook) { %>
-            <a class="vks-social-btn" href="<%= socialLinks.facebook %>" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+            <a class="vks-social-btn" href="<%= socialLinks.facebook %>" target="_blank" rel="noopener noreferrer" aria-label="<%= t('footer.socialFacebook') %>">
               <i class="bi bi-facebook" aria-hidden="true"></i>
             </a>
           <% } %>
           <% if (socialLinks.youtube) { %>
-            <a class="vks-social-btn" href="<%= socialLinks.youtube %>" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
+            <a class="vks-social-btn" href="<%= socialLinks.youtube %>" target="_blank" rel="noopener noreferrer" aria-label="<%= t('footer.socialYoutube') %>">
               <i class="bi bi-youtube" aria-hidden="true"></i>
             </a>
           <% } %>
@@ -44,33 +44,33 @@
       </div>
 
       <div class="col-6 col-md-3 col-lg-2">
-        <h2 class="h5">Explore</h2>
+        <h2 class="h5"><%= t('footer.exploreTitle') %></h2>
         <ul class="list-unstyled small mb-0">
-          <li><a href="/">Home</a></li>
-          <li><a href="/about">About Us</a></li>
-          <li><a href="/services">Services</a></li>
-          <li><a href="/menu">Browse Menu</a></li>
-          <li><a href="/packages">Packages</a></li>
+          <li><a href="<%= url('/') %>"><%= t('nav.home') %></a></li>
+          <li><a href="<%= url('/about') %>"><%= t('footer.aboutUs') %></a></li>
+          <li><a href="<%= url('/services') %>"><%= t('nav.services') %></a></li>
+          <li><a href="<%= url('/menu') %>"><%= t('footer.browseMenu') %></a></li>
+          <li><a href="<%= url('/packages') %>"><%= t('nav.packages') %></a></li>
         </ul>
       </div>
 
       <div class="col-6 col-md-3 col-lg-2">
-        <h2 class="h5">Support</h2>
+        <h2 class="h5"><%= t('footer.supportTitle') %></h2>
         <ul class="list-unstyled small mb-0">
-          <li><a href="/gallery">Gallery</a></li>
-          <li><a href="/reviews">Reviews</a></li>
-          <li><a href="/faq">FAQ</a></li>
-          <li><a href="/quote">Get a Quote</a></li>
-          <li><a href="/contact">Contact</a></li>
+          <li><a href="<%= url('/gallery') %>"><%= t('nav.gallery') %></a></li>
+          <li><a href="<%= url('/reviews') %>"><%= t('nav.reviews') %></a></li>
+          <li><a href="<%= url('/faq') %>"><%= t('nav.faq') %></a></li>
+          <li><a href="<%= url('/quote') %>"><%= t('nav.getQuote') %></a></li>
+          <li><a href="<%= url('/contact') %>"><%= t('nav.contact') %></a></li>
         </ul>
       </div>
 
       <div class="col-12 col-lg-4">
-        <h2 class="h5">Reach Us — Coimbatore</h2>
+        <h2 class="h5"><%= t('footer.reachUsTitle') %></h2>
         <ul class="list-unstyled small mb-0">
           <li class="mb-2 d-flex align-items-start">
             <i class="bi bi-geo-alt-fill vks-highlight-text me-2 mt-1" aria-hidden="true"></i>
-            <span><%= siteSettings.address %></span>
+            <span><%= localized(siteSettings, 'address') %></span>
           </li>
           <li class="mb-1 d-flex align-items-start">
             <i class="bi bi-telephone-fill vks-highlight-text me-2 mt-2" aria-hidden="true"></i>
@@ -86,7 +86,7 @@
           </li>
           <li class="d-flex align-items-center mt-1">
             <i class="bi bi-clock-fill vks-highlight-text me-2" aria-hidden="true"></i>
-            <span><%= siteSettings.hours %></span>
+            <span><%= localized(siteSettings, 'hours') %></span>
           </li>
         </ul>
       </div>
@@ -94,12 +94,25 @@
 
     <hr class="border-light border-opacity-25 my-4">
 
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small">
-      <p class="mb-0">&copy; <%= currentYear %> <%= siteSettings.site_title %>, Coimbatore. Premium Taste | Perfect Service | Memorable Events.</p>
-      <div class="d-flex gap-3">
-        <a href="/privacy-policy">Privacy Policy</a>
-        <a href="/terms">Terms &amp; Conditions</a>
-        <a href="/sitemap.xml">Sitemap</a>
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-center gap-3 small">
+      <p class="mb-0 text-center text-lg-start"><%= t('footer.copyright', { year: currentYear, siteTitle: siteSettings.site_title, motto: t('brand.motto') }) %></p>
+      <div class="d-flex flex-wrap justify-content-center align-items-center gap-3">
+        <div class="vks-lang-switch vks-lang-switch-dark" role="group" aria-label="<%= t('a11y.langSwitchLabel') %>">
+          <% languages.forEach((l, idx) => { %>
+            <% if (idx > 0) { %><span class="vks-lang-sep" aria-hidden="true">|</span><% } %>
+            <a
+              href="<%= switchLangUrl(l.code) %>"
+              lang="<%= l.code %>"
+              hreflang="<%= l.code %>"
+              data-lang-switch="<%= l.code %>"
+              class="vks-lang-link <%= lang === l.code ? 'active' : '' %>"
+              <% if (lang === l.code) { %>aria-current="page"<% } %>
+            ><%= l.nativeLabel %></a>
+          <% }); %>
+        </div>
+        <a href="<%= url('/privacy-policy') %>"><%= t('footer.privacyPolicy') %></a>
+        <a href="<%= url('/terms') %>"><%= t('footer.terms') %></a>
+        <a href="/sitemap.xml"><%= t('footer.sitemap') %></a>
       </div>
     </div>
   </div>
@@ -107,6 +120,9 @@
 
 <%- include('./floating-whatsapp') %>
 
+<% if (typeof i18nKeys !== 'undefined' && Array.isArray(i18nKeys) && i18nKeys.length > 0) { %>
+<script type="application/json" id="vksI18n"><%- clientI18nJson(i18nKeys) %></script>
+<% } %>
 <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
 <script src="/js/main.js" defer></script>
 <% if (typeof pageScript !== 'undefined' && pageScript) { %>

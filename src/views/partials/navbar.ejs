@@ -1,10 +1,10 @@
-<a href="#mainContent" class="vks-skip-link">Skip to main content</a>
+<a href="#mainContent" class="vks-skip-link"><%= t('a11y.skipToMain') %></a>
 <% const navPhones = (typeof sitePhones !== 'undefined' && Array.isArray(sitePhones) && sitePhones.length) ? sitePhones : [{ tel: '+91' + String(siteSettings.phone || '').replace(/\D/g, '').slice(-10), display: siteSettings.phone }]; %>
 <div class="vks-topbar d-none d-md-block">
   <div class="container d-flex justify-content-between align-items-center">
     <div>
       <i class="bi bi-geo-alt-fill vks-highlight-text me-1" aria-hidden="true"></i>
-      <span>Ondipudur, Coimbatore &bull; <%= siteSettings.hours %></span>
+      <span><%= t('brand.areaShort') %> &bull; <%= localized(siteSettings, 'hours') %></span>
     </div>
     <div class="d-flex align-items-center gap-3">
       <a href="tel:<%= navPhones[0].tel %>">
@@ -18,62 +18,93 @@
 </div>
 
 <header class="sticky-top">
-  <nav class="navbar navbar-expand-lg vks-navbar" aria-label="Main Navigation">
+  <nav class="navbar navbar-expand-lg vks-navbar" aria-label="<%= t('a11y.mainNav') %>">
     <div class="container">
-      <a class="navbar-brand d-flex align-items-center gap-2 py-1" href="/" aria-label="<%= siteSettings.site_title %> — Home">
+      <a class="navbar-brand d-flex align-items-center gap-2 py-1" href="<%= url('/') %>" aria-label="<%= t('brand.homeAria', { siteTitle: siteSettings.site_title }) %>">
         <img
           src="/images/logo-full.webp"
           srcset="/images/logo-full.webp 1x, /images/logo-full-2x.webp 2x"
           width="262"
           height="173"
-          alt="VKS Catering logo"
+          alt="<%= t('brand.logoAlt') %>"
           class="vks-nav-logo"
         >
       </a>
 
-      <button
-        class="navbar-toggler"
-        type="button"
-        data-bs-toggle="collapse"
-        data-bs-target="#vksNavMain"
-        aria-controls="vksNavMain"
-        aria-expanded="false"
-        aria-label="Toggle navigation"
-      >
-        <span class="navbar-toggler-icon"></span>
-      </button>
+      <div class="d-flex align-items-center gap-2 ms-auto order-lg-last">
+        <div class="vks-lang-switch" role="group" aria-label="<%= t('a11y.langSwitchLabel') %>">
+          <% languages.forEach((l, idx) => { %>
+            <% if (idx > 0) { %><span class="vks-lang-sep" aria-hidden="true">|</span><% } %>
+            <a
+              href="<%= switchLangUrl(l.code) %>"
+              lang="<%= l.code %>"
+              hreflang="<%= l.code %>"
+              data-lang-switch="<%= l.code %>"
+              class="vks-lang-link <%= lang === l.code ? 'active' : '' %>"
+              <% if (lang === l.code) { %>aria-current="page"<% } %>
+            ><%= l.nativeLabel %></a>
+          <% }); %>
+        </div>
+
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#vksNavMain"
+          aria-controls="vksNavMain"
+          aria-expanded="false"
+          aria-label="<%= t('a11y.toggleNav') %>"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+      </div>
 
       <div class="collapse navbar-collapse" id="vksNavMain">
         <ul class="navbar-nav ms-auto align-items-lg-center gap-1 py-2 py-lg-0">
           <li class="nav-item">
-            <a class="nav-link <%= currentPath === '/' ? 'active' : '' %>" href="/">Home</a>
+            <a class="nav-link <%= currentPath === '/' ? 'active' : '' %>" href="<%= url('/') %>"><%= t('nav.home') %></a>
           </li>
           <li class="nav-item">
-            <a class="nav-link <%= currentPath === '/about' ? 'active' : '' %>" href="/about">About</a>
+            <a class="nav-link <%= currentPath === '/about' ? 'active' : '' %>" href="<%= url('/about') %>"><%= t('nav.about') %></a>
           </li>
           <li class="nav-item">
-            <a class="nav-link <%= currentPath === '/services' ? 'active' : '' %>" href="/services">Services</a>
+            <a class="nav-link <%= currentPath === '/services' ? 'active' : '' %>" href="<%= url('/services') %>"><%= t('nav.services') %></a>
           </li>
           <li class="nav-item">
-            <a class="nav-link <%= currentPath === '/menu' ? 'active' : '' %>" href="/menu">Menu</a>
+            <a class="nav-link <%= currentPath === '/menu' ? 'active' : '' %>" href="<%= url('/menu') %>"><%= t('nav.menu') %></a>
           </li>
           <li class="nav-item">
-            <a class="nav-link <%= currentPath === '/packages' ? 'active' : '' %>" href="/packages">Packages</a>
+            <a class="nav-link <%= currentPath === '/packages' ? 'active' : '' %>" href="<%= url('/packages') %>"><%= t('nav.packages') %></a>
           </li>
           <li class="nav-item">
-            <a class="nav-link <%= currentPath === '/gallery' ? 'active' : '' %>" href="/gallery">Gallery</a>
+            <a class="nav-link <%= currentPath === '/gallery' ? 'active' : '' %>" href="<%= url('/gallery') %>"><%= t('nav.gallery') %></a>
           </li>
           <li class="nav-item">
-            <a class="nav-link <%= currentPath === '/reviews' ? 'active' : '' %>" href="/reviews">Reviews</a>
+            <a class="nav-link <%= currentPath === '/reviews' ? 'active' : '' %>" href="<%= url('/reviews') %>"><%= t('nav.reviews') %></a>
           </li>
           <li class="nav-item">
-            <a class="nav-link <%= currentPath === '/faq' ? 'active' : '' %>" href="/faq">FAQ</a>
+            <a class="nav-link <%= currentPath === '/faq' ? 'active' : '' %>" href="<%= url('/faq') %>"><%= t('nav.faq') %></a>
           </li>
           <li class="nav-item">
-            <a class="nav-link <%= currentPath === '/contact' ? 'active' : '' %>" href="/contact">Contact</a>
+            <a class="nav-link <%= currentPath === '/contact' ? 'active' : '' %>" href="<%= url('/contact') %>"><%= t('nav.contact') %></a>
           </li>
           <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
-            <a class="btn btn-vks-primary w-100" href="/quote">Get a Quote</a>
+            <a class="btn btn-vks-primary w-100" href="<%= url('/quote') %>"><%= t('nav.getQuote') %></a>
+          </li>
+          <li class="nav-item d-lg-none mt-2 pt-2 border-top">
+            <div class="vks-lang-switch w-100 justify-content-center" role="group" aria-label="<%= t('a11y.langSwitchLabel') %>">
+              <% languages.forEach((l, idx) => { %>
+                <% if (idx > 0) { %><span class="vks-lang-sep" aria-hidden="true">|</span><% } %>
+                <a
+                  href="<%= switchLangUrl(l.code) %>"
+                  lang="<%= l.code %>"
+                  hreflang="<%= l.code %>"
+                  data-lang-switch="<%= l.code %>"
+                  class="vks-lang-link <%= lang === l.code ? 'active' : '' %>"
+                  <% if (lang === l.code) { %>aria-current="page"<% } %>
+                ><%= l.nativeLabel %></a>
+              <% }); %>
+            </div>
           </li>
         </ul>
       </div>

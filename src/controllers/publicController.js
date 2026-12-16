@@ -9,9 +9,11 @@ const faqModel = require('../models/faqModel');
 const { buildWhatsAppUrl } = require('../utils/whatsapp');
 const { ALLOWED_EVENT_TYPES, getTodayIstDateString } = require('./enquiryController');
 const { config } = require('../config/env');
+const { DEFAULT_LANG, LANGUAGES, LANGUAGE_LIST } = require('../config/i18n');
+const { translate, localizeUrl, localized } = require('../utils/i18n');
 const { buildPhoneLinks } = require('../middleware/settings');
 
-function buildLocalBusinessSchema(siteSettings, socialLinks, reviewStats = null) {
+function buildLocalBusinessSchema(siteSettings, socialLinks, reviewStats = null, langCode = DEFAULT_LANG) {
   const sameAs = [
     socialLinks.youtube,
     socialLinks.facebook,
@@ -20,13 +22,20 @@ function buildLocalBusinessSchema(siteSettings, socialLinks, reviewStats = null)
   ].filter(Boolean);
 
   const phonesList = buildPhoneLinks(siteSettings).map((p) => p.tel);
+  const langMeta = LANGUAGES[langCode] || LANGUAGES[DEFAULT_LANG];
+  const localizedHomePath = localizeUrl(langMeta.code, '/');
+  const fullUrl = localizedHomePath === '/' ? config.baseUrl : `${config.baseUrl}${localizedHomePath}`;
+  const locTagline = localized(siteSettings, 'tagline', langMeta.code);
+  const locAddress = localized(siteSettings, 'address', langMeta.code);
+  const locHours = localized(siteSettings, 'hours', langMeta.code);
 
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'FoodEstablishment',
     name: siteSettings.site_title,
-    description: `${siteSettings.tagline}. Traditional South Indian & Kongu wedding, corporate, and event catering in Coimbatore, Tamil Nadu.`,
-    url: config.baseUrl,
+    description: translate(langMeta.code, 'seo.schemaDescription', { tagline: locTagline }),
+    inLanguage: langMeta.inLanguage,
+    url: fullUrl,
     logo: `${config.baseUrl}/images/logo-full-2x.webp`,
     image: `${config.baseUrl}/images/og-image.webp`,
     telephone: phonesList.length > 1 ? phonesList : (phonesList[0] || siteSettings.phone),
@@ -34,13 +43,13 @@ function buildLocalBusinessSchema(siteSettings, socialLinks, reviewStats = null)
     servesCuisine: ['South Indian', 'Kongu Cuisine', 'North Indian', 'Biryani'],
     address: {
       '@type': 'PostalAddress',
-      streetAddress: siteSettings.address,
+      streetAddress: locAddress,
       addressLocality: 'Ondipudur, Coimbatore',
       addressRegion: 'Tamil Nadu',
       postalCode: '641016',
       addressCountry: 'IN'
     },
-    openingHours: siteSettings.hours,
+    openingHours: locHours,
     sameAs
   };
 
@@ -61,6 +70,7 @@ function buildLocalBusinessSchema(siteSettings, socialLinks, reviewStats = null)
 }
 
 async function renderHome(req, res) {
+  const langCode = res.locals.lang || DEFAULT_LANG;
   const [categories, featuredItems, packages, reviews, reviewStats] = await Promise.all([
     categoryModel.getActiveCategories(),
     menuItemModel.getFeaturedMenuItems(6),
@@ -70,10 +80,13 @@ async function renderHome(req, res) {
   ]);
 
   res.render('public/home', {
-    pageTitle: `${res.locals.siteSettings.site_title} — ${res.locals.siteSettings.tagline} | Coimbatore`,
-    metaDescription: 'VKS Catering in Coimbatore, Tamil Nadu — Authentic South Indian & Kongu wedding feasts, corporate lunches, birthday catering, and banana-leaf sadhya.',
+    pageTitle: translate(langCode, 'seo.home.title', {
+      siteTitle: res.locals.siteSettings.site_title,
+      tagline: localized(res.locals.siteSettings, 'tagline', langCode)
+    }),
+    metaDescription: translate(langCode, 'seo.home.description'),
     canonicalPath: '/',
-    jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks, reviewStats),
+    jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks, reviewStats, langCode),
     categories,
     featuredItems,
     packages,
@@ -83,97 +96,88 @@ async function renderHome(req, res) {
 }
 
 async function renderAbout(req, res) {
+  const langCode = res.locals.lang || DEFAULT_LANG;
   res.render('public/about', {
-    pageTitle: `About Us — ${res.locals.siteSettings.site_title} Coimbatore`,
-    metaDescription: 'Learn about VKS Catering in Coimbatore — our culinary heritage, dedicated veg and non-veg kitchens, hygiene standards, and experienced hospitality team.',
+    pageTitle: translate(langCode, 'seo.about.title', { siteTitle: res.locals.siteSettings.site_title }),
+    metaDescription: translate(langCode, 'seo.about.description'),
     canonicalPath: '/about',
-    jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks)
+    jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks, null, langCode)
   });
 }
 
 async function renderServices(req, res) {
+  const langCode = res.locals.lang || DEFAULT_LANG;
   const waNum = res.locals.siteSettings.whatsapp_number;
-  const services = [
-    {
-      slug: 'wedding',
-      title: 'Wedding Catering',
-      badge: 'Signature',
-      icon: 'bi-hearts',
-      summary: 'Grand Muhurtham breakfasts, traditional banana-leaf lunch sadhya, and evening reception buffets tailored for Coimbatore weddings.',
-      highlights: ['Separate pure-veg & non-veg cooking vessels', 'Live dosa, appam, & paan counters', 'Uniformed experienced serving staff'],
-      waHref: buildWhatsAppUrl(waNum, { plainMessage: 'Hello VKS Catering, I would like to enquire about Wedding Catering in Coimbatore.' })
-    },
-    {
-      slug: 'birthday',
-      title: 'Birthday & Family Parties',
-      badge: 'Popular',
-      icon: 'bi-cake2',
-      summary: 'Warm, crowd-pleasing menus for birthday celebrations, baby showers, engagements, and housewarmings from 40 guests upward.',
-      highlights: ['Kid-friendly starters & live chaat options', 'Flexible veg & non-veg combo menus', 'Hassle-free setup & cleanup'],
-      waHref: buildWhatsAppUrl(waNum, { plainMessage: 'Hello VKS Catering, I would like to enquire about Birthday / Party Catering.' })
-    },
-    {
-      slug: 'corporate',
-      title: 'Corporate Events & Conferences',
-      badge: 'Punctual',
-      icon: 'bi-briefcase',
-      summary: 'Hygienic buffet spreads and executive meal boxes delivered on time for IT parks, Codissia expos, college fests, and seminars.',
-      highlights: ['On-schedule delivery across Coimbatore', 'Balanced South & North Indian menus', 'Custom corporate catering plans & billing'],
-      waHref: buildWhatsAppUrl(waNum, { plainMessage: 'Hello VKS Catering, I would like to enquire about Corporate Catering.' })
-    },
-    {
-      slug: 'outdoor',
-      title: 'Function & Outdoor Catering',
-      badge: 'Full Service',
-      icon: 'bi-tree',
-      summary: 'Complete mobile kitchen, chafing dishes, buffet canopies, and live counters for temple festivals, farmhouses, and outdoor lawns.',
-      highlights: ['Self-contained outdoor kitchen setup', 'Hot-served live biryani & grill counters', 'Covers Coimbatore, Pollachi & Tiruppur'],
-      waHref: buildWhatsAppUrl(waNum, { plainMessage: 'Hello VKS Catering, I would like to enquire about Function / Outdoor Catering.' })
-    }
+  const serviceDefs = [
+    { slug: 'wedding', icon: 'bi-hearts' },
+    { slug: 'birthday', icon: 'bi-cake2' },
+    { slug: 'corporate', icon: 'bi-briefcase' },
+    { slug: 'outdoor', icon: 'bi-tree' }
   ];
 
+  const services = serviceDefs.map((def) => ({
+    slug: def.slug,
+    icon: def.icon,
+    title: translate(langCode, `services.items.${def.slug}.title`),
+    badge: translate(langCode, `services.items.${def.slug}.badge`),
+    summary: translate(langCode, `services.items.${def.slug}.summary`),
+    highlights: [
+      translate(langCode, `services.items.${def.slug}.h1`),
+      translate(langCode, `services.items.${def.slug}.h2`),
+      translate(langCode, `services.items.${def.slug}.h3`)
+    ],
+    waHref: buildWhatsAppUrl(waNum, {
+      lang: langCode,
+      plainMessage: translate(langCode, `services.items.${def.slug}.waMsg`)
+    })
+  }));
+
   res.render('public/services', {
-    pageTitle: `Catering Services — ${res.locals.siteSettings.site_title} Coimbatore`,
-    metaDescription: 'Explore Wedding, Birthday Party, Corporate, and Outdoor Function catering services by VKS Catering across Coimbatore, Tamil Nadu.',
+    pageTitle: translate(langCode, 'seo.services.title', { siteTitle: res.locals.siteSettings.site_title }),
+    metaDescription: translate(langCode, 'seo.services.description'),
     canonicalPath: '/services',
-    jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks),
+    jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks, null, langCode),
     services
   });
 }
 
 async function renderContact(req, res) {
+  const langCode = res.locals.lang || DEFAULT_LANG;
   res.render('public/contact', {
-    pageTitle: `Contact Us — ${res.locals.siteSettings.site_title} Coimbatore`,
-    metaDescription: 'Contact VKS Catering in Ondipudur, Coimbatore for catering enquiries, tasting appointments, phone numbers, email, hours, and directions.',
+    pageTitle: translate(langCode, 'seo.contact.title', { siteTitle: res.locals.siteSettings.site_title }),
+    metaDescription: translate(langCode, 'seo.contact.description'),
     canonicalPath: '/contact',
-    jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks)
+    jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks, null, langCode)
   });
 }
 
 async function renderFaq(req, res) {
+  const langCode = res.locals.lang || DEFAULT_LANG;
   const faqs = await faqModel.getActiveFaqs();
   res.render('public/faq', {
-    pageTitle: `Frequently Asked Questions — ${res.locals.siteSettings.site_title}`,
-    metaDescription: 'Answers to common questions about VKS Catering bookings, minimum guest count, custom WhatsApp quotations, veg/non-veg kitchens, and Coimbatore service areas.',
+    pageTitle: translate(langCode, 'seo.faq.title', { siteTitle: res.locals.siteSettings.site_title }),
+    metaDescription: translate(langCode, 'seo.faq.description'),
     canonicalPath: '/faq',
-    jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks),
+    jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks, null, langCode),
     faqs
   });
 }
 
 async function renderPrivacy(req, res) {
+  const langCode = res.locals.lang || DEFAULT_LANG;
   res.render('public/privacy', {
-    pageTitle: `Privacy Policy — ${res.locals.siteSettings.site_title}`,
-    metaDescription: 'Privacy Policy explaining how VKS Catering collects and protects your event enquiry details.',
+    pageTitle: translate(langCode, 'seo.privacy.title', { siteTitle: res.locals.siteSettings.site_title }),
+    metaDescription: translate(langCode, 'seo.privacy.description'),
     canonicalPath: '/privacy-policy',
     jsonLd: null
   });
 }
 
 async function renderTerms(req, res) {
+  const langCode = res.locals.lang || DEFAULT_LANG;
   res.render('public/terms', {
-    pageTitle: `Terms & Conditions — ${res.locals.siteSettings.site_title}`,
-    metaDescription: 'Terms and conditions for VKS Catering event bookings, WhatsApp quotations, confirmations, and cancellations.',
+    pageTitle: translate(langCode, 'seo.terms.title', { siteTitle: res.locals.siteSettings.site_title }),
+    metaDescription: translate(langCode, 'seo.terms.description'),
     canonicalPath: '/terms',
     jsonLd: null
   });
@@ -196,14 +200,24 @@ function renderSitemap(req, res) {
     '/terms'
   ];
   const today = new Date().toISOString().split('T')[0];
-  const urls = routes
-    .map(
-      (route) => `  <url>\n    <loc>${base}${route}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${route === '/' || route === '/menu' ? 'weekly' : 'monthly'}</changefreq>\n  </url>`
-    )
-    .join('\n');
+
+  const urls = [];
+  for (const route of routes) {
+    const xhtmlAlternates = LANGUAGE_LIST
+      .map((l) => `    <xhtml:link rel="alternate" hreflang="${l.code}" href="${base}${localizeUrl(l.code, route)}"/>`)
+      .concat(`    <xhtml:link rel="alternate" hreflang="x-default" href="${base}${localizeUrl(DEFAULT_LANG, route)}"/>`)
+      .join('\n');
+
+    for (const langCfg of LANGUAGE_LIST) {
+      const locUrl = `${base}${localizeUrl(langCfg.code, route)}`;
+      urls.push(
+        `  <url>\n    <loc>${locUrl}</loc>\n${xhtmlAlternates}\n    <lastmod>${today}</lastmod>\n    <changefreq>${route === '/' || route === '/menu' ? 'weekly' : 'monthly'}</changefreq>\n  </url>`
+      );
+    }
+  }
 
   res.type('application/xml').send(
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>`
   );
 }
 
@@ -215,17 +229,18 @@ function renderRobots(req, res) {
 }
 
 async function renderMenu(req, res) {
+  const langCode = res.locals.lang || DEFAULT_LANG;
   const [categories, menuItems] = await Promise.all([
     categoryModel.getActiveCategories(),
     menuItemModel.getActiveMenuItems()
   ]);
 
   res.render('public/menu', {
-    pageTitle: `Catering Menu & Dish Selector — ${res.locals.siteSettings.site_title} Coimbatore`,
-    metaDescription: 'Browse VKS Catering dishes in Coimbatore — Breakfast, Starters, Veg Meals, Biryani, Sweets. Choose dishes and quantities to send your WhatsApp enquiry for a custom quotation.',
+    pageTitle: translate(langCode, 'seo.menu.title', { siteTitle: res.locals.siteSettings.site_title }),
+    metaDescription: translate(langCode, 'seo.menu.description'),
     canonicalPath: '/menu',
     bodyClass: 'page-menu',
-    jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks),
+    jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks, null, langCode),
     categories,
     menuItems,
     eventTypes: ALLOWED_EVENT_TYPES,
@@ -234,13 +249,14 @@ async function renderMenu(req, res) {
 }
 
 async function renderPackages(req, res) {
+  const langCode = res.locals.lang || DEFAULT_LANG;
   const packages = await packageModel.getActivePackages(30);
 
   res.render('public/packages', {
-    pageTitle: `Catering Packages — ${res.locals.siteSettings.site_title} Coimbatore`,
-    metaDescription: 'Explore VKS Catering wedding, corporate, and celebration catering packages in Coimbatore with tailored WhatsApp quotation enquiries.',
+    pageTitle: translate(langCode, 'seo.packages.title', { siteTitle: res.locals.siteSettings.site_title }),
+    metaDescription: translate(langCode, 'seo.packages.description'),
     canonicalPath: '/packages',
-    jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks),
+    jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks, null, langCode),
     packages,
     eventTypes: ALLOWED_EVENT_TYPES,
     todayDate: getTodayIstDateString()
@@ -248,30 +264,32 @@ async function renderPackages(req, res) {
 }
 
 async function renderGallery(req, res) {
+  const langCode = res.locals.lang || DEFAULT_LANG;
   const images = await galleryModel.getActiveGalleryImages();
   const categories = Array.from(new Set(images.map((img) => img.category).filter(Boolean)));
 
   res.render('public/gallery', {
-    pageTitle: `Event Gallery — ${res.locals.siteSettings.site_title} Coimbatore`,
-    metaDescription: 'Browse photos of VKS Catering banana-leaf sadhya, wedding buffets, biryani counters, and outdoor catering setups across Coimbatore.',
+    pageTitle: translate(langCode, 'seo.gallery.title', { siteTitle: res.locals.siteSettings.site_title }),
+    metaDescription: translate(langCode, 'seo.gallery.description'),
     canonicalPath: '/gallery',
-    jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks),
+    jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks, null, langCode),
     images,
     categories
   });
 }
 
 async function renderReviews(req, res) {
+  const langCode = res.locals.lang || DEFAULT_LANG;
   const [reviews, stats] = await Promise.all([
     reviewModel.getApprovedReviews(50),
     reviewModel.getApprovedStats()
   ]);
 
   res.render('public/reviews', {
-    pageTitle: `Customer Reviews — ${res.locals.siteSettings.site_title} Coimbatore`,
-    metaDescription: 'Read verified customer reviews of VKS Catering in Coimbatore and share feedback from your wedding, corporate, or family celebration.',
+    pageTitle: translate(langCode, 'seo.reviews.title', { siteTitle: res.locals.siteSettings.site_title }),
+    metaDescription: translate(langCode, 'seo.reviews.description'),
     canonicalPath: '/reviews',
-    jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks, stats),
+    jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks, stats, langCode),
     reviews,
     totalReviews: stats.totalReviews,
     avgRating: stats.avgRating
@@ -279,14 +297,15 @@ async function renderReviews(req, res) {
 }
 
 async function renderQuote(req, res) {
+  const langCode = res.locals.lang || DEFAULT_LANG;
   const packages = await packageModel.getActivePackages(30);
   const preselectedPkgId = req.query && req.query.package ? Number(req.query.package) : null;
 
   res.render('public/quote', {
-    pageTitle: `Get a Custom Catering Quote — ${res.locals.siteSettings.site_title} Coimbatore`,
-    metaDescription: 'Request a tailored catering quotation from VKS Catering in Coimbatore. Share your event date, guest count, and venue to connect directly on WhatsApp.',
+    pageTitle: translate(langCode, 'seo.quote.title', { siteTitle: res.locals.siteSettings.site_title }),
+    metaDescription: translate(langCode, 'seo.quote.description'),
     canonicalPath: '/quote',
-    jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks),
+    jsonLd: buildLocalBusinessSchema(res.locals.siteSettings, res.locals.socialLinks, null, langCode),
     packages,
     preselectedPkgId,
     eventTypes: ALLOWED_EVENT_TYPES,

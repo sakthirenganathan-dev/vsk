@@ -9,10 +9,12 @@ const DEFAULT_PACKAGE_IMAGE = '/images/pkg-wedding.webp';
 const PACKAGE_STATUSES = ['active', 'inactive'];
 
 async function listPackages(req, res) {
-  const packages = await packageModel.listAdminPackages();
+  const tamilFilter = ['missing', 'present'].includes(req.query.tamil) ? req.query.tamil : 'all';
+  const packages = await packageModel.listAdminPackages({ tamil: tamilFilter });
   res.render('admin/packages', {
     pageTitle: 'Packages — VKS Catering Admin',
-    packages
+    packages,
+    tamilFilter
   });
 }
 
@@ -23,9 +25,12 @@ function renderAddForm(req, res) {
     formError: null,
     pkg: {
       name: '',
+      name_ta: '',
       description: '',
+      description_ta: '',
       min_guests: 50,
       inclusions: '',
+      inclusions_ta: '',
       status: 'active',
       image: DEFAULT_PACKAGE_IMAGE
     }
@@ -54,9 +59,12 @@ async function renderEditForm(req, res) {
 
 const validatePackage = [
   body('name').trim().isLength({ min: 2, max: 120 }).withMessage('Package name must be between 2 and 120 characters.'),
+  body('name_ta').optional({ values: 'falsy' }).trim().isLength({ max: 120 }).withMessage('Tamil package name cannot exceed 120 characters.'),
   body('description').trim().isLength({ min: 5, max: 400 }).withMessage('Description must be between 5 and 400 characters.'),
+  body('description_ta').optional({ values: 'falsy' }).trim().isLength({ max: 400 }).withMessage('Tamil description cannot exceed 400 characters.'),
   body('min_guests').isInt({ min: 1, max: 10000 }).withMessage('Minimum guests must be between 1 and 10,000.').toInt(),
   body('inclusions').trim().isLength({ min: 3, max: 3000 }).withMessage('Please enter at least one inclusion line.'),
+  body('inclusions_ta').optional({ values: 'falsy' }).trim().isLength({ max: 3000 }).withMessage('Tamil inclusions cannot exceed 3000 characters.'),
   body('status').trim().isIn(PACKAGE_STATUSES).withMessage('Invalid status.')
 ];
 
@@ -68,9 +76,12 @@ function renderPackageFormError(req, res, { isEdit, existingPkg, formError }) {
     pkg: {
       id: existingPkg ? existingPkg.id : undefined,
       name: req.body.name || '',
+      name_ta: req.body.name_ta || '',
       description: req.body.description || '',
+      description_ta: req.body.description_ta || '',
       min_guests: req.body.min_guests || 50,
       inclusions: req.body.inclusions || '',
+      inclusions_ta: req.body.inclusions_ta || '',
       status: req.body.status || 'active',
       image: existingPkg ? existingPkg.image : DEFAULT_PACKAGE_IMAGE
     }
@@ -111,9 +122,12 @@ async function createPackage(req, res) {
   try {
     await packageModel.createPackage({
       name: String(req.body.name).trim(),
+      nameTa: req.body.name_ta ? String(req.body.name_ta).trim() : null,
       description: String(req.body.description).trim(),
+      descriptionTa: req.body.description_ta ? String(req.body.description_ta).trim() : null,
       minGuests: Number(req.body.min_guests),
       inclusions: normalizeInclusions(req.body.inclusions),
+      inclusionsTa: req.body.inclusions_ta ? normalizeInclusions(req.body.inclusions_ta) || null : null,
       image: imagePath,
       status: String(req.body.status).trim()
     });
@@ -164,9 +178,12 @@ async function updatePackage(req, res) {
   try {
     updated = await packageModel.updatePackage(id, {
       name: String(req.body.name).trim(),
+      nameTa: req.body.name_ta ? String(req.body.name_ta).trim() : null,
       description: String(req.body.description).trim(),
+      descriptionTa: req.body.description_ta ? String(req.body.description_ta).trim() : null,
       minGuests: Number(req.body.min_guests),
       inclusions: normalizeInclusions(req.body.inclusions),
+      inclusionsTa: req.body.inclusions_ta ? normalizeInclusions(req.body.inclusions_ta) || null : null,
       image: nextImagePath,
       status: String(req.body.status).trim()
     });

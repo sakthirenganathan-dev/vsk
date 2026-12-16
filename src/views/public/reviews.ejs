@@ -4,9 +4,9 @@
 <main id="mainContent" tabindex="-1">
   <section class="vks-page-banner">
     <div class="container">
-      <div class="vks-kicker mb-2">Customer Testimonials</div>
-      <h1 class="fw-bold mb-2">Client Reviews</h1>
-      <p class="mb-0 vks-banner-sub">Verified feedback from weddings, housewarmings, and corporate gatherings across Coimbatore.</p>
+      <div class="vks-kicker mb-2"><%= t('reviews.kicker') %></div>
+      <h1 class="fw-bold mb-2"><%= t('reviews.heading') %></h1>
+      <p class="mb-0 vks-banner-sub"><%= t('reviews.bannerSub') %></p>
     </div>
   </section>
 
@@ -15,13 +15,13 @@
       <!-- Rating Overview -->
       <div class="vks-card vks-dark-card p-4 mb-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
         <div>
-          <div class="small vks-highlight-text fw-semibold text-uppercase">Approved Customer Rating</div>
+          <div class="small vks-highlight-text fw-semibold text-uppercase"><%= t('reviews.ratingTitle') %></div>
           <div class="d-flex align-items-baseline gap-2 mt-1">
             <span class="display-5 fw-bold vks-highlight-text font-display"><%= avgRating %></span>
-            <span class="text-light opacity-75">/ 5.0 &bull; <%= totalReviews %> approved reviews</span>
+            <span class="text-light opacity-75"><%= t('reviews.ratingSuffix', { count: totalReviews }) %></span>
           </div>
         </div>
-        <a href="#writeReviewSection" class="btn btn-vks-amber">Share Your Experience</a>
+        <a href="#writeReviewSection" class="btn btn-vks-amber"><%= t('reviews.shareBtn') %></a>
       </div>
 
       <!-- Approved Reviews Grid -->
@@ -30,7 +30,7 @@
           <% reviews.forEach((rev) => { %>
             <div class="col-12 col-md-6 col-lg-4">
               <article class="vks-card p-4 h-100 d-flex flex-column">
-                <div class="vks-star-rating mb-2" aria-label="<%= rev.rating %> out of 5 stars">
+                <div class="vks-star-rating mb-2" aria-label="<%= t('reviews.starAria', { rating: rev.rating }) %>">
                   <% for (let i = 1; i <= 5; i++) { %>
                     <i class="bi <%= i <= rev.rating ? 'bi-star-fill' : 'bi-star' %> me-1" aria-hidden="true"></i>
                   <% } %>
@@ -38,7 +38,7 @@
                 <p class="small text-muted flex-grow-1 mb-3">"<%= rev.review %>"</p>
                 <div class="pt-2 border-top d-flex justify-content-between align-items-center gap-2">
                   <span class="fw-semibold small text-dark"><%= rev.customer_name %></span>
-                  <small class="text-muted"><%= new Date(rev.created_at).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' }) %></small>
+                  <small class="text-muted"><%= formatDate(rev.created_at) %></small>
                 </div>
               </article>
             </div>
@@ -46,14 +46,14 @@
         </div>
       <% } else { %>
         <div class="vks-card p-4 text-center mb-5">
-          <p class="text-muted mb-0">No approved reviews yet. Be the first to share your feedback below!</p>
+          <p class="text-muted mb-0"><%= t('reviews.emptyMessage') %></p>
         </div>
       <% } %>
 
       <!-- Public Review Submission Form -->
       <div id="writeReviewSection" class="vks-card p-4 p-lg-5 mx-auto" style="max-width: 760px;">
-        <h2 class="h4 fw-bold mb-1">Write a Review</h2>
-        <p class="small text-muted mb-4">Your feedback helps Coimbatore families choose with confidence. New reviews are published after quick moderation.</p>
+        <h2 class="h4 fw-bold mb-1"><%= t('reviews.formTitle') %></h2>
+        <p class="small text-muted mb-4"><%= t('reviews.formSubtitle') %></p>
 
         <div id="reviewFormSuccess" class="alert alert-success d-none small" role="status"></div>
         <div id="reviewFormAlert" class="alert alert-danger d-none small" role="alert"></div>
@@ -61,18 +61,18 @@
         <form id="publicReviewForm" novalidate>
           <!-- Hidden honeypot -->
           <div class="vks-hp-field" aria-hidden="true">
-            <label for="revCompanyWebsite">Leave blank</label>
+            <label for="revCompanyWebsite"><%= t('forms.honeypotLabel') %></label>
             <input type="text" id="revCompanyWebsite" name="company_website" tabindex="-1" autocomplete="off">
           </div>
 
           <div class="mb-3">
-            <label for="revName" class="form-label fw-semibold small">Your Name &amp; Area <span class="text-danger">*</span></label>
-            <input type="text" class="form-control vks-tap-input" id="revName" name="customer_name" required minlength="2" maxlength="100" placeholder="e.g. Suresh Babu, Peelamedu">
+            <label for="revName" class="form-label fw-semibold small"><%= t('reviews.nameLabel') %> <span class="text-danger">*</span></label>
+            <input type="text" class="form-control vks-tap-input" id="revName" name="customer_name" required minlength="2" maxlength="100" placeholder="<%= t('reviews.namePlaceholder') %>">
             <div class="invalid-feedback" data-error-for="customer_name"></div>
           </div>
 
           <fieldset class="mb-3">
-            <legend class="form-label fw-semibold small float-none w-auto px-0 mb-2">Rating <span class="text-danger">*</span></legend>
+            <legend class="form-label fw-semibold small float-none w-auto px-0 mb-2"><%= t('reviews.ratingLegend') %> <span class="text-danger">*</span></legend>
             <div class="d-flex flex-wrap gap-2">
               <% for (let r = 1; r <= 5; r++) { %>
                 <div class="form-check form-check-inline m-0">
@@ -87,13 +87,13 @@
           </fieldset>
 
           <div class="mb-4">
-            <label for="revMessage" class="form-label fw-semibold small">Your Review <span class="text-danger">*</span></label>
-            <textarea class="form-control" id="revMessage" name="review" rows="4" required minlength="10" maxlength="1000" placeholder="Share your experience with our food taste, punctuality, and service team..."></textarea>
+            <label for="revMessage" class="form-label fw-semibold small"><%= t('reviews.messageLabel') %> <span class="text-danger">*</span></label>
+            <textarea class="form-control" id="revMessage" name="review" rows="4" required minlength="10" maxlength="1000" placeholder="<%= t('reviews.messagePlaceholder') %>"></textarea>
             <div class="invalid-feedback" data-error-for="review"></div>
           </div>
 
           <button type="submit" id="reviewSubmitBtn" class="btn btn-vks-primary w-100">
-            <span id="reviewSubmitLabel">Submit Review</span>
+            <span id="reviewSubmitLabel"><%= t('reviews.submitBtn') %></span>
           </button>
         </form>
       </div>
@@ -101,4 +101,15 @@
   </section>
 </main>
 
-<%- include('../partials/footer', { pageScript: '/js/reviews.js' }) %>
+<%- include('../partials/footer', {
+  pageScript: '/js/reviews.js',
+  i18nKeys: [
+    'reviews.submitBtn',
+    'reviews.submittingBtn',
+    'forms.errors.checkReviewFields',
+    'forms.errors.rateLimitReview',
+    'forms.errors.csrfExpired',
+    'forms.errors.serverUnavailableShort',
+    'forms.errors.networkErrorReview'
+  ]
+}) %>

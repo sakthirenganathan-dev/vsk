@@ -4,14 +4,14 @@ const { query } = require('../config/db');
 
 async function getActiveCategories() {
   return query(
-    'SELECT id, name, slug, sort_order FROM categories WHERE status = ? ORDER BY sort_order ASC, id ASC',
+    'SELECT id, name, name_ta, slug, sort_order FROM categories WHERE status = ? ORDER BY sort_order ASC, id ASC',
     ['active']
   );
 }
 
 async function getAllCategoriesWithCounts() {
   return query(
-    `SELECT c.id, c.name, c.slug, c.sort_order, c.status,
+    `SELECT c.id, c.name, c.name_ta, c.slug, c.sort_order, c.status,
             COUNT(m.id) AS total_items,
             SUM(CASE WHEN m.status = 'active' THEN 1 ELSE 0 END) AS active_items
      FROM categories c
@@ -22,7 +22,7 @@ async function getAllCategoriesWithCounts() {
 }
 
 async function getCategoryById(id) {
-  const rows = await query('SELECT id, name, slug, sort_order, status FROM categories WHERE id = ? LIMIT 1', [Number(id)]);
+  const rows = await query('SELECT id, name, name_ta, slug, sort_order, status FROM categories WHERE id = ? LIMIT 1', [Number(id)]);
   return rows[0] || null;
 }
 
@@ -50,20 +50,22 @@ async function generateUniqueSlug(name, excludeId = null) {
   }
 }
 
-async function createCategory({ name, sortOrder, status }) {
+async function createCategory({ name, nameTa = null, sortOrder, status }) {
   const slug = await generateUniqueSlug(name);
+  const cleanNameTa = nameTa && String(nameTa).trim() ? String(nameTa).trim() : null;
   const res = await query(
-    'INSERT INTO categories (name, slug, sort_order, status) VALUES (?, ?, ?, ?)',
-    [name, slug, Number(sortOrder) || 0, status]
+    'INSERT INTO categories (name, name_ta, slug, sort_order, status) VALUES (?, ?, ?, ?, ?)',
+    [name, cleanNameTa, slug, Number(sortOrder) || 0, status]
   );
   return { id: res.insertId, slug };
 }
 
-async function updateCategory(id, { name, sortOrder, status }) {
+async function updateCategory(id, { name, nameTa = null, sortOrder, status }) {
   const slug = await generateUniqueSlug(name, id);
+  const cleanNameTa = nameTa && String(nameTa).trim() ? String(nameTa).trim() : null;
   const res = await query(
-    'UPDATE categories SET name = ?, slug = ?, sort_order = ?, status = ? WHERE id = ?',
-    [name, slug, Number(sortOrder) || 0, status, Number(id)]
+    'UPDATE categories SET name = ?, name_ta = ?, slug = ?, sort_order = ?, status = ? WHERE id = ?',
+    [name, cleanNameTa, slug, Number(sortOrder) || 0, status, Number(id)]
   );
   return { updated: res.affectedRows > 0, slug };
 }

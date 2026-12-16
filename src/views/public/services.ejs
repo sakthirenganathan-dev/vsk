@@ -4,9 +4,9 @@
 <main id="mainContent" tabindex="-1">
   <section class="vks-page-banner">
     <div class="container">
-      <div class="vks-kicker mb-2">What We Offer</div>
-      <h1 class="fw-bold mb-2">Catering Services</h1>
-      <p class="mb-0 vks-banner-sub">Complete end-to-end food &amp; hospitality solutions across Coimbatore.</p>
+      <div class="vks-kicker mb-2"><%= t('services.kicker') %></div>
+      <h1 class="fw-bold mb-2"><%= t('services.heading') %></h1>
+      <p class="mb-0 vks-banner-sub"><%= t('services.bannerSub') %></p>
     </div>
   </section>
 
@@ -16,8 +16,8 @@
         <% services.forEach((svc) => { %>
           <div class="col-12 col-md-6">
             <article class="vks-card vks-card-interactive h-100 p-4 d-flex flex-column">
-              <div class="d-flex justify-content-between align-items-start mb-3">
-                <span class="d-inline-flex align-items-center justify-content-center rounded-3 vks-kpi-icon-accent" style="width:52px;height:52px;">
+              <div class="d-flex justify-content-between align-items-start mb-3 gap-2">
+                <span class="d-inline-flex align-items-center justify-content-center rounded-3 vks-kpi-icon-accent flex-shrink-0" style="width:52px;height:52px;">
                   <i class="bi <%= svc.icon %> fs-3" aria-hidden="true"></i>
                 </span>
                 <span class="badge vks-dark-card vks-highlight-text px-3 py-2"><%= svc.badge %></span>
@@ -32,13 +32,13 @@
                 <% }); %>
               </ul>
               <div class="d-flex flex-wrap gap-2 pt-3 border-top">
-                <a href="/menu" class="btn btn-vks-outline flex-grow-1">Select Dishes</a>
+                <a href="<%= url('/menu') %>" class="btn btn-vks-outline flex-grow-1"><%= t('cta.selectDishes') %></a>
                 <a href="<%= svc.waHref %>" target="_blank" rel="noopener noreferrer" class="btn btn-vks-whatsapp flex-grow-1">
-                  <i class="bi bi-whatsapp" aria-hidden="true"></i> Quick chat on WhatsApp
+                  <i class="bi bi-whatsapp" aria-hidden="true"></i> <%= t('cta.quickChatWhatsapp') %>
                 </a>
               </div>
               <p class="text-muted mt-2 mb-0" style="font-size:0.78rem;">
-                Need a custom menu proposal for your event? Use <a href="/quote" class="vks-accent-text fw-semibold vks-tap-link">Get a Quote</a>.
+                <%= t('cta.customProposalEventPrefix') %> <a href="<%= url('/quote') %>" class="vks-accent-text fw-semibold vks-tap-link"><%= t('cta.getQuoteLink') %></a>.
               </p>
             </article>
           </div>

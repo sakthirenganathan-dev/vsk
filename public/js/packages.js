@@ -1,6 +1,33 @@
 'use strict';
 
 document.addEventListener('DOMContentLoaded', () => {
+  const i18nEl = document.getElementById('vksI18n');
+  let i18nDict = {};
+  if (i18nEl && i18nEl.textContent) {
+    try {
+      i18nDict = JSON.parse(i18nEl.textContent);
+    } catch (_) {
+      i18nDict = {};
+    }
+  }
+
+  function t(key, vars = {}) {
+    const raw = typeof i18nDict[key] === 'string' ? i18nDict[key] : '';
+    return raw.replace(/\{([a-zA-Z0-9_]+)\}/g, (m, k) => (
+      Object.prototype.hasOwnProperty.call(vars, k) && vars[k] !== undefined && vars[k] !== null
+        ? String(vars[k])
+        : m
+    ));
+  }
+
+  function getPageLang() {
+    const langMeta = document.querySelector('meta[name="vks-lang"]');
+    if (langMeta && langMeta.getAttribute('content')) {
+      return langMeta.getAttribute('content').trim();
+    }
+    return (document.documentElement && document.documentElement.lang) || 'en';
+  }
+
   const modalEl = document.getElementById('packageEnquiryModal');
   const successModalEl = document.getElementById('packageSuccessModal');
   const form = document.getElementById('packageEnquiryForm');
@@ -39,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
       pkgIdInput.value = id;
       pkgTitleEl.textContent = name;
       if (pkgMinEl) {
-        pkgMinEl.textContent = `Minimum guests: ${minGuests}`;
+        pkgMinEl.textContent = t('packages.modal.minNoteValue', { count: minGuests });
       }
       pkgGuestsInput.value = String(minGuests);
 
@@ -63,6 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
 
     const payload = {
+      lang: getPageLang(),
       package_id: pkgIdInput.value,
       name: document.getElementById('pkgName').value.trim(),
       phone: document.getElementById('pkgPhone').value.trim(),
@@ -76,7 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     submitBtn.disabled = true;
-    submitLabel.textContent = 'Saving Enquiry...';
+    submitLabel.textContent = t('packages.modal.savingBtn');
 
     try {
       const res = await fetch('/api/quotes', {
@@ -98,13 +126,13 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (!res.ok || !data || !data.ok) {
-        let fallbackMsg = 'Please check your details and try again.';
+        let fallbackMsg = t('forms.errors.checkDetails');
         if (res.status === 429) {
-          fallbackMsg = 'Too many requests submitted from this network. Please try again later.';
+          fallbackMsg = t('forms.errors.rateLimitPackage');
         } else if (res.status === 403) {
-          fallbackMsg = 'Your security session expired. Please refresh the page and try again.';
+          fallbackMsg = t('forms.errors.csrfExpired');
         } else if (res.status >= 500) {
-          fallbackMsg = 'We hit a server problem while saving your enquiry. Please call us or message us directly on WhatsApp.';
+          fallbackMsg = t('forms.errors.serverProblemPackage');
         }
         alertEl.textContent = (data && data.message) || fallbackMsg;
         alertEl.classList.remove('d-none');
@@ -123,27 +151,27 @@ document.addEventListener('DOMContentLoaded', () => {
       if (bsModal) bsModal.hide();
 
       successIdEl.textContent = `#${data.enquiryId}`;
-      successNameEl.textContent = data.packageName || 'Selected Package';
+      successNameEl.textContent = data.packageName || t('packages.modal.defaultSelected');
       successWaEl.href = data.whatsappUrl;
 
       const opened = window.open(data.whatsappUrl, '_blank', 'noopener,noreferrer');
       if (!opened || opened.closed) {
-        popupNoticeEl.textContent = 'Your browser blocked the automatic WhatsApp tab. Please tap "Open WhatsApp Message" below.';
+        popupNoticeEl.textContent = t('menu.modal.popupBlocked');
         popupNoticeEl.classList.remove('text-muted');
         popupNoticeEl.classList.add('vks-accent-text', 'fw-semibold');
       } else {
-        popupNoticeEl.textContent = 'WhatsApp opened in a new tab. You can also reopen it anytime below.';
+        popupNoticeEl.textContent = t('menu.modal.popupOpened');
         popupNoticeEl.classList.remove('vks-accent-text', 'fw-semibold');
         popupNoticeEl.classList.add('text-muted');
       }
 
       if (bsSuccessModal) bsSuccessModal.show();
     } catch (_) {
-      alertEl.textContent = 'Network error while saving your enquiry. Please try again.';
+      alertEl.textContent = t('forms.errors.networkErrorEnquiry');
       alertEl.classList.remove('d-none');
     } finally {
       submitBtn.disabled = false;
-      submitLabel.textContent = 'Save & Enquire on WhatsApp';
+      submitLabel.textContent = t('packages.modal.submitBtn');
     }
   });
 });

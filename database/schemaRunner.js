@@ -6,6 +6,7 @@ const mysql = require('mysql2/promise');
 const { config } = require('../src/config/env');
 const { runMigrations } = require('./migrations/001_customers_unique_and_enquiry_package_fk');
 const { runNullablePricingMigration } = require('./migrations/003_nullable_pricing_columns');
+const { runBilingualColumnsMigration } = require('./migrations/004_bilingual_tamil_columns');
 
 function buildDbSetupConnectionOptions() {
   const adminUser = process.env.MYSQL_ADMIN_USER || config.db.user;
@@ -43,7 +44,12 @@ async function runSchema() {
 
   const migStats = await runMigrations();
   const pricingMigStats = await runNullablePricingMigration();
-  console.log('Applied migrations:', { ...migStats, pricingNullable: pricingMigStats.modified });
+  const bilingualMigStats = await runBilingualColumnsMigration();
+  console.log('Applied migrations:', {
+    ...migStats,
+    pricingNullable: pricingMigStats.modified,
+    bilingualAdded: bilingualMigStats.addedColumns
+  });
 }
 
 if (require.main === module) {

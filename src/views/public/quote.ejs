@@ -4,10 +4,10 @@
 <main id="mainContent" tabindex="-1">
   <section class="vks-page-banner">
     <div class="container">
-      <div class="vks-kicker mb-2">Custom Event Quotation</div>
-      <h1 class="fw-bold mb-2">Get a Quote</h1>
+      <div class="vks-kicker mb-2"><%= t('quote.kicker') %></div>
+      <h1 class="fw-bold mb-2"><%= t('quote.heading') %></h1>
       <p class="mb-0 vks-banner-sub">
-        Tell us your event date, guest count, and Coimbatore venue — saved securely before opening WhatsApp.
+        <%= t('quote.bannerSub') %>
       </p>
     </div>
   </section>
@@ -17,73 +17,73 @@
       <div class="row g-4 align-items-start">
         <div class="col-12 col-lg-8">
           <div class="vks-card p-4 p-lg-5">
-            <h2 class="h4 fw-bold mb-1">Event &amp; Contact Details</h2>
-            <p class="small text-muted mb-4">All enquiries are recorded in our system first, then opened as a prefilled WhatsApp message. We will send your quotation on WhatsApp.</p>
+            <h2 class="h4 fw-bold mb-1"><%= t('quote.formTitle') %></h2>
+            <p class="small text-muted mb-4"><%= t('quote.formSubtitle') %></p>
 
             <div id="quoteFormAlert" class="alert alert-danger d-none small" role="alert"></div>
 
             <form id="quoteEnquiryForm" novalidate>
               <!-- Hidden honeypot -->
               <div class="vks-hp-field" aria-hidden="true">
-                <label for="quoteCompanyWebsite">Leave blank</label>
+                <label for="quoteCompanyWebsite"><%= t('forms.honeypotLabel') %></label>
                 <input type="text" id="quoteCompanyWebsite" name="company_website" tabindex="-1" autocomplete="off">
               </div>
 
               <div class="row g-3">
                 <div class="col-12 col-md-6">
-                  <label for="quoteName" class="form-label fw-semibold small">Your Name <span class="text-danger">*</span></label>
-                  <input type="text" class="form-control vks-tap-input" id="quoteName" name="name" required minlength="2" maxlength="120" placeholder="e.g. Karthik Sundaram">
+                  <label for="quoteName" class="form-label fw-semibold small"><%= t('forms.nameLabel') %> <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control vks-tap-input" id="quoteName" name="name" required minlength="2" maxlength="120" placeholder="<%= t('forms.namePlaceholder') %>">
                   <div class="invalid-feedback" data-error-for="name"></div>
                 </div>
 
                 <div class="col-12 col-md-6">
-                  <label for="quotePhone" class="form-label fw-semibold small">WhatsApp / Mobile Number <span class="text-danger">*</span></label>
-                  <input type="tel" class="form-control vks-tap-input" id="quotePhone" name="phone" required inputmode="tel" placeholder="10-digit Indian mobile (optional +91)">
+                  <label for="quotePhone" class="form-label fw-semibold small"><%= t('forms.phoneLabel') %> <span class="text-danger">*</span></label>
+                  <input type="tel" class="form-control vks-tap-input" id="quotePhone" name="phone" required inputmode="tel" placeholder="<%= t('forms.phonePlaceholderAlt') %>">
                   <div class="invalid-feedback" data-error-for="phone"></div>
                 </div>
 
                 <div class="col-12 col-md-6">
-                  <label for="quoteEmail" class="form-label fw-semibold small">Email Address (Optional)</label>
-                  <input type="email" class="form-control vks-tap-input" id="quoteEmail" name="email" maxlength="190" placeholder="you@example.com">
+                  <label for="quoteEmail" class="form-label fw-semibold small"><%= t('forms.emailLabel') %></label>
+                  <input type="email" class="form-control vks-tap-input" id="quoteEmail" name="email" maxlength="190" placeholder="<%= t('forms.emailPlaceholder') %>">
                   <div class="invalid-feedback" data-error-for="email"></div>
                 </div>
 
                 <div class="col-12 col-md-6">
-                  <label for="quoteEventType" class="form-label fw-semibold small">Event Type <span class="text-danger">*</span></label>
+                  <label for="quoteEventType" class="form-label fw-semibold small"><%= t('forms.eventTypeLabel') %> <span class="text-danger">*</span></label>
                   <select class="form-select vks-tap-input" id="quoteEventType" name="event_type" required>
                     <% eventTypes.forEach((et) => { %>
-                      <option value="<%= et %>"><%= et %></option>
+                      <option value="<%= et %>"><%= t('eventTypes.' + et) %></option>
                     <% }); %>
                   </select>
                   <div class="invalid-feedback" data-error-for="event_type"></div>
                 </div>
 
                 <div class="col-12 col-md-6">
-                  <label for="quoteEventDate" class="form-label fw-semibold small">Event Date <span class="text-danger">*</span></label>
+                  <label for="quoteEventDate" class="form-label fw-semibold small"><%= t('forms.eventDateLabel') %> <span class="text-danger">*</span></label>
                   <input type="date" class="form-control vks-tap-input" id="quoteEventDate" name="event_date" min="<%= todayDate %>" required>
                   <div class="invalid-feedback" data-error-for="event_date"></div>
                 </div>
 
                 <div class="col-12 col-md-6">
-                  <label for="quoteGuests" class="form-label fw-semibold small">Guest Count <span class="text-danger">*</span></label>
+                  <label for="quoteGuests" class="form-label fw-semibold small"><%= t('forms.guestsLabel') %> <span class="text-danger">*</span></label>
                   <input type="number" class="form-control vks-tap-input" id="quoteGuests" name="guests" min="1" max="10000" value="150" required inputmode="numeric">
                   <div class="invalid-feedback" data-error-for="guests"></div>
                 </div>
 
                 <div class="col-12">
-                  <label for="quoteLocation" class="form-label fw-semibold small">Event Location / Hall <span class="text-danger">*</span></label>
-                  <input type="text" class="form-control vks-tap-input" id="quoteLocation" name="location" required minlength="2" maxlength="180" placeholder="e.g. Codissia Hall, Peelamedu, Coimbatore">
+                  <label for="quoteLocation" class="form-label fw-semibold small"><%= t('forms.locationHallLabel') %> <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control vks-tap-input" id="quoteLocation" name="location" required minlength="2" maxlength="180" placeholder="<%= t('forms.locationHallPlaceholder') %>">
                   <div class="invalid-feedback" data-error-for="location"></div>
                 </div>
 
                 <% if (packages && packages.length > 0) { %>
                   <div class="col-12">
-                    <label for="quotePackageId" class="form-label fw-semibold small">Interested Package (Optional)</label>
+                    <label for="quotePackageId" class="form-label fw-semibold small"><%= t('quote.packageLabel') %></label>
                     <select class="form-select vks-tap-input" id="quotePackageId" name="package_id">
-                      <option value="">Custom Menu / No Specific Package</option>
+                      <option value=""><%= t('quote.packageCustomOption') %></option>
                       <% packages.forEach((pkg) => { %>
                         <option value="<%= pkg.id %>" <%= preselectedPkgId === pkg.id ? 'selected' : '' %>>
-                          <%= pkg.name %> (min <%= pkg.min_guests %> guests)
+                          <%= t('quote.packageOptionWithMin', { name: localized(pkg, 'name'), minGuests: pkg.min_guests }) %>
                         </option>
                       <% }); %>
                     </select>
@@ -92,15 +92,15 @@
                 <% } %>
 
                 <div class="col-12">
-                  <label for="quoteNotes" class="form-label fw-semibold small">Menu Preferences / Additional Notes (Optional)</label>
-                  <textarea class="form-control" id="quoteNotes" name="notes" rows="3" maxlength="500" placeholder="Veg / Non-Veg preferences, banana leaf service, live counters, meal timing..."></textarea>
+                  <label for="quoteNotes" class="form-label fw-semibold small"><%= t('quote.notesLabel') %></label>
+                  <textarea class="form-control" id="quoteNotes" name="notes" rows="3" maxlength="500" placeholder="<%= t('quote.notesPlaceholder') %>"></textarea>
                   <div class="invalid-feedback" data-error-for="notes"></div>
                 </div>
 
                 <div class="col-12 pt-2">
                   <button type="submit" id="quoteSubmitBtn" class="btn btn-vks-whatsapp w-100">
                     <i class="bi bi-whatsapp" aria-hidden="true"></i>
-                    <span id="quoteSubmitLabel">Save Quote Request &amp; Open WhatsApp</span>
+                    <span id="quoteSubmitLabel"><%= t('quote.submitBtn') %></span>
                   </button>
                 </div>
               </div>
@@ -110,21 +110,21 @@
 
         <aside class="col-12 col-lg-4">
           <div class="vks-card p-4 mb-4">
-            <h2 class="h5 fw-bold mb-3">Why Request a Custom Quote?</h2>
+            <h2 class="h5 fw-bold mb-3"><%= t('quote.whyTitle') %></h2>
             <ul class="list-unstyled small text-muted mb-0">
-              <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Tailored Veg &amp; Non-Veg menu options for your event</li>
-              <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Personalised quotation shared directly on WhatsApp</li>
-              <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Tasting sessions available at Ondipudur for weddings</li>
-              <li><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>No online payment required to enquire</li>
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i><%= t('quote.why1') %></li>
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i><%= t('quote.why2') %></li>
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i><%= t('quote.why3') %></li>
+              <li><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i><%= t('quote.why4') %></li>
             </ul>
           </div>
 
           <div class="vks-card vks-dark-card p-4">
-            <h2 class="h5 fw-bold vks-highlight-text mb-2">Prefer Selecting Specific Dishes?</h2>
+            <h2 class="h5 fw-bold vks-highlight-text mb-2"><%= t('quote.preferTitle') %></h2>
             <p class="small text-light opacity-75 mb-3">
-              Use our interactive Menu page to choose dishes with quantities and send your list on WhatsApp.
+              <%= t('quote.preferDesc') %>
             </p>
-            <a href="/menu" class="btn btn-vks-amber w-100">Browse Dishes</a>
+            <a href="<%= url('/menu') %>" class="btn btn-vks-amber w-100"><%= t('cta.browseDishes') %></a>
           </div>
         </aside>
       </div>
@@ -138,16 +138,16 @@
     <div class="modal-content">
       <div class="modal-header bg-success text-white">
         <h2 class="modal-title h5 fw-bold mb-0" id="quoteSuccessLabel">
-          <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>Quote Request Saved!
+          <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i><%= t('quote.successTitle') %>
         </h2>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<%= t('a11y.closeModal') %>"></button>
       </div>
       <div class="modal-body text-center p-4">
         <p class="mb-3">
-          Thank you! Your quote enquiry <strong id="quoteSuccessId">#</strong> has been saved to our system.
+          <%= t('quote.successBodyPrefix') %> <strong id="quoteSuccessId">#</strong> <%= t('quote.successBodySuffix') %>
         </p>
         <p class="small text-muted mb-3" id="quotePopupNotice">
-          If WhatsApp did not open automatically, tap the button below to send your enquiry.
+          <%= t('quote.popupDefault') %>
         </p>
         <a
           id="quoteSuccessWaLink"
@@ -156,12 +156,25 @@
           rel="noopener noreferrer"
           class="btn btn-vks-whatsapp w-100 mb-2"
         >
-          <i class="bi bi-whatsapp" aria-hidden="true"></i> Open WhatsApp Message
+          <i class="bi bi-whatsapp" aria-hidden="true"></i> <%= t('menu.modal.openWaBtn') %>
         </a>
-        <button type="button" class="btn btn-vks-outline w-100" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-vks-outline w-100" data-bs-dismiss="modal"><%= t('forms.close') %></button>
       </div>
     </div>
   </div>
 </div>
 
-<%- include('../partials/footer', { pageScript: '/js/quote.js' }) %>
+<%- include('../partials/footer', {
+  pageScript: '/js/quote.js',
+  i18nKeys: [
+    'quote.submitBtn',
+    'quote.savingBtn',
+    'menu.modal.popupBlocked',
+    'menu.modal.popupOpened',
+    'forms.errors.checkDetails',
+    'forms.errors.rateLimitQuote',
+    'forms.errors.csrfExpired',
+    'forms.errors.serverUnavailable',
+    'forms.errors.networkErrorQuote'
+  ]
+}) %>

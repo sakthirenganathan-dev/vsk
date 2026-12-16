@@ -1,6 +1,28 @@
 'use strict';
 
 document.addEventListener('DOMContentLoaded', () => {
+  const i18nEl = document.getElementById('vksI18n');
+  let i18nDict = {};
+  if (i18nEl && i18nEl.textContent) {
+    try {
+      i18nDict = JSON.parse(i18nEl.textContent);
+    } catch (_) {
+      i18nDict = {};
+    }
+  }
+
+  function t(key) {
+    return typeof i18nDict[key] === 'string' ? i18nDict[key] : '';
+  }
+
+  function getPageLang() {
+    const langMeta = document.querySelector('meta[name="vks-lang"]');
+    if (langMeta && langMeta.getAttribute('content')) {
+      return langMeta.getAttribute('content').trim();
+    }
+    return (document.documentElement && document.documentElement.lang) || 'en';
+  }
+
   const form = document.getElementById('quoteEnquiryForm');
   const alertEl = document.getElementById('quoteFormAlert');
   const submitBtn = document.getElementById('quoteSubmitBtn');
@@ -29,6 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const pkgSelect = document.getElementById('quotePackageId');
     const payload = {
+      lang: getPageLang(),
       name: document.getElementById('quoteName').value.trim(),
       phone: document.getElementById('quotePhone').value.trim(),
       email: document.getElementById('quoteEmail').value.trim(),
@@ -43,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     submitBtn.disabled = true;
-    submitLabel.textContent = 'Saving Quote Request...';
+    submitLabel.textContent = t('quote.savingBtn');
 
     try {
       const res = await fetch('/api/quotes', {
@@ -65,13 +88,13 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (!res.ok || !data || !data.ok) {
-        let fallbackMsg = 'Please check your details and try again.';
+        let fallbackMsg = t('forms.errors.checkDetails');
         if (res.status === 429) {
-          fallbackMsg = 'Too many quote requests submitted from this network. Please wait a few minutes or message us directly on WhatsApp.';
+          fallbackMsg = t('forms.errors.rateLimitQuote');
         } else if (res.status === 403) {
-          fallbackMsg = 'Your security session expired. Please refresh the page and try again.';
+          fallbackMsg = t('forms.errors.csrfExpired');
         } else if (res.status >= 500) {
-          fallbackMsg = 'Our service is temporarily unavailable. Please try again shortly or message us directly on WhatsApp.';
+          fallbackMsg = t('forms.errors.serverUnavailable');
         }
         alertEl.textContent = (data && data.message) || fallbackMsg;
         alertEl.classList.remove('d-none');
@@ -92,22 +115,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const opened = window.open(data.whatsappUrl, '_blank', 'noopener,noreferrer');
       if (!opened || opened.closed) {
-        popupNoticeEl.textContent = 'Your browser blocked the automatic WhatsApp tab. Please tap "Open WhatsApp Message" below.';
+        popupNoticeEl.textContent = t('menu.modal.popupBlocked');
         popupNoticeEl.classList.remove('text-muted');
         popupNoticeEl.classList.add('vks-accent-text', 'fw-semibold');
       } else {
-        popupNoticeEl.textContent = 'WhatsApp opened in a new tab. You can also reopen it below anytime.';
+        popupNoticeEl.textContent = t('menu.modal.popupOpened');
         popupNoticeEl.classList.remove('vks-accent-text', 'fw-semibold');
         popupNoticeEl.classList.add('text-muted');
       }
 
       if (bsSuccessModal) bsSuccessModal.show();
     } catch (_) {
-      alertEl.textContent = 'Network error while saving your quote request. Please try again.';
+      alertEl.textContent = t('forms.errors.networkErrorQuote');
       alertEl.classList.remove('d-none');
     } finally {
       submitBtn.disabled = false;
-      submitLabel.textContent = 'Save Quote Request & Open WhatsApp';
+      submitLabel.textContent = t('quote.submitBtn');
     }
   });
 });

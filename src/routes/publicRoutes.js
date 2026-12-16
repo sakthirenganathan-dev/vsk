@@ -16,11 +16,7 @@ router.get('/quote', publicController.renderQuote);
 router.get('/contact', publicController.renderContact);
 router.get('/faq', publicController.renderFaq);
 router.get('/privacy-policy', publicController.renderPrivacy);
-router.get('/privacy', (_req, res) => res.redirect(301, '/privacy-policy'));
+router.get('/privacy', (_req, res) => res.redirect(301, res.locals.url('/privacy-policy')));
 router.get('/terms', publicController.renderTerms);
-
-// SEO routes
-router.get('/sitemap.xml', publicController.renderSitemap);
-router.get('/robots.txt', publicController.renderRobots);
 
 module.exports = router;

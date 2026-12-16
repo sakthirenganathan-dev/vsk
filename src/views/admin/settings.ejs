@@ -28,6 +28,10 @@
           <label for="setTagline" class="form-label small fw-semibold">Tagline <span class="text-danger">*</span></label>
           <input type="text" class="form-control vks-tap-input" id="setTagline" name="tagline" value="<%= formValues.tagline %>" required maxlength="140">
         </div>
+        <div class="col-12">
+          <label for="setTaglineTa" class="form-label small fw-semibold">Tamil Tagline — Tamil (optional, English is shown if empty)</label>
+          <input type="text" class="form-control vks-tap-input vks-ta-input" id="setTaglineTa" name="tagline_ta" lang="ta" value="<%= formValues.tagline_ta || '' %>" maxlength="140" placeholder="சுவையான தருணங்கள், நேர்த்தியான உபசரிப்பு">
+        </div>
         <div class="col-12 col-sm-6">
           <label for="setPhone" class="form-label small fw-semibold">Primary Phone (10-digit mobile) <span class="text-danger">*</span></label>
           <input type="text" class="form-control vks-tap-input" id="setPhone" name="phone" value="<%= formValues.phone %>" required maxlength="30" placeholder="81247 54600">
@@ -48,9 +52,17 @@
           <label for="setAddress" class="form-label small fw-semibold">Business Address <span class="text-danger">*</span></label>
           <input type="text" class="form-control vks-tap-input" id="setAddress" name="address" value="<%= formValues.address %>" required maxlength="300">
         </div>
+        <div class="col-12">
+          <label for="setAddressTa" class="form-label small fw-semibold">Tamil Address — Tamil (optional, English is shown if empty)</label>
+          <input type="text" class="form-control vks-tap-input vks-ta-input" id="setAddressTa" name="address_ta" lang="ta" value="<%= formValues.address_ta || '' %>" maxlength="300" placeholder="தமிழில் முகவரி...">
+        </div>
         <div class="col-12 col-sm-6">
           <label for="setHours" class="form-label small fw-semibold">Opening Hours <span class="text-danger">*</span></label>
           <input type="text" class="form-control vks-tap-input" id="setHours" name="hours" value="<%= formValues.hours %>" required maxlength="120">
+        </div>
+        <div class="col-12 col-sm-6">
+          <label for="setHoursTa" class="form-label small fw-semibold">Tamil Opening Hours — Tamil (optional, English is shown if empty)</label>
+          <input type="text" class="form-control vks-tap-input vks-ta-input" id="setHoursTa" name="hours_ta" lang="ta" value="<%= formValues.hours_ta || '' %>" maxlength="120" placeholder="தினமும்: காலை 6:00 - இரவு 10:00">
         </div>
         <div class="col-12 col-sm-6">
           <label for="setWa" class="form-label small fw-semibold">WhatsApp Number (digits only) <span class="text-danger">*</span></label>

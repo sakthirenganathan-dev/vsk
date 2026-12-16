@@ -17,11 +17,13 @@ Welcome to the VKS Catering Admin Panel! Customers never see prices on the websi
 2. Tap **+ Add Menu Item** to create a dish (or **Edit** next to an existing dish).
 3. Fill in:
    - **Dish Name**, **Category** (Breakfast, Starters, Lunch, Sweets), and **Short Description**.
+   - **Tamil Name & Tamil Description (Optional)**: Enter Tamil text in the *Tamil (optional, English is shown if empty)* fields. If left blank, the Tamil website (`/ta`) automatically displays your English name and description as a fallback.
    - **Dietary Type** (Veg or Non-Veg) and **Meal Type**.
    - **Dish Image (Optional)**: Choose a JPEG, PNG, or WebP photo up to 2 MB. It is automatically resized and optimized.
 4. Tap **Create Menu Item** (or **Save Menu Item Changes**).
-5. **Quick On/Off Toggle**: On the Menu Items list, tap the green **Active** or grey **Inactive** button in the Status column to hide or show a dish instantly.
-6. **Deleting vs Archiving**: Dishes never included in customer enquiries are deleted permanently. Dishes that appear in past enquiries are **Archived** safely so old enquiry records never lose dish details (you can filter by *Archived* and tap **Restore** anytime).
+5. **Tracking Missing Tamil Translations**: Menu Items and Packages lists display a green **TA** badge next to translated items (or **No TA** when missing). Use the **Tamil -> Missing Tamil** filter on Menu Items or Packages to quickly find items that still need Tamil text. Categories, Gallery captions, FAQs, and Settings (`Tagline`, `Address`, `Opening Hours`) also accept optional Tamil fields.
+6. **Quick On/Off Toggle**: On the Menu Items list, tap the green **Active** or grey **Inactive** button in the Status column to hide or show a dish instantly.
+7. **Deleting vs Archiving**: Dishes never included in customer enquiries are deleted permanently. Dishes that appear in past enquiries are **Archived** safely so old enquiry records never lose dish details (you can filter by *Archived* and tap **Restore** anytime).
 
 ---
 
@@ -29,6 +31,7 @@ Welcome to the VKS Catering Admin Panel! Customers never see prices on the websi
 1. Open **Enquiries** in the sidebar (or click **View** on Dashboard under *Recent Enquiries*).
 2. You can search by customer name, phone, or venue, and filter by status (`new`, `contacted`, `pending`, `confirmed`, `lost`) or source (`menu`, `quote`, `package`).
 3. On the Enquiry page:
+   - Look at the **EN** or **TA** badge next to the enquiry source — **TA** means the customer submitted the enquiry from the Tamil site (`/ta`) and received a Tamil WhatsApp message. Dish names saved inside the enquiry remain in English so your records are always easy to read.
    - Review the customer's selected dishes, guest count, date, and location.
    - Tap the green **Reply on WhatsApp** button to open WhatsApp directly to the customer's phone with a prefilled greeting mentioning their event date.
    - Update the **Status** (e.g. `contacted`) and write any follow-up notes under **Internal Notes**, then tap **Save Status & Notes**.
@@ -55,3 +58,9 @@ Welcome to the VKS Catering Admin Panel! Customers never see prices on the websi
 2. Update **WhatsApp Number** using **digits only** in international format without `+` or spaces (temporary value: `918124754600` — confirm final WhatsApp number with the owner). You can also maintain up to three 10-digit display cell numbers (`81247 54600`, `73737 34339`, `63837 56965`).
 3. To update the Contact map, paste either a Google Maps `<iframe ...>` embed code or the `https://www.google.com/maps/embed...` URL into **Google Map Embed**.
 4. Check the **Live Preview** card on the right, then tap **Save Settings & Social Links**. Every WhatsApp button, header, footer, and Contact page updates immediately.
+
+---
+
+## 7. Reviewing Tamil Translations
+1. Seeded demo phrases and website UI strings are collected in `locales/REVIEW-ta.md` for Tamil proofreading.
+2. You can edit any category, dish, package, gallery caption, FAQ, tagline, address, or opening hours directly in the admin panel without touching code.

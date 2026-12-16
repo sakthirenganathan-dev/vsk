@@ -4,35 +4,33 @@
 <main id="mainContent" tabindex="-1">
   <section class="vks-page-banner">
     <div class="container">
-      <div class="vks-kicker mb-2">Legal</div>
-      <h1 class="fw-bold mb-2">Terms &amp; Conditions</h1>
-      <p class="mb-0 vks-banner-sub">Booking guidelines for <%= siteSettings.site_title %>, Coimbatore.</p>
+      <div class="vks-kicker mb-2"><%= t('terms.kicker') %></div>
+      <h1 class="fw-bold mb-2"><%= t('terms.heading') %></h1>
+      <p class="mb-0 vks-banner-sub"><%= t('terms.bannerSub', { siteTitle: siteSettings.site_title }) %></p>
     </div>
   </section>
 
   <section class="vks-section">
     <div class="container" style="max-width: 860px;">
       <div class="vks-card p-4 p-lg-5">
-        <h2 class="h4 fw-bold mb-3">1. Custom WhatsApp Quotations</h2>
+        <h2 class="h4 fw-bold mb-3"><%= t('terms.h1') %></h2>
         <p class="text-muted small mb-4">
-          All enquiries submitted on this website are reviewed by our team before a tailored quotation is shared directly
-          via WhatsApp or email based on your selected menu items, guest count, serving style, and Coimbatore/outstation venue details.
+          <%= t('terms.p1') %>
         </p>
 
-        <h2 class="h4 fw-bold mb-3">2. Booking Confirmation &amp; Advance</h2>
+        <h2 class="h4 fw-bold mb-3"><%= t('terms.h2') %></h2>
         <p class="text-muted small mb-4">
-          Submitting an enquiry does not automatically reserve an event date. An event booking is confirmed only upon written
-          confirmation from <%= siteSettings.site_title %> and receipt of the agreed advance payment offline.
+          <%= t('terms.p2', { siteTitle: siteSettings.site_title }) %>
         </p>
 
-        <h2 class="h4 fw-bold mb-3">3. Guest Count Revisions</h2>
+        <h2 class="h4 fw-bold mb-3"><%= t('terms.h3') %></h2>
         <p class="text-muted small mb-4">
-          Final guaranteed guest counts must be confirmed at least 48 hours prior to the event date (72 hours for large weddings above 300 guests).
+          <%= t('terms.p3') %>
         </p>
 
-        <h2 class="h4 fw-bold mb-3">4. Cancellations &amp; Rescheduling</h2>
+        <h2 class="h4 fw-bold mb-3"><%= t('terms.h4') %></h2>
         <p class="text-muted small mb-0">
-          Please notify us as early as possible for any date change or cancellation. Advance refund or adjustment terms depend on notice period and raw material procurement status, as detailed in your confirmed event quotation.
+          <%= t('terms.p4') %>
         </p>
       </div>
     </div>

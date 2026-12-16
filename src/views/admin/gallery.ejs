@@ -35,6 +35,11 @@
           </div>
 
           <div class="mb-3">
+            <label for="galCaptionTa" class="form-label small fw-semibold">Tamil Caption — Tamil (optional, English is shown if empty)</label>
+            <input type="text" class="form-control vks-tap-input vks-ta-input" id="galCaptionTa" name="caption_ta" lang="ta" value="<%= editItem.caption_ta || '' %>" maxlength="200" placeholder="தமிழில் பட விளக்கம்...">
+          </div>
+
+          <div class="mb-3">
             <label for="galCategory" class="form-label small fw-semibold">Category <span class="text-danger">*</span></label>
             <input type="text" class="form-control vks-tap-input" id="galCategory" name="category" value="<%= editItem.category %>" required maxlength="60" placeholder="e.g. Weddings, Corporate, Outdoor">
           </div>
@@ -82,6 +87,11 @@
             <input type="text" class="form-control vks-tap-input" id="galUploadCaption" name="caption" maxlength="200" placeholder="e.g. Ondipudur Wedding Reception">
           </div>
 
+          <div class="mb-3">
+            <label for="galUploadCaptionTa" class="form-label small fw-semibold">Shared Tamil Caption — Tamil (optional, English is shown if empty)</label>
+            <input type="text" class="form-control vks-tap-input vks-ta-input" id="galUploadCaptionTa" name="caption_ta" lang="ta" maxlength="200" placeholder="தமிழில் பட விளக்கம்...">
+          </div>
+
           <div class="row g-2 mb-4">
             <div class="col-6">
               <label for="galUploadSort" class="form-label small fw-semibold">Start Order</label>
@@ -118,7 +128,12 @@
                     <span class="badge bg-light text-dark border"><%= img.category %></span>
                     <span class="vks-status-badge <%= img.status === 'active' ? 'vks-status-confirmed' : 'vks-status-cancelled' %>"><%= img.status %></span>
                   </div>
-                  <div class="small fw-semibold mb-1"><%= img.caption || 'No caption' %></div>
+                  <div class="small fw-semibold mb-1">
+                    <%= img.caption || 'No caption' %>
+                    <% if (img.caption_ta && img.caption_ta.trim()) { %>
+                      <span class="badge bg-success-subtle text-success border border-success-subtle ms-1">TA</span>
+                    <% } %>
+                  </div>
                   <div class="small text-muted mb-3">Order: <%= img.sort_order %></div>
                   <div class="d-flex gap-2 mt-auto">
                     <a href="/admin/gallery?edit=<%= img.id %>" class="btn btn-sm btn-vks-outline flex-grow-1">Edit</a>

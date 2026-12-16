@@ -6,6 +6,12 @@
   min-height: 100vh;
 }
 
+.vks-admin-body [lang="ta"],
+.vks-ta-input {
+  font-family: 'Noto Sans Tamil', 'Poppins', system-ui, -apple-system, sans-serif;
+  line-height: 1.65;
+}
+
 .vks-admin-shell {
   display: flex;
   min-height: 100vh;

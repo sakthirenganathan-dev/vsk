@@ -9,38 +9,37 @@
         <div class="col-12 col-lg-7">
           <div class="vks-hero-badge mb-3">
             <i class="bi bi-award-fill" aria-hidden="true"></i>
-            <span>Coimbatore's Trusted Event Caterer</span>
+            <span><%= t('home.hero.badge') %></span>
           </div>
-          <h1 class="fw-bold mb-3"><%= siteSettings.tagline %></h1>
+          <h1 class="fw-bold mb-3"><%= localized(siteSettings, 'tagline') %></h1>
           <p class="lead vks-hero-lead mb-4">
-            From grand Kongu banana-leaf wedding feasts to punctual corporate lunches across Coimbatore,
-            VKS Catering crafts fresh, hygienic, unforgettable spreads for every occasion.
+            <%= t('home.hero.lead') %>
           </p>
           <div class="d-flex flex-wrap gap-3">
-            <a href="/menu" class="btn btn-vks-primary">
+            <a href="<%= url('/menu') %>" class="btn btn-vks-primary">
               <i class="bi bi-journal-text" aria-hidden="true"></i>
-              Browse Full Menu
+              <%= t('cta.browseFullMenu') %>
             </a>
             <a href="<%= whatsappUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn-vks-whatsapp">
               <i class="bi bi-whatsapp" aria-hidden="true"></i>
-              Quick chat on WhatsApp
+              <%= t('cta.quickChatWhatsapp') %>
             </a>
           </div>
           <p class="small vks-banner-sub mt-2 mb-0">
-            Need a custom menu proposal? Use <a href="/quote" class="vks-accent-text fw-semibold vks-tap-link">Get a Quote</a>.
+            <%= t('cta.customProposalPrefix') %> <a href="<%= url('/quote') %>" class="vks-accent-text fw-semibold vks-tap-link"><%= t('cta.getQuoteLink') %></a>.
           </p>
           <div class="row g-3 mt-4 pt-3 border-top">
             <div class="col-4">
-              <div class="h4 fw-bold vks-accent-text mb-0 font-display">100%</div>
-              <div class="small text-muted">Separate Veg &amp; Non-Veg Kitchens</div>
+              <div class="h4 fw-bold vks-accent-text mb-0 font-display"><%= t('home.hero.stat1Value') %></div>
+              <div class="small text-muted"><%= t('home.hero.stat1Label') %></div>
             </div>
             <div class="col-4">
-              <div class="h4 fw-bold vks-accent-text mb-0 font-display">40–2000+</div>
-              <div class="small text-muted">Flexible Guest Capacity</div>
+              <div class="h4 fw-bold vks-accent-text mb-0 font-display"><%= t('home.hero.stat2Value') %></div>
+              <div class="small text-muted"><%= t('home.hero.stat2Label') %></div>
             </div>
             <div class="col-4">
-              <div class="h4 fw-bold vks-accent-text mb-0 font-display">Ondipudur</div>
-              <div class="small text-muted">Serving All Coimbatore</div>
+              <div class="h4 fw-bold vks-accent-text mb-0 font-display"><%= t('home.hero.stat3Value') %></div>
+              <div class="small text-muted"><%= t('home.hero.stat3Label') %></div>
             </div>
           </div>
         </div>
@@ -49,7 +48,7 @@
           <div class="vks-hero-card">
             <img
               src="/images/hero-feast.webp"
-              alt="Traditional VKS Catering feast spread in Coimbatore"
+              alt="<%= t('home.hero.imageAlt') %>"
               class="img-fluid w-100"
               width="1200"
               height="800"
@@ -64,25 +63,25 @@
         <div class="col-6 col-md-3">
           <div class="vks-trust-chip d-flex align-items-center gap-2 h-100">
             <i class="bi bi-award-fill vks-accent-text fs-5 flex-shrink-0" aria-hidden="true"></i>
-            <span class="small fw-semibold">Premium Taste</span>
+            <span class="small fw-semibold"><%= t('home.trust.premiumTaste') %></span>
           </div>
         </div>
         <div class="col-6 col-md-3">
           <div class="vks-trust-chip d-flex align-items-center gap-2 h-100">
             <i class="bi bi-hand-thumbs-up-fill vks-accent-text fs-5 flex-shrink-0" aria-hidden="true"></i>
-            <span class="small fw-semibold">Perfect Service</span>
+            <span class="small fw-semibold"><%= t('home.trust.perfectService') %></span>
           </div>
         </div>
         <div class="col-6 col-md-3">
           <div class="vks-trust-chip d-flex align-items-center gap-2 h-100">
             <i class="bi bi-calendar2-heart-fill vks-accent-text fs-5 flex-shrink-0" aria-hidden="true"></i>
-            <span class="small fw-semibold">Memorable Events</span>
+            <span class="small fw-semibold"><%= t('home.trust.memorableEvents') %></span>
           </div>
         </div>
         <div class="col-6 col-md-3">
           <div class="vks-trust-chip d-flex align-items-center gap-2 h-100">
             <i class="bi bi-shield-check vks-accent-text fs-5 flex-shrink-0" aria-hidden="true"></i>
-            <span class="small fw-semibold">Hygienic Food</span>
+            <span class="small fw-semibold"><%= t('home.trust.hygienicFood') %></span>
           </div>
         </div>
       </div>
@@ -94,40 +93,40 @@
     <div class="container">
       <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
         <div>
-          <h2 class="vks-section-title">Catering Services</h2>
+          <h2 class="vks-section-title"><%= t('home.services.heading') %></h2>
           <div class="vks-divider"></div>
-          <p class="text-muted mb-0">Tailored menus and warm hospitality for every milestone in Coimbatore.</p>
+          <p class="text-muted mb-0"><%= t('home.services.subtitle') %></p>
         </div>
-        <a href="/services" class="btn btn-vks-outline">View All Services</a>
+        <a href="<%= url('/services') %>" class="btn btn-vks-outline"><%= t('cta.viewAllServices') %></a>
       </div>
 
       <div class="row g-4">
         <div class="col-12 col-md-6 col-lg-3">
           <article class="vks-card vks-card-interactive h-100 p-4">
             <div class="fs-2 vks-accent-text mb-3"><i class="bi bi-hearts" aria-hidden="true"></i></div>
-            <h3 class="h5 fw-bold mb-2">Wedding Feasts</h3>
-            <p class="small text-muted mb-0">Muhurtham breakfast, banana-leaf sadhya, and grand evening reception buffets.</p>
+            <h3 class="h5 fw-bold mb-2"><%= t('home.services.card1Title') %></h3>
+            <p class="small text-muted mb-0"><%= t('home.services.card1Desc') %></p>
           </article>
         </div>
         <div class="col-12 col-md-6 col-lg-3">
           <article class="vks-card vks-card-interactive h-100 p-4">
             <div class="fs-2 vks-accent-text mb-3"><i class="bi bi-cake2" aria-hidden="true"></i></div>
-            <h3 class="h5 fw-bold mb-2">Birthday &amp; Parties</h3>
-            <p class="small text-muted mb-0">Crowd-pleasing starters, live counters, and family combos from 40 guests upward.</p>
+            <h3 class="h5 fw-bold mb-2"><%= t('home.services.card2Title') %></h3>
+            <p class="small text-muted mb-0"><%= t('home.services.card2Desc') %></p>
           </article>
         </div>
         <div class="col-12 col-md-6 col-lg-3">
           <article class="vks-card vks-card-interactive h-100 p-4">
             <div class="fs-2 vks-accent-text mb-3"><i class="bi bi-briefcase" aria-hidden="true"></i></div>
-            <h3 class="h5 fw-bold mb-2">Corporate Events</h3>
-            <p class="small text-muted mb-0">On-time executive lunch buffets and meal boxes for offices and conferences.</p>
+            <h3 class="h5 fw-bold mb-2"><%= t('home.services.card3Title') %></h3>
+            <p class="small text-muted mb-0"><%= t('home.services.card3Desc') %></p>
           </article>
         </div>
         <div class="col-12 col-md-6 col-lg-3">
           <article class="vks-card vks-card-interactive h-100 p-4">
             <div class="fs-2 vks-accent-text mb-3"><i class="bi bi-tree" aria-hidden="true"></i></div>
-            <h3 class="h5 fw-bold mb-2">Outdoor Functions</h3>
-            <p class="small text-muted mb-0">Full mobile kitchen and hot chafing setup for farmhouses, lawns, and festivals.</p>
+            <h3 class="h5 fw-bold mb-2"><%= t('home.services.card4Title') %></h3>
+            <p class="small text-muted mb-0"><%= t('home.services.card4Desc') %></p>
           </article>
         </div>
       </div>
@@ -139,20 +138,23 @@
     <div class="container">
       <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
         <div>
-          <h2 class="vks-section-title">Popular Menu Highlights</h2>
+          <h2 class="vks-section-title"><%= t('home.highlights.heading') %></h2>
           <div class="vks-divider"></div>
-          <p class="text-muted mb-0">Explore customer favourites in Coimbatore and select dishes to request your WhatsApp quotation.</p>
+          <p class="text-muted mb-0"><%= t('home.highlights.subtitle') %></p>
         </div>
-        <a href="/menu" class="btn btn-vks-primary">Choose Dishes</a>
+        <a href="<%= url('/menu') %>" class="btn btn-vks-primary"><%= t('cta.chooseDishes') %></a>
       </div>
 
       <div class="row g-4">
         <% featuredItems.forEach((item) => { %>
+          <% const dishNameLoc = localized(item, 'name'); %>
+          <% const dishDescLoc = localized(item, 'description'); %>
+          <% const dishCatLoc = localized({ name: item.category_name, name_ta: item.category_name_ta }, 'name'); %>
           <div class="col-12 col-md-6 col-lg-4">
             <article class="vks-card vks-card-interactive h-100 d-flex flex-column">
               <img
                 src="<%= item.image || '/images/dish-veg-meals.webp' %>"
-                alt="<%= item.name %>"
+                alt="<%= dishNameLoc %>"
                 class="vks-dish-img"
                 loading="lazy"
                 width="600"
@@ -160,16 +162,16 @@
               >
               <div class="p-4 d-flex flex-column flex-grow-1">
                 <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
-                  <span class="badge bg-light text-dark border"><%= item.category_name %></span>
+                  <span class="badge bg-light text-dark border"><%= dishCatLoc %></span>
                   <span class="vks-diet-badge <%= item.is_veg ? 'vks-diet-veg' : 'vks-diet-nonveg' %>">
                     <i class="bi bi-circle-fill" style="font-size:0.55rem;" aria-hidden="true"></i>
-                    <%= item.is_veg ? 'Veg' : 'Non-Veg' %>
+                    <%= item.is_veg ? t('diet.veg') : t('diet.nonVeg') %>
                   </span>
                 </div>
-                <h3 class="h5 fw-bold mb-2"><%= item.name %></h3>
-                <p class="small text-muted flex-grow-1 mb-3"><%= item.description %></p>
+                <h3 class="h5 fw-bold mb-2"><%= dishNameLoc %></h3>
+                <p class="small text-muted flex-grow-1 mb-3"><%= dishDescLoc %></p>
                 <div class="pt-3 border-top">
-                  <a href="/menu" class="btn btn-sm btn-vks-outline w-100">Choose Dishes</a>
+                  <a href="<%= url('/menu') %>" class="btn btn-sm btn-vks-outline w-100"><%= t('cta.chooseDishes') %></a>
                 </div>
               </div>
             </article>
@@ -184,33 +186,35 @@
     <div class="container">
       <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
         <div>
-          <h2 class="vks-section-title">Curated Event Packages</h2>
+          <h2 class="vks-section-title"><%= t('home.packages.heading') %></h2>
           <div class="vks-divider"></div>
-          <p class="text-muted mb-0">Flexible celebration packages customizable for your guest count and Coimbatore venue.</p>
+          <p class="text-muted mb-0"><%= t('home.packages.subtitle') %></p>
         </div>
-        <a href="/packages" class="btn btn-vks-outline">Compare Packages</a>
+        <a href="<%= url('/packages') %>" class="btn btn-vks-outline"><%= t('cta.comparePackages') %></a>
       </div>
 
       <div class="row g-4">
         <% packages.forEach((pkg) => { %>
+          <% const pkgNameLoc = localized(pkg, 'name'); %>
+          <% const pkgDescLoc = localized(pkg, 'description'); %>
           <div class="col-12 col-md-6 col-lg-4">
             <article class="vks-card vks-card-interactive h-100 d-flex flex-column">
               <img
                 src="<%= pkg.image || '/images/pkg-wedding.webp' %>"
-                alt="<%= pkg.name %>"
+                alt="<%= pkgNameLoc %>"
                 class="vks-dish-img"
                 loading="lazy"
                 width="600"
                 height="420"
               >
               <div class="p-4 d-flex flex-column flex-grow-1">
-                <h3 class="h5 fw-bold mb-2"><%= pkg.name %></h3>
-                <p class="small text-muted mb-3 flex-grow-1"><%= pkg.description %></p>
+                <h3 class="h5 fw-bold mb-2"><%= pkgNameLoc %></h3>
+                <p class="small text-muted mb-3 flex-grow-1"><%= pkgDescLoc %></p>
                 <div class="bg-light rounded p-3 mb-3">
-                  <div class="small text-muted">Minimum Guests: <strong class="vks-accent-text"><%= pkg.min_guests %>+</strong></div>
-                  <div class="small text-muted">Tailored quotation shared on WhatsApp</div>
+                  <div class="small text-muted"><%= t('home.packages.minGuests') %> <strong class="vks-accent-text"><%= pkg.min_guests %>+</strong></div>
+                  <div class="small text-muted"><%= t('home.packages.waNote') %></div>
                 </div>
-                <a href="/quote?package=<%= pkg.id %>" class="btn btn-vks-primary mt-auto">Get a Quote</a>
+                <a href="<%= url('/quote?package=' + pkg.id) %>" class="btn btn-vks-primary mt-auto"><%= t('cta.getQuoteLink') %></a>
               </div>
             </article>
           </div>
@@ -224,23 +228,23 @@
     <div class="container">
       <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
         <div>
-          <h2 class="vks-section-title">What Coimbatore Families Say</h2>
-          <p class="text-light opacity-75 mb-0">Verified feedback from recent weddings, housewarmings, and corporate events.</p>
+          <h2 class="vks-section-title"><%= t('home.reviews.heading') %></h2>
+          <p class="text-light opacity-75 mb-0"><%= t('home.reviews.subtitle') %></p>
           <% if (typeof reviewStats !== 'undefined' && reviewStats && reviewStats.totalReviews > 0) { %>
             <div class="small vks-highlight-text mt-1" id="homeReviewsSummary">
               <i class="bi bi-star-fill me-1" aria-hidden="true"></i>
-              <strong><%= reviewStats.avgRating %></strong> / 5.0 across <strong><%= reviewStats.totalReviews %></strong> approved reviews
+              <strong><%= reviewStats.avgRating %></strong> <%= t('home.reviews.summaryPrefix') %> <strong><%= reviewStats.totalReviews %></strong> <%= t('home.reviews.summarySuffix') %>
             </div>
           <% } %>
         </div>
-        <a href="/reviews" class="btn btn-vks-amber">Read All Reviews</a>
+        <a href="<%= url('/reviews') %>" class="btn btn-vks-amber"><%= t('cta.readAllReviews') %></a>
       </div>
 
       <div class="row g-4">
         <% reviews.forEach((rev) => { %>
           <div class="col-12 col-md-4">
             <article class="vks-dark-review-card p-4 h-100 d-flex flex-column">
-              <div class="vks-highlight-text mb-2" aria-label="<%= rev.rating %> out of 5 stars">
+              <div class="vks-highlight-text mb-2" aria-label="<%= t('home.reviews.starAria', { rating: rev.rating }) %>">
                 <% for (let i = 0; i < rev.rating; i++) { %><i class="bi bi-star-fill me-1" aria-hidden="true"></i><% } %>
               </div>
               <p class="small text-light flex-grow-1 mb-3">"<%= rev.review %>"</p>
@@ -256,18 +260,18 @@
   <section class="vks-section">
     <div class="container">
       <div class="vks-card p-4 p-lg-5 text-center bg-white">
-        <h2 class="vks-section-title mb-2">Planning an Upcoming Celebration?</h2>
+        <h2 class="vks-section-title mb-2"><%= t('home.finalCta.heading') %></h2>
         <p class="text-muted mx-auto mb-4" style="max-width: 620px;">
-          Pick your favourite dishes or tell us your event date and guest count. Every enquiry is recorded and confirmed directly with our Coimbatore kitchen team on WhatsApp.
+          <%= t('home.finalCta.description') %>
         </p>
         <div class="d-flex flex-wrap justify-content-center gap-3">
-          <a href="/menu" class="btn btn-vks-primary">Build Menu Enquiry</a>
+          <a href="<%= url('/menu') %>" class="btn btn-vks-primary"><%= t('cta.buildMenuEnquiry') %></a>
           <a href="<%= whatsappUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn-vks-whatsapp">
-            <i class="bi bi-whatsapp" aria-hidden="true"></i> Quick chat on WhatsApp
+            <i class="bi bi-whatsapp" aria-hidden="true"></i> <%= t('cta.quickChatWhatsapp') %>
           </a>
         </div>
         <p class="small text-muted mt-3 mb-0">
-          Need a custom menu proposal for your event? Use <a href="/quote" class="vks-accent-text fw-semibold vks-tap-link">Get a Quote</a>.
+          <%= t('cta.customProposalEventPrefix') %> <a href="<%= url('/quote') %>" class="vks-accent-text fw-semibold vks-tap-link"><%= t('cta.getQuoteLink') %></a>.
         </p>
       </div>
     </div>

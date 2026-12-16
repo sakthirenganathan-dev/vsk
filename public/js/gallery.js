@@ -1,6 +1,25 @@
 'use strict';
 
 document.addEventListener('DOMContentLoaded', () => {
+  const i18nEl = document.getElementById('vksI18n');
+  let i18nDict = {};
+  if (i18nEl && i18nEl.textContent) {
+    try {
+      i18nDict = JSON.parse(i18nEl.textContent);
+    } catch (_) {
+      i18nDict = {};
+    }
+  }
+
+  function t(key, vars = {}) {
+    const raw = typeof i18nDict[key] === 'string' ? i18nDict[key] : '';
+    return raw.replace(/\{([a-zA-Z0-9_]+)\}/g, (m, k) => (
+      Object.prototype.hasOwnProperty.call(vars, k) && vars[k] !== undefined && vars[k] !== null
+        ? String(vars[k])
+        : m
+    ));
+  }
+
   const catBtns = Array.from(document.querySelectorAll('[data-gallery-cat]'));
   const galleryCols = Array.from(document.querySelectorAll('.gallery-item-col'));
   const lightboxEl = document.getElementById('galleryLightboxModal');
@@ -22,7 +41,10 @@ document.addEventListener('DOMContentLoaded', () => {
   function refreshVisibleTriggers() {
     visibleTriggers = Array.from(document.querySelectorAll('.gallery-item-col:not(.d-none) .vks-gallery-trigger'));
     if (galleryResultCount) {
-      galleryResultCount.textContent = `Showing ${visibleTriggers.length} of ${galleryCols.length} photos`;
+      galleryResultCount.textContent = t('gallery.showingCount', {
+        shown: visibleTriggers.length,
+        total: galleryCols.length
+      });
     }
   }
 
@@ -32,7 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const trigger = visibleTriggers[currentIndex];
 
     lightboxImg.src = trigger.dataset.imgSrc || '';
-    lightboxImg.alt = trigger.dataset.imgCaption || 'Gallery image';
+    lightboxImg.alt = trigger.dataset.imgCaption || t('gallery.lightbox.imageAltFallback');
     lightboxImg.classList.remove('d-none');
     lightboxCaption.textContent = trigger.dataset.imgCaption || '';
     lightboxCat.textContent = trigger.dataset.imgCategory || '';

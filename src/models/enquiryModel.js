@@ -1,13 +1,21 @@
 'use strict';
 
 const { query, withTransaction } = require('../config/db');
+const { DEFAULT_LANG } = require('../config/i18n');
+const { isAllowedLang } = require('../utils/i18n');
+
+function sanitizeLang(raw) {
+  const s = String(raw || '').trim();
+  return isAllowedLang(s) ? s : DEFAULT_LANG;
+}
 
 class EnquiryValidationError extends Error {
-  constructor(message, fieldErrors = {}) {
+  constructor(message, fieldErrors = {}, i18nMeta = null) {
     super(message);
     this.name = 'EnquiryValidationError';
     this.statusCode = 400;
     this.fieldErrors = fieldErrors;
+    this.i18nMeta = i18nMeta;
   }
 }
 
@@ -62,7 +70,7 @@ async function createMenuEnquiryTransaction(payload) {
 
     const placeholders = itemIds.map(() => '?').join(', ');
     const [dbItems] = await conn.execute(
-      `SELECT m.id, m.name
+      `SELECT m.id, m.name, m.name_ta
        FROM menu_items m
        INNER JOIN categories c ON c.id = m.category_id
        WHERE m.id IN (${placeholders}) AND m.status = ? AND c.status = ?`,
@@ -70,9 +78,11 @@ async function createMenuEnquiryTransaction(payload) {
     );
 
     if (dbItems.length !== itemIds.length) {
-      throw new EnquiryValidationError('One or more selected dishes are unavailable or inactive. Please refresh the menu.', {
-        items: 'Some selected items are no longer active.'
-      });
+      throw new EnquiryValidationError(
+        'One or more selected dishes are unavailable or inactive. Please refresh the menu.',
+        { items: 'Some selected items are no longer active.' },
+        { messageKey: 'forms.errors.itemsUnavailable', fieldErrorKeys: { items: 'forms.errors.itemsUnavailableField' } }
+      );
     }
 
     const dbMap = new Map(dbItems.map((row) => [Number(row.id), row]));
@@ -84,6 +94,7 @@ async function createMenuEnquiryTransaction(payload) {
       snapshotItems.push({
         menuItemId: id,
         itemName: dbRow.name,
+        itemNameTa: dbRow.name_ta || null,
         quantity
       });
     }
@@ -109,10 +120,11 @@ async function createMenuEnquiryTransaction(payload) {
 
     for (const cand of recentCandidates) {
       const [candItems] = await conn.execute(
-        `SELECT menu_item_id AS menuItemId, item_name AS itemName, quantity
-         FROM enquiry_items
-         WHERE enquiry_id = ?
-         ORDER BY id ASC`,
+        `SELECT ei.menu_item_id AS menuItemId, ei.item_name AS itemName, m.name_ta AS itemNameTa, ei.quantity
+         FROM enquiry_items ei
+         LEFT JOIN menu_items m ON m.id = ei.menu_item_id
+         WHERE ei.enquiry_id = ?
+         ORDER BY ei.id ASC`,
         [cand.id]
       );
       if (buildCanonicalItemsKey(candItems) === incomingKey) {
@@ -126,10 +138,11 @@ async function createMenuEnquiryTransaction(payload) {
       }
     }
 
+    const cleanLang = sanitizeLang(payload.lang);
     const [enqResult] = await conn.execute(
       `INSERT INTO enquiries
-        (customer_id, package_id, event_type, event_date, location, guests, message, estimated_total, status, source)
-       VALUES (?, NULL, ?, ?, ?, ?, ?, NULL, ?, ?)`,
+        (customer_id, package_id, event_type, event_date, location, guests, message, estimated_total, status, source, lang)
+       VALUES (?, NULL, ?, ?, ?, ?, ?, NULL, ?, ?, ?)`,
       [
         customerId,
         payload.eventType,
@@ -138,7 +151,8 @@ async function createMenuEnquiryTransaction(payload) {
         payload.guests,
         payload.notes || null,
         'new',
-        'menu'
+        'menu',
+        cleanLang
       ]
     );
 
@@ -172,13 +186,15 @@ async function createQuoteEnquiryTransaction(payload) {
 
     if (payload.packageId) {
       const [pkgRows] = await conn.execute(
-        'SELECT id, name, min_guests FROM packages WHERE id = ? AND status = ? LIMIT 1',
+        'SELECT id, name, name_ta, min_guests FROM packages WHERE id = ? AND status = ? LIMIT 1',
         [payload.packageId, 'active']
       );
       if (pkgRows.length === 0) {
-        throw new EnquiryValidationError('Selected package is unavailable or inactive.', {
-          package_id: 'Please choose an active catering package.'
-        });
+        throw new EnquiryValidationError(
+          'The selected catering package is unavailable. Please refresh and choose again.',
+          { package_id: 'Selected package is inactive or missing.' },
+          { messageKey: 'forms.errors.packageUnavailable', fieldErrorKeys: { package_id: 'forms.errors.packageUnavailableField' } }
+        );
       }
       packageDetails = pkgRows[0];
     }
@@ -224,10 +240,11 @@ async function createQuoteEnquiryTransaction(payload) {
       };
     }
 
+    const cleanLang = sanitizeLang(payload.lang);
     const [enqResult] = await conn.execute(
       `INSERT INTO enquiries
-        (customer_id, package_id, event_type, event_date, location, guests, message, estimated_total, status, source)
-       VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)`,
+        (customer_id, package_id, event_type, event_date, location, guests, message, estimated_total, status, source, lang)
+       VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)`,
       [
         customerId,
         pkgId,
@@ -237,7 +254,8 @@ async function createQuoteEnquiryTransaction(payload) {
         payload.guests,
         storedMessage,
         'new',
-        source
+        source,
+        cleanLang
       ]
     );
 
@@ -285,7 +303,7 @@ async function getDashboardStats(todayIst) {
 async function getRecentEnquiries(limit = 8) {
   const safeLimit = Math.max(1, Math.min(Number(limit) || 8, 50));
   return query(
-    `SELECT e.id, e.event_type, e.event_date, e.guests, e.status, e.source, e.created_at,
+    `SELECT e.id, e.event_type, e.event_date, e.guests, e.status, e.source, e.lang, e.created_at,
             c.name AS customer_name, c.phone AS customer_phone
      FROM enquiries e
      INNER JOIN customers c ON c.id = e.customer_id
@@ -354,7 +372,7 @@ async function listEnquiries({
   const totalPages = Math.max(1, Math.ceil(total / safeLimit));
 
   const rows = await query(
-    `SELECT e.id, e.event_type, e.event_date, e.location, e.guests, e.status, e.source, e.created_at,
+    `SELECT e.id, e.event_type, e.event_date, e.location, e.guests, e.status, e.source, e.lang, e.created_at,
             c.name AS customer_name, c.phone AS customer_phone
      FROM enquiries e
      INNER JOIN customers c ON c.id = e.customer_id
@@ -376,7 +394,7 @@ async function listEnquiries({
 async function getEnquiryById(id) {
   const rows = await query(
     `SELECT e.id, e.customer_id, e.event_type, e.event_date, e.location, e.guests,
-            e.message, e.notes, e.status, e.source, e.created_at,
+            e.message, e.notes, e.status, e.source, e.lang, e.created_at,
             c.name AS customer_name, c.phone AS customer_phone, c.email AS customer_email
      FROM enquiries e
      INNER JOIN customers c ON c.id = e.customer_id

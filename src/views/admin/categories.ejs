@@ -36,6 +36,20 @@
           <div class="form-text">Slug is auto-generated and guaranteed unique.</div>
         </div>
 
+        <div class="mb-3">
+          <label for="catNameTa" class="form-label small fw-semibold">Tamil Name — Tamil (optional, English is shown if empty)</label>
+          <input
+            type="text"
+            class="form-control vks-tap-input vks-ta-input"
+            id="catNameTa"
+            name="name_ta"
+            lang="ta"
+            value="<%= editCategory && editCategory.name_ta ? editCategory.name_ta : '' %>"
+            maxlength="80"
+            placeholder="உதாரணம்: காலை உணவு"
+          >
+        </div>
+
         <div class="row g-2 mb-4">
           <div class="col-6">
             <label for="catSort" class="form-label small fw-semibold">Sort Order</label>
@@ -88,7 +102,12 @@
               <% categories.forEach((cat) => { %>
                 <tr>
                   <td data-label="Category">
-                    <div class="fw-semibold"><%= cat.name %></div>
+                    <div class="fw-semibold">
+                      <%= cat.name %>
+                      <% if (cat.name_ta && cat.name_ta.trim()) { %>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle ms-1">TA</span>
+                      <% } %>
+                    </div>
                     <small class="text-muted">/<%= cat.slug %></small>
                   </td>
                   <td data-label="Sort Order"><%= cat.sort_order %></td>

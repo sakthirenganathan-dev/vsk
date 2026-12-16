@@ -3,6 +3,16 @@
 const { invalidCsrfTokenError } = require('./csrf');
 const { config } = require('../config/env');
 const { DEFAULT_SETTINGS } = require('./settings');
+const { DEFAULT_LANG, LANGUAGES, LANGUAGE_LIST } = require('../config/i18n');
+const {
+  translate,
+  pickClientTranslations,
+  safeJsonScript,
+  formatDateForLocale,
+  localizeUrl,
+  detectLangFromPath,
+  localized
+} = require('../utils/i18n');
 
 const DB_OUTAGE_CODES = new Set([
   'ECONNREFUSED',
@@ -23,13 +33,18 @@ function escapeHtmlBasic(str) {
     .replace(/"/g, '&quot;');
 }
 
-function buildStandaloneErrorHtml(statusCode, heading, message) {
+function buildStandaloneErrorHtml(statusCode, heading, message, langCode = DEFAULT_LANG) {
+  const code = LANGUAGES[langCode] ? langCode : DEFAULT_LANG;
+  const homeHref = localizeUrl(code, '/');
+  const titleText = translate(code, 'seo.error.title', { statusCode: Number(statusCode) || 500, siteTitle: DEFAULT_SETTINGS.site_title });
+  const logoAlt = translate(code, 'brand.logoAlt');
+  const returnHomeLabel = translate(code, 'cta.returnHome');
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${code}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Error ${Number(statusCode) || 500} — VKS Catering</title>
+  <title>${escapeHtmlBasic(titleText)}</title>
   <style>
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #FAF8F4; color: #1F2A20; display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 24px; }
     .card { max-width: 540px; width: 100%; background: #fff; border: 1px solid #E4DDD4; border-radius: 12px; padding: 36px 28px; text-align: center; box-shadow: 0 8px 28px rgba(31,42,32,0.08); }
@@ -42,17 +57,54 @@ function buildStandaloneErrorHtml(statusCode, heading, message) {
 </head>
 <body>
   <main class="card">
-    <img src="/images/logo-full.webp" alt="VKS Catering logo" width="262" height="173" class="logo">
+    <img src="/images/logo-full.webp" alt="${escapeHtmlBasic(logoAlt)}" width="262" height="173" class="logo">
     <div class="code">${Number(statusCode) || 500}</div>
     <h1>${escapeHtmlBasic(heading)}</h1>
     <p>${escapeHtmlBasic(message)}</p>
-    <a href="/">Return Home</a>
+    <a href="${escapeHtmlBasic(homeHref)}">${escapeHtmlBasic(returnHomeLabel)}</a>
   </main>
 </body>
 </html>`;
 }
 
 function ensureSafeLocals(req, res) {
+  const detected = detectLangFromPath(req.path || req.originalUrl || '/');
+  const langCode = res.locals.lang && LANGUAGES[res.locals.lang]
+    ? res.locals.lang
+    : (req.lang && LANGUAGES[req.lang] ? req.lang : detected.lang);
+  const meta = LANGUAGES[langCode] || LANGUAGES[DEFAULT_LANG];
+
+  if (!res.locals.lang) res.locals.lang = meta.code;
+  if (!res.locals.dir) res.locals.dir = meta.dir;
+  if (!res.locals.langMeta) res.locals.langMeta = meta;
+  if (!res.locals.languages) res.locals.languages = LANGUAGE_LIST;
+  if (!res.locals.intlLocale) res.locals.intlLocale = meta.intlLocale;
+  if (!res.locals.ogLocale) res.locals.ogLocale = meta.ogLocale;
+  if (!res.locals.alternateOgLocales) {
+    res.locals.alternateOgLocales = LANGUAGE_LIST.filter((l) => l.code !== meta.code).map((l) => l.ogLocale);
+  }
+  if (typeof res.locals.t !== 'function') {
+    res.locals.t = (key, vars) => translate(meta.code, key, vars);
+  }
+  if (typeof res.locals.localized !== 'function') {
+    res.locals.localized = (row, field) => localized(row, field, meta.code);
+  }
+  if (typeof res.locals.formatDate !== 'function') {
+    res.locals.formatDate = (dateInput, opts) => formatDateForLocale(meta.code, dateInput, opts);
+  }
+  if (typeof res.locals.url !== 'function') {
+    res.locals.url = (targetPath) => localizeUrl(meta.code, targetPath);
+  }
+  if (typeof res.locals.switchLangUrl !== 'function') {
+    res.locals.switchLangUrl = (targetLang) => localizeUrl(targetLang, detected.strippedPath || '/');
+  }
+  if (typeof res.locals.langUrl !== 'function') {
+    res.locals.langUrl = (targetLang, targetPath = detected.strippedPath) => localizeUrl(targetLang, targetPath);
+  }
+  if (typeof res.locals.clientI18nJson !== 'function') {
+    res.locals.clientI18nJson = (keys) => safeJsonScript(pickClientTranslations(meta.code, keys));
+  }
+
   if (!res.locals.siteSettings) {
     res.locals.siteSettings = { ...DEFAULT_SETTINGS };
   }
@@ -61,13 +113,14 @@ function ensureSafeLocals(req, res) {
   }
   if (!res.locals.whatsappUrl) {
     const waNum = res.locals.siteSettings.whatsapp_number || DEFAULT_SETTINGS.whatsapp_number;
-    res.locals.whatsappUrl = `https://wa.me/${waNum}?text=${encodeURIComponent('Hello VKS Catering, I would like to enquire about catering.')}`;
+    const waText = res.locals.t('whatsapp.defaultMessage');
+    res.locals.whatsappUrl = `https://wa.me/${waNum}?text=${encodeURIComponent(waText)}`;
   }
   if (!res.locals.baseUrl) {
     res.locals.baseUrl = config.baseUrl;
   }
   if (!res.locals.currentPath) {
-    res.locals.currentPath = req.path || '/';
+    res.locals.currentPath = req.strippedPath || detected.strippedPath || '/';
   }
   if (!res.locals.currentYear) {
     res.locals.currentYear = new Date().getFullYear();
@@ -80,16 +133,21 @@ function ensureSafeLocals(req, res) {
 function notFoundHandler(req, res, _next) {
   ensureSafeLocals(req, res);
   if (req.originalUrl.startsWith('/api/')) {
-    return res.status(404).json({ ok: false, message: 'Resource not found' });
+    return res.status(404).json({ ok: false, message: res.locals.t('errors.resourceNotFound') });
   }
   return res.status(404).render('public/404', {
-    pageTitle: 'Page Not Found — VKS Catering',
-    metaDescription: 'The requested page could not be found on VKS Catering.'
+    pageTitle: res.locals.t('seo.notFound.title', { siteTitle: res.locals.siteSettings.site_title }),
+    metaDescription: res.locals.t('seo.notFound.description'),
+    canonicalPath: res.locals.currentPath
   });
 }
 
 function errorHandler(err, req, res, _next) {
   if (res.headersSent) return;
+
+  ensureSafeLocals(req, res);
+  const langCode = res.locals.lang || DEFAULT_LANG;
+  const t = res.locals.t;
 
   const isCsrf = err === invalidCsrfTokenError || (err && err.code === 'EBADCSRFTOKEN');
   const isDbOutage = Boolean(err && (DB_OUTAGE_CODES.has(err.code) || err.fatal === true));
@@ -109,17 +167,17 @@ function errorHandler(err, req, res, _next) {
 
   let safeMessage;
   if (isCsrf) {
-    safeMessage = 'Your security session expired. Please refresh the page and try again.';
+    safeMessage = t('errors.sessionExpiredMessage');
   } else if (isDbOutage) {
-    safeMessage = 'Our database service is temporarily unavailable. Please try again shortly or message us directly on WhatsApp.';
+    safeMessage = t('errors.dbOutageMessage');
   } else if (statusCode >= 500) {
     safeMessage = (!config.isProd && err && err.message && !err.sql && !err.sqlMessage)
       ? err.message
-      : 'Something went wrong. Please try again later.';
+      : t('errors.serverErrorMessage');
   } else {
     safeMessage = (err && err.message && !err.sql && !err.sqlMessage)
       ? err.message
-      : 'Request could not be processed.';
+      : t('errors.badRequestMessage');
   }
 
   const wantsJson =
@@ -131,18 +189,17 @@ function errorHandler(err, req, res, _next) {
   }
 
   const heading = isCsrf
-    ? 'Session Expired'
+    ? t('errors.sessionExpiredHeading')
     : (statusCode === 503
-      ? 'Service Temporarily Unavailable'
-      : (statusCode === 404 ? 'Page Not Found' : 'Something Went Wrong'));
-
-  ensureSafeLocals(req, res);
+      ? t('errors.dbOutageHeading')
+      : (statusCode === 404 ? t('errors.notFoundHeading') : t('errors.serverErrorHeading')));
 
   return res.status(statusCode).render(
     'public/error',
     {
-      pageTitle: `Error ${statusCode} — VKS Catering`,
-      metaDescription: 'An error occurred while processing your request.',
+      pageTitle: t('seo.error.title', { statusCode, siteTitle: res.locals.siteSettings.site_title }),
+      metaDescription: t('seo.error.description'),
+      canonicalPath: res.locals.currentPath,
       statusCode,
       heading,
       message: safeMessage
@@ -150,7 +207,7 @@ function errorHandler(err, req, res, _next) {
     (renderErr, html) => {
       if (renderErr) {
         console.error('[Error View Fallback]', renderErr && renderErr.message ? renderErr.message : renderErr);
-        return res.status(statusCode).type('html').send(buildStandaloneErrorHtml(statusCode, heading, safeMessage));
+        return res.status(statusCode).type('html').send(buildStandaloneErrorHtml(statusCode, heading, safeMessage, langCode));
       }
       return res.send(html);
     }

@@ -1,0 +1,547 @@
+{
+  "brand": {
+    "name": "VKS Catering",
+    "logoAlt": "VKS Catering logo",
+    "motto": "Premium Taste | Perfect Service | Memorable Events",
+    "homeAria": "{siteTitle} — Home",
+    "footerHomeAria": "{siteTitle} Home",
+    "areaShort": "Ondipudur, Coimbatore",
+    "coimbatoreTamilNadu": "Coimbatore, Tamil Nadu"
+  },
+  "a11y": {
+    "skipToMain": "Skip to main content",
+    "mainNav": "Main Navigation",
+    "toggleNav": "Toggle navigation",
+    "langSwitchLabel": "Language selector",
+    "closeModal": "Close",
+    "closeLightbox": "Close lightbox",
+    "prevPhoto": "Previous photo",
+    "nextPhoto": "Next photo"
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "services": "Services",
+    "menu": "Menu",
+    "packages": "Packages",
+    "gallery": "Gallery",
+    "reviews": "Reviews",
+    "faq": "FAQ",
+    "contact": "Contact",
+    "getQuote": "Get a Quote"
+  },
+  "footer": {
+    "summary": "Trusted wedding, corporate, and family event caterers across Coimbatore, Tamil Nadu.",
+    "exploreTitle": "Explore",
+    "aboutUs": "About Us",
+    "browseMenu": "Browse Menu",
+    "supportTitle": "Support",
+    "reachUsTitle": "Reach Us — Coimbatore",
+    "copyright": "© {year} {siteTitle}, Coimbatore. {motto}.",
+    "privacyPolicy": "Privacy Policy",
+    "terms": "Terms & Conditions",
+    "sitemap": "Sitemap",
+    "socialWhatsapp": "WhatsApp",
+    "socialInstagram": "Instagram",
+    "socialFacebook": "Facebook",
+    "socialYoutube": "YouTube",
+    "socialGoogleMap": "Google Maps"
+  },
+  "cta": {
+    "quickChatWhatsapp": "Quick chat on WhatsApp",
+    "customProposalPrefix": "Need a custom menu proposal? Use",
+    "customProposalEventPrefix": "Need a custom menu proposal for your event? Use",
+    "getQuoteLink": "Get a Quote",
+    "browseFullMenu": "Browse Full Menu",
+    "viewAllServices": "View All Services",
+    "chooseDishes": "Choose Dishes",
+    "selectDishes": "Select Dishes",
+    "comparePackages": "Compare Packages",
+    "readAllReviews": "Read All Reviews",
+    "buildMenuEnquiry": "Build Menu Enquiry",
+    "exploreServices": "Explore Our Services",
+    "visitOrCall": "Visit or Call Us",
+    "getCustomQuote": "Get a Custom Quote",
+    "requestCustomQuote": "Request Custom Quote",
+    "browseDishes": "Browse Dishes",
+    "goHome": "Go to Home",
+    "returnHome": "Return Home",
+    "contactUs": "Contact Us"
+  },
+  "diet": {
+    "veg": "Veg",
+    "nonVeg": "Non-Veg",
+    "allDishes": "All Dishes",
+    "vegOnly": "Veg Only",
+    "nonVegOnly": "Non-Veg"
+  },
+  "eventTypes": {
+    "Wedding": "Wedding",
+    "Engagement / Reception": "Engagement / Reception",
+    "Birthday / Party": "Birthday / Party",
+    "Corporate Event": "Corporate Event",
+    "Housewarming / Function": "Housewarming / Function",
+    "Outdoor / Festival": "Outdoor / Festival",
+    "Other": "Other"
+  },
+  "seo": {
+    "schemaDescription": "{tagline}. Traditional South Indian & Kongu wedding, corporate, and event catering in Coimbatore, Tamil Nadu.",
+    "home": {
+      "title": "{siteTitle} — {tagline} | Coimbatore",
+      "description": "VKS Catering in Coimbatore, Tamil Nadu — Authentic South Indian & Kongu wedding feasts, corporate lunches, birthday catering, and banana-leaf sadhya."
+    },
+    "about": {
+      "title": "About Us — {siteTitle} Coimbatore",
+      "description": "Learn about VKS Catering in Coimbatore — our culinary heritage, dedicated veg and non-veg kitchens, hygiene standards, and experienced hospitality team."
+    },
+    "services": {
+      "title": "Catering Services — {siteTitle} Coimbatore",
+      "description": "Explore Wedding, Birthday Party, Corporate, and Outdoor Function catering services by VKS Catering across Coimbatore, Tamil Nadu."
+    },
+    "menu": {
+      "title": "Catering Menu & Dish Selector — {siteTitle} Coimbatore",
+      "description": "Browse VKS Catering dishes in Coimbatore — Breakfast, Starters, Veg Meals, Biryani, Sweets. Choose dishes and quantities to send your WhatsApp enquiry for a custom quotation."
+    },
+    "packages": {
+      "title": "Catering Packages — {siteTitle} Coimbatore",
+      "description": "Explore VKS Catering wedding, corporate, and celebration catering packages in Coimbatore with tailored WhatsApp quotation enquiries."
+    },
+    "gallery": {
+      "title": "Event Gallery — {siteTitle} Coimbatore",
+      "description": "Browse photos of VKS Catering banana-leaf sadhya, wedding buffets, biryani counters, and outdoor catering setups across Coimbatore."
+    },
+    "reviews": {
+      "title": "Customer Reviews — {siteTitle} Coimbatore",
+      "description": "Read verified customer reviews of VKS Catering in Coimbatore and share feedback from your wedding, corporate, or family celebration."
+    },
+    "quote": {
+      "title": "Get a Custom Catering Quote — {siteTitle} Coimbatore",
+      "description": "Request a tailored catering quotation from VKS Catering in Coimbatore. Share your event date, guest count, and venue to connect directly on WhatsApp."
+    },
+    "contact": {
+      "title": "Contact Us — {siteTitle} Coimbatore",
+      "description": "Contact VKS Catering in Ondipudur, Coimbatore for catering enquiries, tasting appointments, phone numbers, email, hours, and directions."
+    },
+    "faq": {
+      "title": "Frequently Asked Questions — {siteTitle}",
+      "description": "Answers to common questions about VKS Catering bookings, minimum guest count, custom WhatsApp quotations, veg/non-veg kitchens, and Coimbatore service areas."
+    },
+    "privacy": {
+      "title": "Privacy Policy — {siteTitle}",
+      "description": "Privacy Policy explaining how VKS Catering collects and protects your event enquiry details."
+    },
+    "terms": {
+      "title": "Terms & Conditions — {siteTitle}",
+      "description": "Terms and conditions for VKS Catering event bookings, WhatsApp quotations, confirmations, and cancellations."
+    },
+    "notFound": {
+      "title": "Page Not Found — {siteTitle}",
+      "description": "The requested page could not be found on VKS Catering."
+    },
+    "error": {
+      "title": "Error {statusCode} — {siteTitle}",
+      "description": "An error occurred while processing your request."
+    }
+  },
+  "home": {
+    "hero": {
+      "badge": "Coimbatore's Trusted Event Caterer",
+      "title": "{tagline}",
+      "lead": "From grand Kongu banana-leaf wedding feasts to punctual corporate lunches across Coimbatore, VKS Catering crafts fresh, hygienic, unforgettable spreads for every occasion.",
+      "imageAlt": "Traditional VKS Catering feast spread in Coimbatore",
+      "stat1Value": "100%",
+      "stat1Label": "Separate Veg & Non-Veg Kitchens",
+      "stat2Value": "40–2000+",
+      "stat2Label": "Flexible Guest Capacity",
+      "stat3Value": "Ondipudur",
+      "stat3Label": "Serving All Coimbatore"
+    },
+    "trust": {
+      "premiumTaste": "Premium Taste",
+      "perfectService": "Perfect Service",
+      "memorableEvents": "Memorable Events",
+      "hygienicFood": "Hygienic Food"
+    },
+    "services": {
+      "heading": "Catering Services",
+      "subtitle": "Tailored menus and warm hospitality for every milestone in Coimbatore.",
+      "card1Title": "Wedding Feasts",
+      "card1Desc": "Muhurtham breakfast, banana-leaf sadhya, and grand evening reception buffets.",
+      "card2Title": "Birthday & Parties",
+      "card2Desc": "Crowd-pleasing starters, live counters, and family combos from 40 guests upward.",
+      "card3Title": "Corporate Events",
+      "card3Desc": "On-time executive lunch buffets and meal boxes for offices and conferences.",
+      "card4Title": "Outdoor Functions",
+      "card4Desc": "Full mobile kitchen and hot chafing setup for farmhouses, lawns, and festivals."
+    },
+    "highlights": {
+      "heading": "Popular Menu Highlights",
+      "subtitle": "Explore customer favourites in Coimbatore and select dishes to request your WhatsApp quotation."
+    },
+    "packages": {
+      "heading": "Curated Event Packages",
+      "subtitle": "Flexible celebration packages customizable for your guest count and Coimbatore venue.",
+      "minGuests": "Minimum Guests:",
+      "waNote": "Tailored quotation shared on WhatsApp"
+    },
+    "reviews": {
+      "heading": "What Coimbatore Families Say",
+      "subtitle": "Verified feedback from recent weddings, housewarmings, and corporate events.",
+      "summaryPrefix": "/ 5.0 across",
+      "summarySuffix": "approved reviews",
+      "starAria": "{rating} out of 5 stars"
+    },
+    "finalCta": {
+      "heading": "Planning an Upcoming Celebration?",
+      "description": "Pick your favourite dishes or tell us your event date and guest count. Every enquiry is recorded and confirmed directly with our Coimbatore kitchen team on WhatsApp."
+    }
+  },
+  "about": {
+    "kicker": "Our Story",
+    "heading": "About {siteTitle}",
+    "bannerSub": "{tagline} — Crafted in Coimbatore, Tamil Nadu.",
+    "imageAlt": "VKS Catering kitchen heritage and hygienic preparation in Coimbatore",
+    "heritageHeading": "Rooted in Kongu Culinary Hospitality",
+    "p1": "Based in Ondipudur, Coimbatore, {siteTitle} brings together authentic South Indian and Kongu recipes, hand-roasted spices, and warm traditional service. Whether it is an early-morning Muhurtham breakfast or a 1,500-guest reception dinner, our team focuses on punctuality, cleanliness, and unforgettable taste.",
+    "p2": "We source fresh farm vegetables, cold-pressed gingelly oil, pure cow ghee, and aromatic Seeraga Samba rice directly from trusted regional suppliers.",
+    "hygieneTitle": "Strict Kitchen Hygiene",
+    "hygieneDesc": "Separate cooking vessels and prep lines for pure vegetarian and non-vegetarian menus.",
+    "setupTitle": "On-Time Setup",
+    "setupDesc": "Dedicated transport and uniformed serving crew arriving ahead of your event schedule.",
+    "areasHeading": "Serving Across Coimbatore & Neighbouring Towns",
+    "areasList": "Ondipudur, Singanallur, RS Puram, Saibaba Colony, Gandhipuram, Peelamedu, Race Course, Saravanampatti, Pollachi, Mettupalayam, and Tiruppur."
+  },
+  "services": {
+    "kicker": "What We Offer",
+    "heading": "Catering Services",
+    "bannerSub": "Complete end-to-end food & hospitality solutions across Coimbatore.",
+    "items": {
+      "wedding": {
+        "title": "Wedding Catering",
+        "badge": "Signature",
+        "summary": "Grand Muhurtham breakfasts, traditional banana-leaf lunch sadhya, and evening reception buffets tailored for Coimbatore weddings.",
+        "h1": "Separate pure-veg & non-veg cooking vessels",
+        "h2": "Live dosa, appam, & paan counters",
+        "h3": "Uniformed experienced serving staff",
+        "waMsg": "Hello VKS Catering, I would like to enquire about Wedding Catering in Coimbatore."
+      },
+      "birthday": {
+        "title": "Birthday & Family Parties",
+        "badge": "Popular",
+        "summary": "Warm, crowd-pleasing menus for birthday celebrations, baby showers, engagements, and housewarmings from 40 guests upward.",
+        "h1": "Kid-friendly starters & live chaat options",
+        "h2": "Flexible veg & non-veg combo menus",
+        "h3": "Hassle-free setup & cleanup",
+        "waMsg": "Hello VKS Catering, I would like to enquire about Birthday / Party Catering."
+      },
+      "corporate": {
+        "title": "Corporate Events & Conferences",
+        "badge": "Punctual",
+        "summary": "Hygienic buffet spreads and executive meal boxes delivered on time for IT parks, Codissia expos, college fests, and seminars.",
+        "h1": "On-schedule delivery across Coimbatore",
+        "h2": "Balanced South & North Indian menus",
+        "h3": "Custom corporate catering plans & billing",
+        "waMsg": "Hello VKS Catering, I would like to enquire about Corporate Catering."
+      },
+      "outdoor": {
+        "title": "Function & Outdoor Catering",
+        "badge": "Full Service",
+        "summary": "Complete mobile kitchen, chafing dishes, buffet canopies, and live counters for temple festivals, farmhouses, and outdoor lawns.",
+        "h1": "Self-contained outdoor kitchen setup",
+        "h2": "Hot-served live biryani & grill counters",
+        "h3": "Covers Coimbatore, Pollachi & Tiruppur",
+        "waMsg": "Hello VKS Catering, I would like to enquire about Function / Outdoor Catering."
+      }
+    }
+  },
+  "menu": {
+    "kicker": "Interactive Dish Selector",
+    "heading": "Browse Catering Menu",
+    "bannerSub": "Choose your dishes and quantities below, then send your list on WhatsApp to receive your custom quotation.",
+    "searchLabel": "Search dishes",
+    "searchPlaceholder": "Search dishes (e.g. Biryani, Meals, Jamun)...",
+    "searchClearAria": "Clear dish search",
+    "dietGroupAria": "Dietary preference filter",
+    "catGroupAria": "Category filter",
+    "allCategories": "All Categories",
+    "showingCount": "Showing {shown} of {total} dishes",
+    "selectQuantity": "Select Quantity",
+    "unitServings": "plates / servings",
+    "qtyAriaGroup": "Quantity for {name}",
+    "decAria": "Decrease quantity of {name}",
+    "qtyAria": "Quantity of {name}",
+    "incAria": "Increase quantity of {name}",
+    "emptyTitle": "No dishes match your filter",
+    "emptyDesc": "Try clearing your search or switching category/diet filters.",
+    "resetFilters": "Reset All Filters",
+    "sidebar": {
+      "selectedTitle": "Selected Items",
+      "desktopZero": "0 items selected",
+      "clearAll": "Clear All",
+      "tapAgainClear": "Tap again to clear",
+      "desktopEmpty": "Add dishes using the + button or quantity box to build your enquiry.",
+      "quotationNote": "We will send your personalised quotation on WhatsApp once you submit your event details.",
+      "enquireBtn": "Enquire on WhatsApp"
+    },
+    "mobileBar": {
+      "ariaLabel": "Selected items bar",
+      "yourDishes": "Your Selected Dishes",
+      "mobileEmpty": "No items selected yet.",
+      "mobileZero": "0 items",
+      "quotationShort": "We will send your quotation on WhatsApp",
+      "enquireShort": "Enquire"
+    },
+    "summary": {
+      "oneDish": "1 dish ({qty} qty)",
+      "manyDishes": "{count} dishes ({qty} qty)",
+      "rowQty": "Qty: {qty} servings",
+      "removeAria": "Remove {name}"
+    },
+    "modal": {
+      "title": "Event Details for WhatsApp Enquiry",
+      "subtitle": "Saved to our kitchen system before opening WhatsApp",
+      "quotationHint": "We will send your quotation on WhatsApp.",
+      "submitBtn": "Save & Enquire on WhatsApp",
+      "savingBtn": "Saving Enquiry...",
+      "successTitle": "Enquiry Saved!",
+      "successBodyPrefix": "Thank you! Your catering enquiry",
+      "successBodySuffix": "has been recorded.",
+      "successHint": "We will review your selected dishes and send your personalised quotation on WhatsApp.",
+      "popupDefault": "If WhatsApp did not open automatically in a new tab, tap the button below to send your prefilled message.",
+      "popupBlocked": "Your browser blocked the automatic WhatsApp tab. Please tap \"Open WhatsApp Message\" below to send your enquiry.",
+      "popupOpened": "WhatsApp opened in a new tab. You can also reopen it anytime using the button below.",
+      "openWaBtn": "Open WhatsApp Message",
+      "continueBtn": "Continue Browsing Menu"
+    }
+  },
+  "packages": {
+    "kicker": "Curated Event Menus",
+    "heading": "Catering Packages",
+    "bannerSub": "Customisable catering packages tailored for weddings, receptions, and corporate events in Coimbatore.",
+    "minGuests": "Minimum Guests",
+    "guestsPlus": "{count}+ guests",
+    "waNote": "We will send your quotation on WhatsApp.",
+    "inclusionsTitle": "Package Inclusions",
+    "enquireBtn": "Enquire about this package",
+    "emptyMessage": "No catering packages published yet. Request a custom quote instead.",
+    "modal": {
+      "title": "Package Enquiry",
+      "subtitle": "Saved to our system before opening WhatsApp",
+      "defaultSelected": "Selected Package",
+      "minNotePrefix": "Minimum guests:",
+      "minNoteValue": "Minimum guests: {count}",
+      "notesPlaceholder": "Custom dish swaps or service timing...",
+      "submitBtn": "Save & Enquire on WhatsApp",
+      "savingBtn": "Saving Enquiry...",
+      "successTitle": "Package Enquiry Saved!",
+      "successPrefix": "Enquiry",
+      "successMiddle": "for",
+      "successSuffix": "has been saved. We will send your quotation on WhatsApp.",
+      "popupDefault": "If WhatsApp did not open automatically, tap the button below.",
+      "doneBtn": "Done"
+    }
+  },
+  "gallery": {
+    "kicker": "Events & Presentations",
+    "heading": "Event Gallery",
+    "bannerSub": "Highlights from Coimbatore weddings, corporate buffets, and signature culinary spreads.",
+    "filterAria": "Gallery category filter",
+    "allPhotos": "All Photos",
+    "showingCount": "Showing {shown} of {total} photos",
+    "defaultCaption": "VKS Catering Event",
+    "fallbackAlt": "{category} catering setup by VKS Catering",
+    "viewPhotoAria": "View photo: {label}",
+    "emptyMessage": "Gallery photos will appear here soon.",
+    "lightbox": {
+      "defaultCategory": "Category",
+      "previewAlt": "VKS Catering gallery preview",
+      "imageAltFallback": "Gallery image",
+      "prev": "Prev",
+      "next": "Next"
+    }
+  },
+  "reviews": {
+    "kicker": "Customer Testimonials",
+    "heading": "Client Reviews",
+    "bannerSub": "Verified feedback from weddings, housewarmings, and corporate gatherings across Coimbatore.",
+    "ratingTitle": "Approved Customer Rating",
+    "ratingSuffix": "/ 5.0 • {count} approved reviews",
+    "shareBtn": "Share Your Experience",
+    "starAria": "{rating} out of 5 stars",
+    "emptyMessage": "No approved reviews yet. Be the first to share your feedback below!",
+    "formTitle": "Write a Review",
+    "formSubtitle": "Your feedback helps Coimbatore families choose with confidence. New reviews are published after quick moderation.",
+    "nameLabel": "Your Name & Area",
+    "namePlaceholder": "e.g. Suresh Babu, Peelamedu",
+    "ratingLegend": "Rating",
+    "messageLabel": "Your Review",
+    "messagePlaceholder": "Share your experience with our food taste, punctuality, and service team...",
+    "submitBtn": "Submit Review",
+    "submittingBtn": "Submitting Review..."
+  },
+  "quote": {
+    "kicker": "Custom Event Quotation",
+    "heading": "Get a Quote",
+    "bannerSub": "Tell us your event date, guest count, and Coimbatore venue — saved securely before opening WhatsApp.",
+    "formTitle": "Event & Contact Details",
+    "formSubtitle": "All enquiries are recorded in our system first, then opened as a prefilled WhatsApp message. We will send your quotation on WhatsApp.",
+    "packageLabel": "Interested Package (Optional)",
+    "packageCustomOption": "Custom Menu / No Specific Package",
+    "packageOptionWithMin": "{name} (min {minGuests} guests)",
+    "notesLabel": "Menu Preferences / Additional Notes (Optional)",
+    "notesPlaceholder": "Veg / Non-Veg preferences, banana leaf service, live counters, meal timing...",
+    "submitBtn": "Save Quote Request & Open WhatsApp",
+    "savingBtn": "Saving Quote Request...",
+    "whyTitle": "Why Request a Custom Quote?",
+    "why1": "Tailored Veg & Non-Veg menu options for your event",
+    "why2": "Personalised quotation shared directly on WhatsApp",
+    "why3": "Tasting sessions available at Ondipudur for weddings",
+    "why4": "No online payment required to enquire",
+    "preferTitle": "Prefer Selecting Specific Dishes?",
+    "preferDesc": "Use our interactive Menu page to choose dishes with quantities and send your list on WhatsApp.",
+    "successTitle": "Quote Request Saved!",
+    "successBodyPrefix": "Thank you! Your quote enquiry",
+    "successBodySuffix": "has been saved to our system.",
+    "popupDefault": "If WhatsApp did not open automatically, tap the button below to send your enquiry."
+  },
+  "contact": {
+    "kicker": "Get In Touch",
+    "heading": "Contact {siteTitle}",
+    "bannerSub": "We are ready to help plan your upcoming event menu in Coimbatore.",
+    "officeHeading": "Coimbatore Kitchen & Office",
+    "addressLabel": "Address",
+    "phonesLabel": "Cell Numbers",
+    "emailLabel": "Email",
+    "hoursLabel": "Business Hours",
+    "connectTitle": "Connect With Us",
+    "mapTitle": "VKS Catering Coimbatore Location Map"
+  },
+  "faq": {
+    "kicker": "Answers & Booking Guide",
+    "heading": "Frequently Asked Questions",
+    "bannerSub": "Everything you need to know before booking {siteTitle}.",
+    "emptyMessage": "No FAQs published yet. Reach us directly on WhatsApp for any questions.",
+    "stillQuestions": "Still have questions about menus, tastings, or hall logistics?"
+  },
+  "privacy": {
+    "kicker": "Legal",
+    "heading": "Privacy Policy",
+    "bannerSub": "Effective December 2026 • {siteTitle}",
+    "h1": "1. Information We Collect",
+    "p1": "When you submit a catering enquiry, quote request, or customer review on {siteTitle}, we collect only the details necessary to prepare your quotation and coordinate your event — such as your name, phone number, optional email address, event type, event date, venue location, guest count, and selected dishes.",
+    "h2": "2. How We Use Your Information",
+    "p2": "Your enquiry details are stored securely in our booking database before redirecting you to WhatsApp so our kitchen and event coordinators can respond accurately, prepare an itemised quotation, and follow up on your booking. We never sell, rent, or trade customer contact details to third parties.",
+    "h3": "3. No Online Payments",
+    "p3": "This website does not process online card, UPI, or net-banking payments and does not store payment credentials.",
+    "h4": "4. Cookies & Security",
+    "p4": "We use essential HTTP-only security session cookies solely for CSRF form protection and administrative access, plus a simple functional cookie to remember your chosen website language. All form submissions are validated and stored using parameterised database queries.",
+    "h5": "5. Contact for Privacy Requests",
+    "p5Prefix": "To update or delete your stored enquiry details, please contact us at",
+    "p5OrCall": "or call"
+  },
+  "terms": {
+    "kicker": "Legal",
+    "heading": "Terms & Conditions",
+    "bannerSub": "Booking guidelines for {siteTitle}, Coimbatore.",
+    "h1": "1. Custom WhatsApp Quotations",
+    "p1": "All enquiries submitted on this website are reviewed by our team before a tailored quotation is shared directly via WhatsApp or email based on your selected menu items, guest count, serving style, and Coimbatore/outstation venue details.",
+    "h2": "2. Booking Confirmation & Advance",
+    "p2": "Submitting an enquiry does not automatically reserve an event date. An event booking is confirmed only upon written confirmation from {siteTitle} and receipt of the agreed advance payment offline.",
+    "h3": "3. Guest Count Revisions",
+    "p3": "Final guaranteed guest counts must be confirmed at least 48 hours prior to the event date (72 hours for large weddings above 300 guests).",
+    "h4": "4. Cancellations & Rescheduling",
+    "p4": "Please notify us as early as possible for any date change or cancellation. Advance refund or adjustment terms depend on notice period and raw material procurement status, as detailed in your confirmed event quotation."
+  },
+  "forms": {
+    "honeypotLabel": "Leave this blank",
+    "nameLabel": "Your Name",
+    "namePlaceholder": "e.g. Karthik Sundaram",
+    "phoneLabel": "WhatsApp / Mobile Number",
+    "phonePlaceholder": "10-digit Indian mobile (e.g. 8124754600)",
+    "phonePlaceholderAlt": "10-digit Indian mobile (optional +91)",
+    "emailLabel": "Email Address (Optional)",
+    "emailPlaceholder": "you@example.com",
+    "eventTypeLabel": "Event Type",
+    "eventDateLabel": "Event Date",
+    "locationLabel": "Event Location / Venue",
+    "locationShortLabel": "Location / Venue",
+    "locationHallLabel": "Event Location / Hall",
+    "locationPlaceholder": "e.g. Ondipudur, Coimbatore",
+    "locationHallPlaceholder": "e.g. Codissia Hall, Peelamedu, Coimbatore",
+    "guestsLabel": "Guest Count",
+    "guestsShortLabel": "Guests",
+    "notesLabel": "Additional Notes (Optional)",
+    "notesShortLabel": "Notes (Optional)",
+    "notesPlaceholder": "Meal timing, banana leaf service, spice preference...",
+    "cancel": "Cancel",
+    "close": "Close",
+    "errors": {
+      "honeypot": "Unable to process your request. Please clear any autofilled hidden fields and try again.",
+      "reviewHoneypot": "Unable to submit review. Please try again.",
+      "checkHighlighted": "Please check the highlighted fields.",
+      "checkDetails": "Please check your details and try again.",
+      "checkReviewFields": "Please check the review fields.",
+      "selectDishFirst": "Please select at least one dish before submitting.",
+      "nameLength": "Please enter your name (2 to 120 characters).",
+      "reviewNameLength": "Please enter your name (2 to 100 characters).",
+      "phoneInvalid": "Enter a valid 10-digit Indian mobile number (optional +91).",
+      "emailInvalid": "Please enter a valid email address.",
+      "eventTypeInvalid": "Please select a valid event type.",
+      "eventDateInvalid": "Please choose a valid event date.",
+      "eventDatePast": "Event date must be today or a future date.",
+      "locationLength": "Please enter the event location or area in/around Coimbatore.",
+      "guestsRange": "Guest count must be between 1 and 10,000.",
+      "notesMax": "Additional notes cannot exceed 500 characters.",
+      "itemsRequired": "Please select at least one dish from the menu.",
+      "itemIdInvalid": "Invalid dish ID.",
+      "itemQtyRange": "Dish quantity must be between 1 and 9999.",
+      "itemsUnavailable": "One or more selected dishes are unavailable or inactive. Please refresh the menu.",
+      "itemsUnavailableField": "Some selected items are no longer active.",
+      "packageIdInvalid": "Invalid package selection.",
+      "packageUnavailable": "The selected catering package is unavailable. Please refresh and choose again.",
+      "packageUnavailableField": "Selected package is inactive or missing.",
+      "ratingRange": "Please choose a rating between 1 and 5 stars.",
+      "reviewLength": "Please write at least 10 characters about your experience (max 1000).",
+      "reviewSuccess": "Thank you! Your review has been submitted and will appear after moderation approval.",
+      "rateLimitEnquiry": "Too many enquiries submitted from this network. Please wait a few minutes or message us directly on WhatsApp.",
+      "rateLimitQuote": "Too many quote requests submitted from this network. Please wait a few minutes or message us directly on WhatsApp.",
+      "rateLimitPackage": "Too many requests submitted from this network. Please try again later.",
+      "rateLimitReview": "Too many reviews submitted from this network. Please try again in an hour.",
+      "csrfExpired": "Your security session expired. Please refresh the page and try again.",
+      "serverUnavailable": "Our service is temporarily unavailable. Please try again shortly or message us directly on WhatsApp.",
+      "serverProblemPackage": "We hit a server problem while saving your enquiry. Please call us or message us directly on WhatsApp.",
+      "serverUnavailableShort": "Our service is temporarily unavailable. Please try again shortly.",
+      "networkErrorEnquiry": "Network error while saving your enquiry. Please try again.",
+      "networkErrorQuote": "Network error while saving your quote request. Please try again.",
+      "networkErrorReview": "Network error while submitting your review. Please try again."
+    }
+  },
+  "errors": {
+    "notFoundHeading": "Page Not Found",
+    "notFoundMessage": "Sorry, the page you are looking for could not be found. Return to the home page or reach us directly on WhatsApp.",
+    "resourceNotFound": "Resource not found",
+    "rateLimitHeading": "Please Slow Down",
+    "rateLimitHtml": "Too many enquiries were submitted in a short period. Please try again in a few minutes.",
+    "sessionExpiredHeading": "Session Expired",
+    "sessionExpiredMessage": "Your security session expired. Please refresh the page and try again.",
+    "dbOutageHeading": "Service Temporarily Unavailable",
+    "dbOutageMessage": "Our database service is temporarily unavailable. Please try again shortly or message us directly on WhatsApp.",
+    "serverErrorHeading": "Something Went Wrong",
+    "serverErrorMessage": "Something went wrong. Please try again later.",
+    "badRequestMessage": "Request could not be processed.",
+    "unexpectedMessage": "An unexpected error occurred. Please try again."
+  },
+  "whatsapp": {
+    "defaultMessage": "Hello VKS Catering, I would like to enquire about catering.",
+    "header": "Hello VKS Catering, I would like to enquire about catering.",
+    "enquiryRef": "Enquiry #{id}",
+    "selectedItemsHeader": "Selected Items:",
+    "moreItemsSuffix": "+{count} more items, see enquiry #{id}",
+    "selectedItemsCount": "+{count} more items, see enquiry #{id}",
+    "selectedPackage": "Selected Package: {name}",
+    "eventType": "Event Type: {type}",
+    "eventSummary": "Event Date: {date} / Location: {location} / Guests: {guests} / Name: {name}",
+    "notesLine": "Notes: {notes}",
+    "footer": "Please share the price quotation."
+  }
+}

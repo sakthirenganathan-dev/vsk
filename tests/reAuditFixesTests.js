@@ -59,8 +59,25 @@ function makeMockElement(initialValue = '') {
 
 async function testPackagesJsErrorResponses() {
   const scriptSrc = fs.readFileSync(path.join(ROOT, 'public', 'js', 'packages.js'), 'utf8');
+  const { pickClientTranslations } = require('../src/utils/i18n');
+
+  const vksI18nMock = makeMockElement();
+  vksI18nMock.textContent = JSON.stringify(pickClientTranslations('en', [
+    'packages.modal.minNoteValue',
+    'packages.modal.defaultSelected',
+    'packages.modal.savingBtn',
+    'packages.modal.submitBtn',
+    'menu.modal.popupBlocked',
+    'menu.modal.popupOpened',
+    'forms.errors.checkDetails',
+    'forms.errors.rateLimitPackage',
+    'forms.errors.csrfExpired',
+    'forms.errors.serverProblemPackage',
+    'forms.errors.networkErrorEnquiry'
+  ]));
 
   const elements = {
+    vksI18n: vksI18nMock,
     packageEnquiryModal: makeMockElement(),
     packageSuccessModal: makeMockElement(),
     packageEnquiryForm: makeMockElement(),
