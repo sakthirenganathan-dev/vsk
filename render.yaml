@@ -19,10 +19,10 @@ services:
       - key: DB_SSL_REJECT_UNAUTHORIZED
         value: "true"
       - key: DB_PORT
-        value: "3306"
-      # Managed Cloud MySQL database name (e.g. defaultdb on Aiven or test/vks_catering on TiDB)
+        value: "4000"
+      # Managed Cloud MySQL database name (vks_catering on TiDB, defaultdb on Aiven)
       - key: DB_NAME
-        value: defaultdb
+        value: vks_catering
       # Set these secret / environment-specific values in the Render Dashboard:
       - key: BASE_URL
         sync: false
